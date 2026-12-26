@@ -1,0 +1,12 @@
+[channel]
+  [type] 23
+  [quest index] 12829
+  [limit level] 86
+  [is follow channel enable]
+ [/channel]
+ [channel]
+  [type] 32
+  [quest index] 2903
+  [limit level] 90
+  [is follow channel enable]
+ [/channel]

@@ -1,0 +1,11 @@
+--- a/Server/src/Serve100.Game/LocalSpecialChannelRules.cs
++++ b/Server/src/Serve100.Game/LocalSpecialChannelRules.cs
+@@ -21,7 +21,7 @@
+ 
+     public static ImmutableArray<LocalSpecialChannel> Channels {get;}=
+     [
+-        new(23,23,"安徒恩",19,100,12829),new(32,32,"卢克",32,86,2903,3),
++        new(23,23,"安徒恩",19,86,12829),new(32,32,"卢克",32,90,2903,3),
+         new(45,45,"超时空漩涡",57,90,8672),new(50,50,"普雷",59,95,8935),
+         new(54,54,"魔界大战",67,95,EntranceArea:2),new(66,66,"魔界大战挑战",124,95,EntranceArea:2),
+         new(67,67,"希洛克",83,100,12312),new(69,69,"未央幻境",126,100,EntranceArea:2),
