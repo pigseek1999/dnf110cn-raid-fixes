@@ -2,6 +2,7 @@
 
 [实测汇总](playtests.md) · [版本目录](../versions/README.md)
 
+- 2026-12-27 [漩涡自动进图候选与四团本奖励核查](2026-12-27/05-fiendwar.md)
 - 2026-12-27 [预发布附件回下载核验](2026-12-27/04-release.md) · [版本 raid-v3-r1](../versions/raid-v3-r1/README.md)
 - 2026-12-27 [PVF 拆解、回读与重打包验证](2026-12-27/03-pvf-inspection.md) · [版本 raid-v3-r1](../versions/raid-v3-r1/README.md)
 - 2026-12-27 [恢复四页并撤回赛季协议](2026-12-27/02-restore.md) · [版本 raid-v3-r1](../versions/raid-v3-r1/README.md)

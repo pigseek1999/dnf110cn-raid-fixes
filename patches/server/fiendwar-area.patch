@@ -1,0 +1,96 @@
+diff --git a/Server/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs b/Server/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
+index 934b79b..19799b3 100644
+--- a/Server/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
++++ b/Server/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
+@@ -585,7 +585,12 @@ public sealed partial class LocalRaidRecruiting
+             if(input.DispatchOrdinal>0?distance<0:distance>=32768)throw RuntimeBad("Obsolete actual dispatch sequence");
+         }
+         runtime=runtime with {InputCursors=runtime.InputCursors.SetItem(actor,new LocalRaidSharedInputCursor(sequence,fingerprint){DispatchOrdinal=input.DispatchOrdinal})};
+-        if(input is LocalRaidSharedSelectInput select)return RuntimeSelect(state,runtime,actor,select);
++        if(input is LocalRaidSharedSelectInput select)
++        {
++            // A board transition has no C15 response to prepare the leader. Publish only the entered run.
++            if(select.FiendwarAreaEntry&&runtime.Stage.Scope.RaidType!=2)throw RuntimeBad("Area entry requires Fiendwar");
++            return RuntimeSelect(state,runtime,actor,select,enterImmediately:select.FiendwarAreaEntry);
++        }
+         if(input is LocalRaidSharedPreyTargetInput preyTarget)return RuntimePreyTarget(state,runtime,actor,preyTarget);
+         if(input is LocalRaidSharedFiendwarMoveAreaInput fwMove)return RuntimeFiendwarMoveArea(state,runtime,actor,fwMove);
+         var fence=input switch {LocalRaidSharedEnterInput v=>v.Fence,LocalRaidSharedLoadedInput v=>v.Fence,LocalRaidSharedMoveInput v=>v.Fence,
+diff --git a/Server/src/Serve100.Game/LocalRaidSharedRuntime.Contracts.cs b/Server/src/Serve100.Game/LocalRaidSharedRuntime.Contracts.cs
+index d20bddc..a0af82a 100644
+--- a/Server/src/Serve100.Game/LocalRaidSharedRuntime.Contracts.cs
++++ b/Server/src/Serve100.Game/LocalRaidSharedRuntime.Contracts.cs
+@@ -21,7 +21,7 @@ public abstract record LocalRaidSharedRuntimeInput
+     // Supplied by the actual player GameSession dispatcher, never decoded from wire bytes.
+     public long DispatchOrdinal {get;init;}
+ }
+-public sealed record LocalRaidSharedSelectInput(Guid RaidId,long RuntimeGeneration,uint Dungeon,ushort Sequence):LocalRaidSharedRuntimeInput;
++public sealed record LocalRaidSharedSelectInput(Guid RaidId,long RuntimeGeneration,uint Dungeon,ushort Sequence):LocalRaidSharedRuntimeInput { public bool FiendwarAreaEntry {get;init;} }
+ public sealed record LocalRaidSharedPreyTargetInput(Guid RaidId,long RuntimeGeneration,uint Action,uint PartySlot,uint AreaKey,ushort Sequence):LocalRaidSharedRuntimeInput;
+ public sealed record LocalRaidSharedFiendwarMoveAreaInput(Guid RaidId,long RuntimeGeneration,int ToArea,ushort Sequence):LocalRaidSharedRuntimeInput;
+ public sealed record LocalRaidSharedEnterInput(LocalRaidSharedRunFence Fence,ushort Sequence):LocalRaidSharedRuntimeInput;
+diff --git a/Server/src/Serve100.Host/LocalRaidSharedModule.cs b/Server/src/Serve100.Host/LocalRaidSharedModule.cs
+index ae3c050..c35030a 100644
+--- a/Server/src/Serve100.Host/LocalRaidSharedModule.cs
++++ b/Server/src/Serve100.Host/LocalRaidSharedModule.cs
+@@ -807,10 +807,15 @@ public sealed class LocalRaidSharedModule
+             if(leader!=identity)return;
+             if(!FiendwarDomainPlanner.CanEnterAreaDungeon(runtime.Reservation.Program,runtime.Stage,fwDom,areaDef,out _,out _))return;
+             var selectEffect=await context.Session.SubmitAsync(new LocalRaidSharedForwardCommand(
+-                new LocalRaidSharedSelectInput(runtime.RaidId,runtime.Generation,(uint)areaDef.DungeonId,sequence)),token);
++                new LocalRaidSharedSelectInput(runtime.RaidId,runtime.Generation,(uint)areaDef.DungeonId,sequence) {FiendwarAreaEntry=context.Client110Bridge}),token);
+             if((selectEffect.Outcome as LocalRaidSharedForwardOutcome)?.Shared is not {} selectOutcome
+                 ||selectOutcome.Result==LocalRaidSharedRuntimeStatus.Rejected)return;
+             publish|=selectOutcome.Changed;
++            if(context.Client110Bridge)
++            {
++                if(selectOutcome.Changed)await SynchronizeAsync(context.Session,token);
++                return;
++            }
+             await SynchronizeAsync(context.Session,token);
+             projection=context.Session.Snapshot.Get<LocalRaidSharedPlayerProjection>();
+             if(projection?.Fence is not {} enterFence)return;
+diff --git a/Server/tests/Serve100.Tests/LegacyFiendwarRuntimeTests.cs b/Server/tests/Serve100.Tests/LegacyFiendwarRuntimeTests.cs
+index 03360a1..af4ed8d 100644
+--- a/Server/tests/Serve100.Tests/LegacyFiendwarRuntimeTests.cs
++++ b/Server/tests/Serve100.Tests/LegacyFiendwarRuntimeTests.cs
+@@ -328,7 +328,11 @@ internal static class LegacyFiendwarRuntimeTests
+                 var seq = new SeqCounter();
+                 int[] path = route == 0 ? [34, 35, 36, 37, 38, 40, 42, 43] : [34, 35, 36, 37, 39, 41, 42, 43];
+                 foreach (int nextArea in path)
++                {
+                     await env.MoveBoard(solo, nextArea, seq);
++                    if (route == 0 && nextArea == 35)
++                        await env.QuickClearArea(raidId, 5350, seq, solo, automatic: true);
++                }
+ 
+                 await env.QuickClearArea(raidId, 5356, seq, solo);
+                 var finalRt = env.Runtime(raidId);
+@@ -1511,12 +1515,23 @@ internal static class LegacyFiendwarRuntimeTests
+             return cur;
+         }
+ 
+-        public async Task QuickClearArea(Guid raidId, uint dungeonId, SeqCounter seq, LocalPlayerIdentity leader)
++        public async Task QuickClearArea(Guid raidId, uint dungeonId, SeqCounter seq, LocalPlayerIdentity leader, bool automatic = false)
+         {
+             var rt = Raids.Snapshot.Runtimes[raidId];
+-            var sel = await Raids.SubmitRuntimeAsync(leader, new LocalRaidSharedSelectInput(raidId, rt.Generation, dungeonId, seq.Next()));
+-            Check.True(sel.Result == LocalRaidSharedRuntimeStatus.Selected, $"Select {dungeonId} failed: {sel.Result} {sel.Reason}");
+-            var ent = await Raids.SubmitRuntimeAsync(leader, new LocalRaidSharedEnterInput(Fence(sel.Runtime!, sel.Run!), seq.Next()));
++            var input = new LocalRaidSharedSelectInput(raidId, rt.Generation, dungeonId, seq.Next()) { FiendwarAreaEntry = automatic };
++            var sel = await Raids.SubmitRuntimeAsync(leader, input);
++            var ent = sel;
++            if (automatic)
++            {
++                Check.True(sel.Run is {Entered:true}, $"Auto entry failed: {sel.Reason}");
++                var replay = await Raids.SubmitRuntimeAsync(leader, input);
++                Check.True(!replay.Changed && replay.Run?.RunId == sel.Run!.RunId);
++            }
++            else
++            {
++                Check.True(sel.Result == LocalRaidSharedRuntimeStatus.Selected, $"Select {dungeonId} failed: {sel.Result} {sel.Reason}");
++                ent = await Raids.SubmitRuntimeAsync(leader, new LocalRaidSharedEnterInput(Fence(sel.Runtime!, sel.Run!), seq.Next()));
++            }
+             Check.True(ent.Result == LocalRaidSharedRuntimeStatus.Entered, $"Enter {dungeonId} failed: {ent.Result} {ent.Reason}");
+             var rdy = await LoadAll(ent, seq, leader);
+             var mv = await Raids.SubmitRuntimeAsync(leader, new LocalRaidSharedMoveInput(Fence(rdy.Runtime!, rdy.Run!), 1, 0, seq.Next()));
