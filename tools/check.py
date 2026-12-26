@@ -79,6 +79,14 @@ def verify(files):
             require(path in refs[page] and digest(files[path]) == expected, f'Artifact mismatch: {key} {path}')
             require(path.startswith('patches/') or (m['status']=='withdrawn' and path.startswith('experiments/')),
                     f'Non-release file: {path}')
+        for extra in m.get('supplemental_records', []):
+            require(extra.startswith('records/') and extra in refs[page] and {page, name} <= refs[extra],
+                    f'Missing supplemental record link: {extra}')
+            require(extra in refs['records/README.md'], f'Unlisted supplemental record: {extra}')
+        for guide in m.get('guides', []):
+            require(guide.startswith('docs/') and guide in refs[page], f'Missing guide: {guide}')
+        for tool in m.get('tools', []):
+            require(tool == 'tools/pvf_inspect.py' and tool in files, f'Unexpected release tool: {tool}')
         versions[key] = m
         records.add(rec)
     require(versions, 'No manifests')
@@ -106,17 +114,25 @@ def package(files, version, dest):
             'Only current patch files are allowed')
     entries[f'versions/{key}/manifest.json'] = files[f'versions/{key}/manifest.json']
     repo = 'https://github.com/pigseek1999/dnf110cn-raid-fixes/blob/' + git('rev-parse','HEAD').decode().strip() + '/'
-    for name in [version['record'], f'versions/{key}/README.md', 'docs/server.md', 'docs/client.md']:
+    for name in version.get('tools', []):
+        entries[name] = files[name]
+    pages = [version['record'], f'versions/{key}/README.md', 'docs/server.md', 'docs/client.md',
+             *version.get('guides', []), *version.get('supplemental_records', [])]
+    for name in pages:
         def rewrite(match):
             url = match.group(1)
             if url.startswith('https://'):
                 return match.group(0)
             target = posixpath.normpath(posixpath.join(posixpath.dirname(name),url))
+            if target in pages or target in entries:
+                return match.group(0)
             return '](' + repo + target + ')'
         entries[name] = re.sub(r'\]\(([^)]+)\)', rewrite, files[name].decode()).encode()
     entries['README.md'] = (f'# {key} · {version["title"]}\n\n[版本与验证状态](versions/{key}/README.md) · '
         f'[对应记录]({version["record"]}) · [客户端](docs/client.md) · [服务端](docs/server.md)\n\n'
         '先核对基线，再选择对应补丁。恢复补丁与干净安装路径互斥，切勿批量应用全部补丁。\n').encode()
+    if 'docs/pvf.md' in entries:
+        entries['README.md'] += '\n[PVF 拆解手册](docs/pvf.md) · [版本辨认与联调](docs/handoff.md)\n'.encode()
     entries['SHA256SUMS'] = ''.join(f'{digest(data)}  {n}\n' for n,data in sorted(entries.items())).encode()
     dest.mkdir(parents=True, exist_ok=True)
     out = dest / (key + '.zip')
