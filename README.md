@@ -12,12 +12,13 @@
 
 先备份各自的 PVF。对照 `etc/enterablespecialchannel.cos` 的 `[entarable quest by channel]` 段，把 `团本入口V3.txt` 中缺失的块放在类型 45 前。已有同类型时只核对任务和等级，保留本服其他条件。回读确认每个类型只有一条。没有相同结构时先记录差异，避免整包覆盖。
 
-服务端补丁只针对本次 110CN 的 LocalSpecialChannelRules.cs，在源码根目录用 `git apply --check` 检查。尚未部署，其他分支需核实频道映射和准入逻辑。大肥鱼环境待验证。
+服务端补丁只针对本次 110CN 的 LocalSpecialChannelRules.cs，在源码根目录用 `git apply --check` 检查。尚未部署，其他分支需核实频道映射和准入逻辑。协作者使用大肥鱼桌面端，双方解码方式一致。请在桌面端按上面的路径对照合并，导出后重新打开核对。尚未在大肥鱼实测。
 
 本地基线 SHA256 `79b71bb350fa0d185858eccbd338ee0a1420ffbe715b663610e4e8c23d4bc7a0`
 
-V3 回读通过，SHA256 `e2d406d3c1d6000b24cb3aa86850c3d8f3fddadf5ada9548c6417f51a6435c0f`。仅用于辨识本次构建。
+V3 已替换本机客户端，回读和备份校验通过，游戏内待测，SHA256 `e2d406d3c1d6000b24cb3aa86850c3d8f3fddadf5ada9548c6417f51a6435c0f`。仅用于辨识本次构建。
 
 ### 协作
 
 每次测试在实测记录中新增一行，保留上次结果。按问题建分支，提交脱敏记录和最小改动。不要提交游戏包、密钥、账号或原始日志。
+
