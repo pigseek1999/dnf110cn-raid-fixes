@@ -2,6 +2,7 @@
 
 [实测汇总](playtests.md) · [版本目录](../versions/README.md)
 
+- 2026-12-27 [PVF 拆解、回读与重打包验证](2026-12-27/03-pvf-inspection.md) · [版本 raid-v3-r1](../versions/raid-v3-r1/README.md)
 - 2026-12-27 [恢复四页并撤回赛季协议](2026-12-27/02-restore.md) · [版本 raid-v3-r1](../versions/raid-v3-r1/README.md)
 - 2026-12-27 [第五页点击黑屏](2026-12-27/01-season-v4.md) · [版本 experiment-v4](../versions/experiment-v4/README.md)
 - 2026-12-26 [第 10 频道组实验](2026-12-26/07-group10.md) · [版本 experiment-g10](../versions/experiment-g10/README.md)

@@ -4,6 +4,8 @@
 
 |要做的事|入口|
 |---|---|
+|接手联调和辨认旧包|[完整摘要、复查顺序与反馈模板](docs/handoff.md)|
+|拆解、编辑和验证 PVF|[操作手册](docs/pvf.md) · [文件与字段速查](docs/pvf-files.md) · [离线工具](tools/pvf_inspect.py) · [复现记录](records/2026-12-27/03-pvf-inspection.md)|
 |确认要用哪一版|[当前版本 raid-v3-r1](versions/raid-v3-r1/README.md) · [版本目录](versions/README.md)|
 |查看每一步的结果|[过程记录](records/README.md) · [最近一次回退](records/2026-12-27/02-restore.md)|
 |用大肥鱼对照客户端条件|[客户端合并说明](docs/client.md) · [V3 条件片段](patches/client/v3/enterablespecialchannel.cos.txt)|
