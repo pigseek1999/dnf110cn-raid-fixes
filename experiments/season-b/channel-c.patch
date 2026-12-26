@@ -1,0 +1,20 @@
+--- a/Server/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/Server/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -35,7 +35,7 @@
+         new(AuctionTradeId,36,"交易 - 拍卖行","[none]")
+     ];
+     public static bool IsTownChannel(int id)=>id==TownId||Client110TownChannels.Any(channel=>channel.Id==id);
+-    // The two season rows have display type 23, but route to distinct existing raid owners.
++    // The two season rows use the same type as their distinct raid owners.
+     private sealed record SeasonAlias(ushort Slot, ushort Target, string Name, string Tag, string Caption, string Dungeons);
+     private static readonly SeasonAlias[] SeasonRows =
+     [
+@@ -54,7 +54,7 @@
+         foreach (var row in SeasonRows)
+         {
+             var level = LocalSpecialChannelRules.Find(row.Target)!.MinimumLevel;
+-            script.Append($"{row.Slot} `{row.Name}` 23 `{row.Tag}` 0 0 0 0 0 {level} 110 0 0 0 0 ``\n");
++            script.Append($"{row.Slot} `{row.Name}` {row.Target} `{row.Tag}` 0 0 0 0 0 {level} 110 0 0 0 0 ``\n");
+         }
+         return script.Append("[/server]\n").ToString();
+     }
