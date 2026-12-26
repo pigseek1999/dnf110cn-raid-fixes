@@ -4,6 +4,8 @@
 
 |要做的事|入口|
 |---|---|
+|确认要用哪一版|[当前版本 raid-v3-r1](versions/raid-v3-r1/README.md) · [版本目录](versions/README.md)|
+|查看每一步的结果|[过程记录](records/README.md) · [最近一次回退](records/2026-12-27/02-restore.md)|
 |用大肥鱼对照客户端条件|[客户端合并说明](docs/client.md) · [V3 条件片段](patches/client/v3/enterablespecialchannel.cos.txt)|
 |选择服务端补丁或撤回实验|[服务端接手与验证](docs/server.md)|
 |查实际效果和失败现象|[游戏实测](records/playtests.md) · [V4 黑屏记录](records/2026-12-27/01-season-v4.md)|

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "entry-v2",
+  "date": "2026-12-26",
+  "status": "historical",
+  "title": "双入口初版",
+  "record": "records/2026-12-26/04-entry-v2.md",
+  "parent": "pvf-base",
+  "client": {
+    "sha256": "8297f0c9f7d58add077a13a13386eb85b901b4b8d0fa78c083a923c8dd05a947",
+    "bytes": 472811321,
+    "changed_from_parent": [
+      "etc/enterablespecialchannel.cos"
+    ]
+  },
+  "server": null,
+  "artifacts": {}
+}

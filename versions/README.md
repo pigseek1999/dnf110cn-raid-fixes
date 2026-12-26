@@ -1,0 +1,17 @@
+# 版本目录
+
+**当前接手版本为 [raid-v3-r1](raid-v3-r1/README.md)**，保留原有四个页签。状态为回退候选，尚未通过游戏内验收。
+
+每行对应一份可核对的清单和一条独立记录。历史版本编号中，除 Git 标签外，其余名称是归档标识。同一 PVF 可以对应不同的服务端配置。
+
+|日期|版本|状态|说明|过程记录|
+|---|---|---|---|---|
+|2026-12-27|[raid-v3-r1](raid-v3-r1/README.md)|回退候选|恢复四页并撤回赛季协议|[查看记录](../records/2026-12-27/02-restore.md)|
+|2026-12-27|[experiment-v4](experiment-v4/README.md)|已撤回|第五页点击黑屏|[查看记录](../records/2026-12-27/01-season-v4.md)|
+|2026-12-26|[experiment-g10](experiment-g10/README.md)|已撤回|第 10 频道组实验|[查看记录](../records/2026-12-26/07-group10.md)|
+|2026-12-26|[experiment-seven](experiment-seven/README.md)|已撤回|七卡布局失败|[查看记录](../records/2026-12-26/06-seven.md)|
+|2026-12-26|[raid-v3](raid-v3/README.md)|历史|双入口条件修正|[查看记录](../records/2026-12-26/05-entry-v3.md)|
+|2026-12-26|[entry-v2](entry-v2/README.md)|历史|双入口初版|[查看记录](../records/2026-12-26/04-entry-v2.md)|
+|2026-12-26|[entry-v1](entry-v1/README.md)|历史|卢克单入口试验|[查看记录](../records/2026-12-26/03-entry-v1.md)|
+|2026-12-26|[pvf-base](pvf-base/README.md)|历史|综合修复基线|[查看记录](../records/2026-12-26/02-base.md)|
+|2026-12-26|[anton-index](anton-index/README.md)|历史|安徒恩索引修复|[查看记录](../records/2026-12-26/01-anton.md)|

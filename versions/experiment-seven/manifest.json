@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "experiment-seven",
+  "date": "2026-12-26",
+  "status": "withdrawn",
+  "title": "七卡布局失败",
+  "record": "records/2026-12-26/06-seven.md",
+  "parent": "raid-v3",
+  "client": {
+    "sha256": "44d9c709a35e7bcc0f42c463f3140c62e6c48cfed429ce3ba15121d1ad1c5cae",
+    "bytes": 472817818,
+    "changed_from_parent": [
+      "ui/channel/channelchange10.xui"
+    ]
+  },
+  "server": null,
+  "artifacts": {}
+}

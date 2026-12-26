@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "entry-v1",
+  "date": "2026-12-26",
+  "status": "historical",
+  "title": "卢克单入口试验",
+  "record": "records/2026-12-26/03-entry-v1.md",
+  "parent": "pvf-base",
+  "client": {
+    "sha256": "0c9fc9388771b092acbfbf860738dfa6e45b87e6a0e2058de82e7e20c1b92a0c",
+    "bytes": 472811311,
+    "changed_from_parent": [
+      "etc/enterablespecialchannel.cos"
+    ]
+  },
+  "server": null,
+  "artifacts": {}
+}

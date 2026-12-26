@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "pvf-base",
+  "date": "2026-12-26",
+  "status": "historical",
+  "title": "综合修复基线",
+  "record": "records/2026-12-26/02-base.md",
+  "parent": "anton-index",
+  "client": {
+    "sha256": "79b71bb350fa0d185858eccbd338ee0a1420ffbe715b663610e4e8c23d4bc7a0",
+    "bytes": 472810827,
+    "changed_from_parent": [
+      "Contents/2022/110LevelScenario/SanctusBellum/Cinematic/Q12900_13021.cmt",
+      "contents/2022/bakalraid/monster/bakal_2phase/action/etc_incoming_1.act",
+      "list/town.lst",
+      "stackable/ect/chn_random/chn_amplify_protect_10007370.stk"
+    ]
+  },
+  "server": null,
+  "artifacts": {}
+}

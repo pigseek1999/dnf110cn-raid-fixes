@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "raid-v3",
+  "date": "2026-12-26",
+  "status": "historical",
+  "title": "双入口条件修正",
+  "record": "records/2026-12-26/05-entry-v3.md",
+  "parent": "pvf-base",
+  "client": {
+    "sha256": "e2d406d3c1d6000b24cb3aa86850c3d8f3fddadf5ada9548c6417f51a6435c0f",
+    "bytes": 472811322,
+    "changed_from_parent": [
+      "etc/enterablespecialchannel.cos"
+    ]
+  },
+  "server": null,
+  "artifacts": {
+    "patches/client/v3/enterablespecialchannel.cos.txt": "2383dfd37bc8b3a90de6911687eeb88c499abbedbffad0a35ec8485d543181cc",
+    "patches/server/v3/levels.patch": "3ebe5b2ba38b8dd4c7a3589ddfd8058133a8e01c5ca4c607443a6756d5223b4c"
+  },
+  "tag": "raid-v3"
+}

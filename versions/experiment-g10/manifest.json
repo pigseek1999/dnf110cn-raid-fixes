@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "experiment-g10",
+  "date": "2026-12-26",
+  "status": "withdrawn",
+  "title": "第 10 频道组实验",
+  "record": "records/2026-12-26/07-group10.md",
+  "parent": "raid-v3",
+  "client": {
+    "sha256": "e2d406d3c1d6000b24cb3aa86850c3d8f3fddadf5ada9548c6417f51a6435c0f",
+    "bytes": 472811322,
+    "changed_from_parent": []
+  },
+  "server": {
+    "upstream": "efa710132c07a945d976f78d89c060477db4cb92",
+    "source_commit": "bf9f69cd2ca376c4664edde96639f6720c612476"
+  },
+  "artifacts": {
+    "experiments/season-g10/failed.patch": "46695697d33d4f0a08d09b802281ab75d98d4e2984d415bd42f18fd7ee8622e9",
+    "patches/recovery/season-g10-to-v3-r1.patch": "0ddc03a22b7b58a437f34449c72e9e1e39dd9bf5895f0ebe0896ad7cb27d127e"
+  }
+}

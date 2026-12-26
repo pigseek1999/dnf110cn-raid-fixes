@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "raid-v3-r1",
+  "date": "2026-12-27",
+  "status": "recovery",
+  "title": "恢复四页并撤回赛季协议",
+  "record": "records/2026-12-27/02-restore.md",
+  "parent": "experiment-v4",
+  "client": {
+    "sha256": "e2d406d3c1d6000b24cb3aa86850c3d8f3fddadf5ada9548c6417f51a6435c0f",
+    "bytes": 472811322,
+    "changed_from_parent": [
+      "ui/channel/channelchange10.xui"
+    ],
+    "restored_from": "raid-v3"
+  },
+  "server": {
+    "upstream": "efa710132c07a945d976f78d89c060477db4cb92",
+    "source_commit": "b9935643bb3086879c785b5f0bf176fd8691ec41"
+  },
+  "artifacts": {
+    "patches/client/v3/enterablespecialchannel.cos.txt": "2383dfd37bc8b3a90de6911687eeb88c499abbedbffad0a35ec8485d543181cc",
+    "patches/server/v3/levels.patch": "3ebe5b2ba38b8dd4c7a3589ddfd8058133a8e01c5ca4c607443a6756d5223b4c",
+    "patches/server/v3-r1/entry-regression.patch": "43ae567ae0780b355ecf768f1e42cc78fd16ed410dcc0284205c33c05c76dd0f",
+    "patches/recovery/season-g10-to-v3-r1.patch": "0ddc03a22b7b58a437f34449c72e9e1e39dd9bf5895f0ebe0896ad7cb27d127e"
+  },
+  "tag": "raid-v3-r1"
+}

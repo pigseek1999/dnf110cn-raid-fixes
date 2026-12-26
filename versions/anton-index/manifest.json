@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "anton-index",
+  "date": "2026-12-26",
+  "status": "historical",
+  "title": "安徒恩索引修复",
+  "record": "records/2026-12-26/01-anton.md",
+  "parent": null,
+  "client": {
+    "sha256": "9d9994d1e4b62f992fea4f07e8b7a04f3b0a4776665280f359a57583feadfc22",
+    "bytes": 472808812,
+    "changed_from_parent": [
+      "list/dungeon.lst",
+      "list/map.lst",
+      "dungeon/anton/phase2/blackvolcano.dgn"
+    ],
+    "original_sha256": "e988ae05f854962153607ce203a126f6c52fcc65e5dc3ca92e5d89ee9771ebd6"
+  },
+  "server": null,
+  "artifacts": {}
+}

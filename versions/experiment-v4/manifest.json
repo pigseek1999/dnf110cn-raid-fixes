@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "experiment-v4",
+  "date": "2026-12-27",
+  "status": "withdrawn",
+  "title": "第五页点击黑屏",
+  "record": "records/2026-12-27/01-season-v4.md",
+  "parent": "experiment-g10",
+  "client": {
+    "sha256": "07b41e46f44cc35a3a6d3d9e4530bd79c76d25e9b89ef661c8d010c49dfa8592",
+    "bytes": 472818539,
+    "changed_from_parent": [
+      "ui/channel/channelchange10.xui"
+    ]
+  },
+  "server": {
+    "upstream": "efa710132c07a945d976f78d89c060477db4cb92",
+    "source_commit": "bf9f69cd2ca376c4664edde96639f6720c612476"
+  },
+  "artifacts": {
+    "experiments/season-g10/failed.patch": "46695697d33d4f0a08d09b802281ab75d98d4e2984d415bd42f18fd7ee8622e9",
+    "patches/recovery/season-g10-to-v3-r1.patch": "0ddc03a22b7b58a437f34449c72e9e1e39dd9bf5895f0ebe0896ad7cb27d127e"
+  }
+}
