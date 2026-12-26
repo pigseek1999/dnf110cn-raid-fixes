@@ -2,6 +2,8 @@
 
 2026-12-27 · **回退候选** · [对应记录](../../records/2026-12-27/02-restore.md) · [机器可读清单](manifest.json) · [版本目录](../README.md)
 
+[下载预发布补丁包](https://github.com/pigseek1999/dnf110cn-raid-fixes/releases/tag/raid-v3-r1) · [附件核验记录](../../records/2026-12-27/04-release.md)
+
 上一步为 [experiment-v4](../experiment-v4/README.md)。
 
 客户端 `Script.pvf` 共 472,811,322 字节，SHA256 为 `e2d406d3c1d6000b24cb3aa86850c3d8f3fddadf5ada9548c6417f51a6435c0f`。
