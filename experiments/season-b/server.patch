@@ -1,0 +1,148 @@
+diff --git a/Server/src/Serve100.Host/LocalChannelCatalog.cs b/Server/src/Serve100.Host/LocalChannelCatalog.cs
+index 5275429..0d29b15 100644
+--- a/Server/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/Server/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -35,12 +35,36 @@ public sealed class LocalChannelCatalog
+         new(AuctionTradeId,36,"交易 - 拍卖行","[none]")
+     ];
+     public static bool IsTownChannel(int id)=>id==TownId||Client110TownChannels.Any(channel=>channel.Id==id);
++    // The two season rows have display type 23, but route to distinct existing raid owners.
++    private sealed record SeasonAlias(ushort Slot, ushort Target, string Name, string Tag, string Caption, string Dungeons);
++    private static readonly SeasonAlias[] SeasonRows =
++    [
++        new(1, AntonId, "再战安徒恩", "[season_anton_raid]", "<4::chn_channel_info_016>",
++            "210 211 212 213 214 215 216 218 219 220 221 222 223 224"),
++        new(2, LukeId, "再战卢克", "[season_luke_raid]", "<4::chn_channel_info_025>",
++            "5054 5055 5056 5311 5313 5061 5062 5057 5058 5059 5060 5063 5064 5065 5066")
++    ];
++    private readonly bool _seasonEnabled;
++    private static string SeasonChannelsBlock()
++    {
++        var script = new StringBuilder();
++        foreach (var row in SeasonRows)
++            script.Append($"[dungeon]\n`{row.Tag}`\n{row.Caption}\n{row.Dungeons.Replace(' ', '\n')}\n[/dungeon]\n");
++        script.Append($"[server]\n{Client110ChannelDirectoryPackets.SeasonGroup}\n");
++        foreach (var row in SeasonRows)
++        {
++            var level = LocalSpecialChannelRules.Find(row.Target)!.MinimumLevel;
++            script.Append($"{row.Slot} `{row.Name}` 23 `{row.Tag}` 0 0 0 0 0 {level} 110 0 0 0 0 ``\n");
++        }
++        return script.Append("[/server]\n").ToString();
++    }
+     private readonly byte[] _channelScript;
+     private readonly byte[] _channelScript110;
+     private readonly LocalChannelCatalogEntry[] _entries100;
+     private readonly LocalChannelCatalogEntry[] _entries110;
+-    private LocalChannelCatalog(byte[] channelScript,byte[] channelScript110,LocalChannelCatalogEntry[] entries100,LocalChannelCatalogEntry[] entries110,bool includeClient110)
++    private LocalChannelCatalog(byte[] channelScript,byte[] channelScript110,LocalChannelCatalogEntry[] entries100,LocalChannelCatalogEntry[] entries110,bool includeClient110,bool seasonEnabled)
+     {
++        _seasonEnabled=seasonEnabled;
+         _channelScript=channelScript;
+         _channelScript110=channelScript110;
+         _entries100=entries100;
+@@ -186,12 +210,13 @@ public sealed class LocalChannelCatalog
+             entries110List.AddRange(entries100);
+             published110.AddRange(published);
+         }
++        bool season = includeClient110 && includeRaids && SeasonRows.All(r => entries110List.Any(e => e.Id == r.Target));
+         string prefix=text[..start];
+         string bodyRows=string.Join("\n",published);
+         string bodyRows110=string.Join("\n",published110);
+         return new(EncodeScript(prefix+"[server]\n0\n"+bodyRows+"\n[/server]\n"),
+-            EncodeScript(prefix+"[server]\n"+Client110ChannelDirectoryPackets.DefaultServerGroup+"\n"+bodyRows110+"\n[/server]\n"),
+-            entries100,entries110List.ToArray(),includeClient110);
++            EncodeScript(prefix+"[server]\n"+Client110ChannelDirectoryPackets.DefaultServerGroup+"\n"+bodyRows110+"\n[/server]\n"+(season ? SeasonChannelsBlock() : "")),
++            entries100,entries110List.ToArray(),includeClient110,season);
+     }
+ 
+     private static string PublishClient110TownRow(string source,Client110TownChannel channel)
+@@ -263,8 +288,11 @@ public sealed class LocalChannelCatalog
+         ArgumentNullException.ThrowIfNull(actualPort);
+         var source=client110Bridge?_entries110:_entries100;
+         var channels=source.Select(channel=>new ChannelDirectoryView(channel.Id,checked((uint)actualPort(channel.Id)))).ToArray();
++        var season = client110Bridge && _seasonEnabled
++            ? SeasonRows.Select(row => channels.Single(c => c.Id == row.Target) with { Id = row.Slot }).ToArray()
++            : null;
+         return client110Bridge
+-            ? Client110ChannelDirectoryPackets.Directory(channels,advertisedAddress,Client110ChannelDirectoryPackets.DefaultServerGroup)
++            ? Client110ChannelDirectoryPackets.Directory(channels,advertisedAddress,Client110ChannelDirectoryPackets.DefaultServerGroup,season)
+             : ChannelDirectoryPackets.Directory(channels,advertisedAddress);
+     }
+ }
+diff --git a/Server/src/Serve100.Protocol/Client110ChannelDirectoryPackets.cs b/Server/src/Serve100.Protocol/Client110ChannelDirectoryPackets.cs
+index 748fa44..e469f74 100644
+--- a/Server/src/Serve100.Protocol/Client110ChannelDirectoryPackets.cs
++++ b/Server/src/Serve100.Protocol/Client110ChannelDirectoryPackets.cs
+@@ -11,9 +11,11 @@ namespace Serve100.Protocol;
+ public static class Client110ChannelDirectoryPackets
+ {
+     public const uint DefaultServerGroup = 1;
++    public const uint SeasonGroup = 10;
+     public const int AddressWidth = 32;
+ 
+-    public static byte[] Directory(IReadOnlyList<ChannelDirectoryView> channels, string advertisedAddress = "127.0.0.2", uint serverGroup = DefaultServerGroup)
++    public static byte[] Directory(IReadOnlyList<ChannelDirectoryView> channels, string advertisedAddress = "127.0.0.2", uint serverGroup = DefaultServerGroup,
++        IReadOnlyList<ChannelDirectoryView>? season = null)
+     {
+         byte[] published = ChannelDirectoryPackets.AddressBytes(advertisedAddress);
+         if (channels.Count is < 1 or > 32)
+@@ -21,11 +23,25 @@ public static class Client110ChannelDirectoryPackets
+         if (serverGroup > 1)
+             throw new ProtocolException("Invalid 110CN channel server group");
+ 
+-        var writer = new PacketWriter(checked(20 + 64 * channels.Count))
+-            .U32(2)
++        if (season is not null && (season.Count != 2 || season[0].Id != 1 || season[1].Id != 2))
++            throw new ProtocolException("Expected two ordered season aliases");
++        var writer = new PacketWriter(checked(20 + 64 * channels.Count + (season is null ? 0 : 136)))
++            .U32(season is null ? 2u : 3u)
+             .U32(serverGroup)
+             .U32(checked((uint)channels.Count));
+ 
++        WriteEntries(writer, channels, published);
++        writer.U32(1 - serverGroup).U32(0);
++        if (season is not null)
++        {
++            writer.U32(SeasonGroup).U32(2);
++            WriteEntries(writer, season, published);
++        }
++        return writer.Bytes();
++    }
++
++    private static void WriteEntries(PacketWriter writer, IReadOnlyList<ChannelDirectoryView> channels, byte[] published)
++    {
+         var ids = new HashSet<ushort>();
+         foreach (var channel in channels)
+         {
+@@ -38,6 +54,5 @@ public static class Client110ChannelDirectoryPackets
+             writer.Raw(name).U32(channel.Capacity).U32(channel.Load).Raw(address).U32(channel.Port);
+         }
+ 
+-        return writer.U32(1 - serverGroup).U32(0).Bytes();
+     }
+ }
+diff --git a/Server/src/Serve100.Protocol/Client110FestivalItemsPackets.cs b/Server/src/Serve100.Protocol/Client110FestivalItemsPackets.cs
+index 47a6834..e44c4ea 100644
+--- a/Server/src/Serve100.Protocol/Client110FestivalItemsPackets.cs
++++ b/Server/src/Serve100.Protocol/Client110FestivalItemsPackets.cs
+@@ -308,7 +308,8 @@ public static class Client110FestivalItemsPackets
+         if (totalEvents > 512)
+             throw new ProtocolException("110CN N108 event visibility count exceeds safe bound");
+ 
+-        int paramCount = 1 + (includeBattlePassParam ? 1 : 0) + (hasDailyAttendanceId ? 1 : 0);
++        bool season = eventIds.Contains((ushort)2519);
++        int paramCount = 1 + (season ? 1 : 0) + (includeBattlePassParam ? 1 : 0) + (hasDailyAttendanceId ? 1 : 0);
+         var seen = new HashSet<ushort>();
+         var menu = seriaShopYear is int year ? SeriaShopMenu(year) : null;
+         var writer = new PacketWriter(3 + totalEvents * 15 + paramCount * EventParamEntryBytes + (menu?.Length ?? 0))
+@@ -346,6 +347,11 @@ public static class Client110FestivalItemsPackets
+                 writer.I32(i < doubleCount ? dailyAttendanceDoubleDaysMmdd![i] : 0);
+             writer.I32(0);
+         }
++        if (season)
++        {
++            writer.U16(2519).I32(23).I32(32).I32(0).I32(0).I32(0)
++                .I32(86).I32(90).Raw(new byte[20]);
++        }
+         return writer.Bytes();
+     }
