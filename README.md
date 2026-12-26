@@ -18,3 +18,5 @@
 3. 单独追踪超时空场景 5350 的区域切换失败，不与 V4 点击黑屏混在一起。
 
 公开仓库只保留最小差异、版本清单与脱敏记录。请自备匹配的客户端和服务端源码。
+
+[版本变更](CHANGELOG.md) · [协作与发布规范](CONTRIBUTING.md) · [GitHub 发布页](https://github.com/pigseek1999/dnf110cn-raid-fixes/releases)
