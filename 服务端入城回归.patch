@@ -1,0 +1,15 @@
+diff --git a/Server/tests/Serve100.Tests/Client110HostM7Tests.cs b/Server/tests/Serve100.Tests/Client110HostM7Tests.cs
+index 76f8981..3bbf819 100644
+--- a/Server/tests/Serve100.Tests/Client110HostM7Tests.cs
++++ b/Server/tests/Serve100.Tests/Client110HostM7Tests.cs
+@@ -490,6 +490,10 @@ public static class Client110HostM7Tests
+         var expectedEvents = activeIds.Concat(Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds).Distinct().ToArray();
+         int paramOffset = 2 + 15 * expectedEvents.Length;
+         bool attendance = expectedEvents.Contains(Client110AttendanceEventPackets.DailyAttendanceEventId);
++        // This 110CN build returns C217 for the 2.1.0 season state at town entry.
++        Check.True(!harness.Sent.Any(p => p.Class == 0 && p.Opcode == 1785), "Unexpected legacy season state N1785");
++        Check.True(!harness.Sent.Any(p => p.Class == 0 && p.Opcode == 1198 && p.Body.Length >= 4 &&
++            BinaryPrimitives.ReadUInt32LittleEndian(p.Body) == 4179), "Unexpected legacy season data 4179");
+         byte expectedParams = attendance ? (byte)2 : (byte)1;
+         Check.Equal(paramOffset + 1 + expectedParams * Client110FestivalItemsPackets.EventParamEntryBytes, n108.Body.Length);
+         Check.Equal(expectedParams, n108.Body[paramOffset]);
