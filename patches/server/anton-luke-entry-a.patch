@@ -1,0 +1,19 @@
+--- a/Server/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/Server/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -172,7 +172,7 @@
+             }
+             foreach(var channel in PublishedLobbies(includeSpecialLobbies,includeRaids,includeClient110:true))
+             {
+-                string displayName=channel.Id==WeiyangId?"云上长安":channel.Name;
++                string displayName=channel.Id switch { AntonId=>"赛季·安徒恩", LukeId=>"赛季·卢克", WeiyangId=>"云上长安", _=>channel.Name };
+                 entries110List.Add(new(channel.Id,channel.Type,displayName));
+                 var baseRow=PublishRow(rows[TownId].Text,new(channel.Id,channel.Type,displayName));
+                 baseRow=ReplaceCategoryTag(baseRow,Client110SpecialCategoryTag(channel.Id));
+@@ -206,6 +206,7 @@
+     // (or clientChannelInfo.etc [isSpecialRegionChannel]=1 for 87/88); non-region rows must never inherit [elven_guard].
+     private static string Client110SpecialCategoryTag(ushort id)=>id switch
+     {
++        AntonId or LukeId=>"[higher_seon]",
+         WulingId=>"[xian_village]",
+         OculusId=>"[oculus]",
+         WeiyangId=>"[miang]",
