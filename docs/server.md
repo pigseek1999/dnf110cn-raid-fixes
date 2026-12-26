@@ -8,12 +8,12 @@
 
 |手头版本|操作|预期结果|
 |---|---|---|
-|上游 `efa7101`，未做本次修复|依次应用[等级补丁](服务端团本等级同步.patch)和[入城回归测试](服务端入城回归.patch)|与 `b993564` 的受控源码树一致|
+|上游 `efa7101`，未做本次修复|依次应用[等级补丁](../patches/server/v3/levels.patch)和[入城回归测试](../patches/server/v3-r1/entry-regression.patch)|与 `b993564` 的受控源码树一致|
 |只改过等级|检查等级后仅补入城回归测试|避免重复应用等级补丁|
-|已合入完整赛季实验 `bf9f69c`|只应用[撤回补丁](撤回赛季组10.patch)|撤回实验并保留等级，补上入城断言|
+|已合入完整赛季实验 `bf9f69c`|只应用[撤回补丁](../patches/recovery/season-g10-to-v3-r1.patch)|撤回实验并保留等级，补上入城断言|
 |已是 `b993564`|无需再打补丁|从客户端事件绑定继续排查|
 
-[旧实验差异](历史-勿部署-赛季组10.patch) 仅供复盘。它包含等级改动，不能和现行补丁叠加。两次入城均收到 `C217` 指向 `N1785`，第五页点击未能切换频道。
+[旧实验差异](../experiments/season-g10/failed.patch) 仅供复盘。它包含等级改动，不能和现行补丁叠加。两次入城均收到 `C217` 指向 `N1785`，第五页点击未能切换频道。
 
 ## 应用与验证
 
@@ -21,7 +21,7 @@
 
 ```powershell
 $fix = (Resolve-Path '../dnf110cn-raid-fixes').Path
-$patches = @("$fix/服务端团本等级同步.patch", "$fix/服务端入城回归.patch")
+$patches = @("$fix/patches/server/v3/levels.patch", "$fix/patches/server/v3-r1/entry-regression.patch")
 git apply --check @patches
 if ($LASTEXITCODE -ne 0) { throw '基线不匹配，先对照差异' }
 git apply @patches
