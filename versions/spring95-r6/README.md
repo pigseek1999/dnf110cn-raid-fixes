@@ -20,3 +20,4 @@
 - [spring95-r5.patch](../../patches/server/spring95-r5.patch)
 - [07-interface.patch](../../patches/client/spring95/07-interface.patch)
 - [spring95-r6.patch](../../patches/server/spring95-r6.patch)
+- [现服实测、三槽修复与 459 项实际变化](../../records/2026-12-27/31-spring95-r6-switch.md)

@@ -17,19 +17,7 @@
       "town/airship_public.twn",
       "town/lemiedia_basilica.twn",
       "town/cheongyeon_sainthorn.twn",
-      "region/ashy_graveyard.rgn",
-      "region/balmayer_north.rgn",
       "region/balmayer_south.rgn",
-      "region/darkelf_kingdom.rgn",
-      "region/devildom.rgn",
-      "region/devildom_entrance.rgn",
-      "region/emperor_government.rgn",
-      "region/eton_industry.rgn",
-      "region/heaven2.rgn",
-      "region/luke_raid.rgn",
-      "region/sainthorn.rgn",
-      "region/sainthorn_heaven.rgn",
-      "region/shonan.rgn",
       "string/etc.chn.str",
       "etc/additionalraidreward.etc",
       "itemshop/raidshop_anton.shp",
@@ -41,6 +29,20 @@
       "etc/enterablespecialchannel.cos",
       "ui/channel/channelchange10.xui",
       "etc/(r)cerashop.etc"
+    ],
+    "normalized_unchanged": [
+      "region/ashy_graveyard.rgn",
+      "region/balmayer_north.rgn",
+      "region/darkelf_kingdom.rgn",
+      "region/devildom.rgn",
+      "region/devildom_entrance.rgn",
+      "region/emperor_government.rgn",
+      "region/eton_industry.rgn",
+      "region/heaven2.rgn",
+      "region/luke_raid.rgn",
+      "region/sainthorn.rgn",
+      "region/sainthorn_heaven.rgn",
+      "region/shonan.rgn"
     ]
   },
   "server": {
@@ -81,5 +83,8 @@
     "patches/client/spring95/07-interface.patch": "7f484a75c457390efdc3c4173a884106c12559eb4076c78c83024f11569d659c",
     "patches/server/spring95-r6.patch": "5fee78c3a55b9f7368bc0f9616def9ff9bc82dadb836097d27566011e0031313"
   },
-  "tag": "spring95-r6"
+  "tag": "spring95-r6",
+  "supplemental_records": [
+    "records/2026-12-27/31-spring95-r6-switch.md"
+  ]
 }
