@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "spring95-r3",
+  "date": "2026-12-27",
+  "status": "candidate",
+  "title": "95版活动刷新修正与R2全包核验",
+  "record": "records/2026-12-27/23-spring95-r3.md",
+  "parent": "spring95-r2",
+  "client": {
+    "sha256": "0c4f15dfa9b4c65d108c970727feb1d751b1f137324002dab6331edeae93184a",
+    "bytes": 472696905,
+    "changed_from_parent": []
+  },
+  "server": {
+    "baseline": {
+      "Serve100.Game.dll": "943ff228e4cdabeb8af9c49a365bcf3645a2b9465487655b6c07d9349c48e85e",
+      "Serve100.Host.dll": "9c5a9afcf9a3cfed464f4a60429ff4675cff9dece5e09d750e2f95de1bbd16c5",
+      "Serve100.Infrastructure.dll": "798105e0ff9ce1587c0ebdcd7a87e01dec0b621ef852e8bb4e349e1fd27f75e7",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "79b71bb350fa0d185858eccbd338ee0a1420ffbe715b663610e4e8c23d4bc7a0",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/epic_105_110_options.json": "6ef22b84fc9bd7afe2b469887c96898e5bbb800db125b391f802bbd6ae9dd173",
+      "Data/110CN/festival_catalog_110.json": "3999463c9e320ac9249eeada8b975c0b6dac500c2df69004bcbff1a0896a4fd4",
+      "Data/110CN/independent_drop_110.json": "abd51f27bb821f070d7c0d95bf52cde448e90246c43a81f4973b49b987be3678"
+    },
+    "source_tree": "6a625082c78791a9aaa982c71a99cae6790fc9d2",
+    "candidate": {
+      "Serve100.Game.dll": "58ddab476fa874af21040b08a2918c68236435cd934ef78755a6733e37e044ef",
+      "Serve100.Infrastructure.dll": "9a610123c83d6b6739d212708b9716518cd18c5f620901ffbc99579a3bc29b22",
+      "Serve100.Host.dll": "047186a46a695ef46b20748ae3b394e72c3f60afc34a7f2844a6a7b8e1228145",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-r3.patch": "9dc19938e0fd3aebbbd52b2121f32c805efe01c90de5309f8953d45402ea745b"
+  },
+  "tag": "spring95-r3"
+}

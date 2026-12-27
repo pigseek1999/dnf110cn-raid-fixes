@@ -24,3 +24,7 @@
 ## spring95-r2 · 2026-12-27 · candidate
 
 [95双端清理与五步客户端补丁](versions/spring95-r2/README.md) · [记录](records/2026-12-27/22-spring95-r2.md)
+
+## spring95-r3 · 2026-12-27 · candidate
+
+[95版活动刷新修正与R2全包核验](versions/spring95-r3/README.md) · [记录](records/2026-12-27/23-spring95-r3.md)
