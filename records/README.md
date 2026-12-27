@@ -20,3 +20,4 @@
 - 2026-12-26 [综合修复基线](2026-12-26/02-base.md) · [版本 pvf-base](../versions/pvf-base/README.md)
 - 2026-12-26 [安徒恩索引修复](2026-12-26/01-anton.md) · [版本 anton-index](../versions/anton-index/README.md)
 - 2026-12-27 [卢克 G 引导建队测试](2026-12-27/11-luke-g.md)
+- 2026-12-27 [95 级倒推计划讨论稿](2026-12-27/12-95-plan.md)
