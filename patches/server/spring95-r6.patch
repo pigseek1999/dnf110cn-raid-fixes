@@ -1,0 +1,20 @@
+diff --git a/src/Serve100.Game/Spring95.cs b/src/Serve100.Game/Spring95.cs
+index cfe9fff..157aa59 100644
+--- a/src/Serve100.Game/Spring95.cs
++++ b/src/Serve100.Game/Spring95.cs
+@@ -23,4 +23,5 @@ public static class Spring95
+     {
+         if (!Enabled) return true;
++        if (item is >= 490014487 and <= 490014490) return false;
+         if (shop is 100000334 or 100000372 or 100000692 or 276 or 101298) return false;
+         if (npc == 2 && shop == uint.MaxValue) return false;
+diff --git a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs
+index fcde88a..143c33f 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs
+@@ -68,4 +68,5 @@ public sealed partial class LocalCommerceCatalog
+             {
+                 uint id=checked((uint)product);
++                if(!Spring95.AllowsNpc(npc,shop,id))continue;
+                 if(!offers.TryGetValue(id,out var offer))
+                 {

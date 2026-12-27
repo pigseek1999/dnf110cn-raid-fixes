@@ -1,0 +1,61 @@
+diff --git a/04-awakening.json b/04-awakening.json
+new file mode 100644
+--- /dev/null
++++ b/04-awakening.json
+@@ -0,0 +1,56 @@
++[
++ {
++  "file": "n_quest/room_for_memory/room_for_memory1_04_new.qst",
++  "action": "Q12313 level 95 NPC 2, remove episode town dependency require Q8682 or Q8672, omit old dungeon",
++  "source_sha256": "7fe6e002519c76a1a5be911cf0c2b4b9f7fd286342b1bab9a968b9cf581dd0f7",
++  "edit_sha256": "ca7615a1ecd81966b029bff6a369f1af2b34c665732a463465e39f556b311c65",
++  "mode": "text",
++  "before_raw": "ac89a98785d1823500c18dd74bffb46a11b2f5f1565097c02127ba3179e86771",
++  "after_raw": "f42ef1f8a213ef50af9b93369dfccc4b34a3edf8f708f78b1b639cdce0509ace"
++ },
++ {
++  "file": "n_quest/room_for_memory/room_for_memory2_01.qst",
++  "action": "Q6420 level 95 NPC 2, remove episode town dependency",
++  "source_sha256": "e3f1dfd2e7bd826b573fdaf4953249a50d6f8918c38c2e434869da674cc0d153",
++  "edit_sha256": "71a17f04aeed8b5f7d5af31000881730670ac6654e235857f8b88d1201878af7",
++  "mode": "text",
++  "before_raw": "152440a72a3645c45fbce285186504bff4a649f47ccc9e2a00ebf633713f4fbb",
++  "after_raw": "b11e74334aee431665de1fd72c60b25297eb82255f5d392ffbb4c770cb99de5e"
++ },
++ {
++  "file": "n_quest/room_for_memory/room_for_memory2_02.qst",
++  "action": "Q6421 level 95 NPC 2, remove episode town dependency",
++  "source_sha256": "1b3ed8dddb612d81d84fb219d1d92e460bd3f63875f89386ba87753092721dc3",
++  "edit_sha256": "0e4a50348e027059599f073a9f1afb1417e4172cb70954eed2b05d14006c3c21",
++  "mode": "text",
++  "before_raw": "2fef0346b2d8d1b7b3d177293ac7801d6f76f8bccad79d673e1b4098e3e57e3f",
++  "after_raw": "439ce38d4307f27d0d23be3a73b5b9ab3320471dfc9e2494b2ca1a3b8daae2ea"
++ },
++ {
++  "file": "n_quest/room_for_memory/room_for_memory2_03.qst",
++  "action": "Q6422 level 95 NPC 2, remove episode town dependency dungeon 530 map 41207",
++  "source_sha256": "5408b7ecca01faec272c757e78fbe14f9a0d0653beb3978ef1abf9830ec22c2a",
++  "edit_sha256": "d71b57f98b1ae92f7bd7c0247a9e6349f23fa9e8d99ad82cf66b178e2b425328",
++  "mode": "text",
++  "before_raw": "a8fb20858ba7ea9664304ca8455827d77b1a3c36f2c482dcf0dd4a7f649596e6",
++  "after_raw": "1e942b26fd0e87d431c8724dc3d66d27148c18c04b61c79ceb34c3aaf86c4cb3"
++ },
++ {
++  "file": "n_quest/room_for_memory/room_for_memory2_04.qst",
++  "action": "Q6423 level 95 NPC 2, remove episode town dependency",
++  "source_sha256": "c391b9003c86208966e316fb83c49b06e48a3aca6ef3fe3b6373cf5b986fb4f6",
++  "edit_sha256": "2f3246ac500014f7af8658b10c08f089eb72b930c8c9c0af53127b6af2ee1e53",
++  "mode": "text",
++  "before_raw": "56b31240bb293846d554b126514a85bddd62aa3abca883cc0762b1e6ef12c6d7",
++  "after_raw": "9988cab51b85ed731359bf130bad32331baba94faacdcaea72e6f3224a958b6c"
++ },
++ {
++  "file": "string/quest.chn.str",
++  "action": "15 lines: align quest hand-in and directions for Q12313/6420-6423",
++  "source_sha256": "4d7a049463e03daa7ee26dec44de798e1fc7db06b8a6f7f18e6353da17532ad7",
++  "edit_sha256": "918ab1cea9df9c7674270938bb71935d32f415c680801e7e5b9710ee12d8fdfc",
++  "mode": "raw",
++  "before_raw": "4d7a049463e03daa7ee26dec44de798e1fc7db06b8a6f7f18e6353da17532ad7",
++  "after_raw": "918ab1cea9df9c7674270938bb71935d32f415c680801e7e5b9710ee12d8fdfc"
++ }
++]

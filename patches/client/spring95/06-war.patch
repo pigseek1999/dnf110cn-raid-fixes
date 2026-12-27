@@ -1,0 +1,535 @@
+diff --git a/06-war.json b/06-war.json
+new file mode 100644
+--- /dev/null
++++ b/06-war.json
+@@ -0,0 +1,492 @@
++[
++ {
++  "file": "n_quest/quest_renewal/adventure/14_pharrell/adventure_pharrell_6393.qst",
++  "action": "quest 6393 level 95 to 96",
++  "source_sha256": "39dc029d139831bfea406fccb9ae33c6b56fc331b02a5b3c58d218bfd35c3489",
++  "edit_sha256": "fb84679bc31f1f8e684c6de0ee6f44427e714d475035e371a9c1a75830dde068",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/14_pharrell/adventure_pharrell_6394.qst",
++  "action": "quest 6394 level 95 to 96",
++  "source_sha256": "3ac90ccf038f0df5f092114cffc6103ec48c4973c410a786ef1ac2b91d133232",
++  "edit_sha256": "3378bf53d20632757517a126f3e68ca33120f94a701770499831f415dd764d92",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/14_pharrell/adventure_pharrell_6395.qst",
++  "action": "quest 6395 level 95 to 96",
++  "source_sha256": "8e90c1e0668c74fe683596524e869a616f73d6ee1ad33ee326eae088ea5e1935",
++  "edit_sha256": "fcb3fee73cd80eacfc75364550c429b0b63358790c05d49e2fd2e2b1ecabbc55",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/14_pharrell/adventure_pharrell_6396.qst",
++  "action": "quest 6396 level 95 to 96",
++  "source_sha256": "09de5dceb5cbae31c190cf3bd33c661d323342e301d01e1776df9033a09dbf45",
++  "edit_sha256": "9a13a50cc792cb5c83ee86c2190feafa8fa257840f1f33edbe23886f1480a2d3",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/14_pharrell/adventure_pharrell_6397.qst",
++  "action": "quest 6397 level 95 to 96",
++  "source_sha256": "7ddeec00398d121bacb11d14ac9fa96080cd2e94aad2bce5d5418cf1ead0da68",
++  "edit_sha256": "87bc760cb343496244b796562c50d6367b64b99aeb57cadb32fb6eefaaafa50d",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/15_lucas/adventure_lucas_6398.qst",
++  "action": "quest 6398 level 95 to 96",
++  "source_sha256": "fd97623be643f5973d5a3482bc68310e936a2598db4b0048277c743ca6cae7cf",
++  "edit_sha256": "a999724fd8f2808619578c4530c6991f8186b715b4fd443b40110636c7b09573",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/15_lucas/adventure_lucas_6399.qst",
++  "action": "quest 6399 level 95 to 96",
++  "source_sha256": "18332f17bc9937e6a8710a294871efe9711ac0f7a782bbccb22d73859b71611f",
++  "edit_sha256": "70ba009c61e4ceb9aa69fb807f603e5473e357caf9e9028c8a72cc57de091607",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/15_lucas/adventure_lucas_6406.qst",
++  "action": "quest 6406 level 95 to 96",
++  "source_sha256": "e9e2e8e7ad138c58bef28e71b76151fc3d01c9430ee7fcbe601ea14f02ced445",
++  "edit_sha256": "cc90181361cebbebbc51a07aac8663296e155286f047f42bcbe941a5103846d4",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/15_lucas/adventure_lucas_6407.qst",
++  "action": "quest 6407 level 95 to 96",
++  "source_sha256": "0e985ddd8e2591ce7eeff5622cfbd0a4d8a970475c9865cdcbb0feaa75627803",
++  "edit_sha256": "8e5aa24699aff1f9bd4d440beb6b35fe354dbb14d3ec63b13741524b51db6ae6",
++  "mode": "text"
++ },
++ {
++  "file": "n_quest/quest_renewal/adventure/15_lucas/adventure_lucas_6408.qst",
++  "action": "quest 6408 level 95 to 96",
++  "source_sha256": "6bf76f24be2a65a49bef85ea4476cc671f8eb42dcdc8ce99f1eb8a7b2f2ed454",
++  "edit_sha256": "5d03ab61a713384639c312de687c9d776c657f87b3d7a153b8c25d283b0121e5",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_airship.qst",
++  "action": "quest 12122 level 94 to 96",
++  "source_sha256": "d1ec1929f49ae3d04ca26f32562cc0ca8beac983d74ee744c489f239e8a30231",
++  "edit_sha256": "f963b503da79692952a07a5e2093528df8b383a78f76298b608e60e26701cf5b",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_01.qst",
++  "action": "quest 13550 level 90 to 96",
++  "source_sha256": "54de342a97e2d53d8707656b892f47b3eff6825b03fdd3e0316674473f30720a",
++  "edit_sha256": "b20fcb2dca8586de32185337f0d82acc323f260c399812bb7ea91104e487bd38",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_02.qst",
++  "action": "quest 13551 level 90 to 96",
++  "source_sha256": "a7d7429c249e0795ae17648885b39429f6d9648441aead864a52a91324881bc6",
++  "edit_sha256": "f34f7660d2af0103192deb929ce894002c2e432c8e2c25d7ccead62a8072db3a",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_03.qst",
++  "action": "quest 13554 level 90 to 96",
++  "source_sha256": "9055a39ff80feea07be3c6f832e7aec161ff9738a66959436f865279bd0093b3",
++  "edit_sha256": "2e04743c969d4b52441886a642eb64c35220fcb62d94ac226bfcded9695053bd",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_04.qst",
++  "action": "quest 13555 level 90 to 96",
++  "source_sha256": "8d27c53e023c259a531efc640b0077b44b0eda0f942becac292252d81ab4f400",
++  "edit_sha256": "c85417a4bb7e68faa888d34b29019e8030a3b684da563508ea2fe7b9ca24461a",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_05.qst",
++  "action": "quest 13557 level 91 to 96",
++  "source_sha256": "b6b87a5d8fcd51b1b9bbb5000997d429b87f3f2218dd409cac98375f8fb2d9d4",
++  "edit_sha256": "0c8f4f8be54b5a7bac37b2c1a9504dcdc177f1e188082b15fab868076a807441",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_06.qst",
++  "action": "quest 13558 level 91 to 96",
++  "source_sha256": "871d68d6ed568dc12cb11e916a4afe8362fba426ba218fe00c43f172c7a459da",
++  "edit_sha256": "3874b27fce2f480b60f43cc63b1c38061f0a5f39be214201c4e8d64e179a8ad1",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_07.qst",
++  "action": "quest 13559 level 91 to 96",
++  "source_sha256": "d4325cda39ca76ac2cfc86290243fcf189c57da252a7bc5ec235b100d23ff25d",
++  "edit_sha256": "f2f0506e1aaeff7d62108c21c90266ee4ee47b1356accbc2f463066df7f562e5",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_08.qst",
++  "action": "quest 13560 level 91 to 96",
++  "source_sha256": "5088d0fe362b2f29303de1f42d06fb583c2315b43f22441823a813248cded980",
++  "edit_sha256": "c8764bae025dca5a625a25d222e3437947a6e40f5ed0c5adf1f5271639b5086d",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_09.qst",
++  "action": "quest 13561 level 91 to 96",
++  "source_sha256": "e7a8614fadcbda9cf0123e196a9c3a8a1e128b48bd33c1e7cc96f6f5f3d8397d",
++  "edit_sha256": "884ea674e7f35b4f17403517aa2617ee36681f351b7f7edb12e7a77061aa5d08",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_10.qst",
++  "action": "quest 13562 level 91 to 96",
++  "source_sha256": "6806147b7a11173caddc0dec95729b613d9a58094904e5f3e751bf3bccefaacd",
++  "edit_sha256": "51fdf03d1a9740bf5b1206ef4cd8f41cee11857f731e58e4b0aa329e7cd8306c",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_11.qst",
++  "action": "quest 13563 level 91 to 96",
++  "source_sha256": "dadc1efdd2b38932182a00986a1799b9a4c2f5b9a18ca0b5d22cf41a743f47a7",
++  "edit_sha256": "4fccddf3356296ce4668b12550bc82d5eda0ffc6e77b36a4de015e07c594828c",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_12.qst",
++  "action": "quest 13564 level 91 to 96",
++  "source_sha256": "30e55e63e661f65fffe2bd2eef80286446403e95aa91f7c8360f291429095649",
++  "edit_sha256": "0c168c02d5911653c5a83be4b48cb732450bf7f8b42ef876d94bdd119f846ee7",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_13.qst",
++  "action": "quest 13565 level 91 to 96",
++  "source_sha256": "54eb6c40f97656441346284197f81dd7cf89ac1ce0d375975e8e145ef89f31eb",
++  "edit_sha256": "077778453ac2215ac39b20aa5645d176b37a5865b9c9c6922042c8f5673a1988",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_14.qst",
++  "action": "quest 13566 level 91 to 96",
++  "source_sha256": "9ecdf99459b238fadd07918348766b9fc5e045167d50d4dd4cbeef322a5aa8b1",
++  "edit_sha256": "be8394dbac8b7c2fe62c4b208a9be90f783959602366fb83cb257a47f054769a",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_15.qst",
++  "action": "quest 13567 level 91 to 96",
++  "source_sha256": "7584c396d24272c59c16e775f7e9f6afcaf2a1efd30ac0a9628b04e6ac0d43f1",
++  "edit_sha256": "512ecd6fef11b06c082f78f05f8eef26697e4e127e5977875f500be138982122",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_16.qst",
++  "action": "quest 13568 level 92 to 96",
++  "source_sha256": "86cf7f323d71d59f2fb2c793d6a78b240bb37aebae7757d82a648765d6e9c7ff",
++  "edit_sha256": "bf5d4442a6dcf0ae28d6407c65bb4b859158ad2eb2ec140e8d71c34d6370dbbf",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_17.qst",
++  "action": "quest 13570 level 92 to 96",
++  "source_sha256": "a969ecc7eeba0c580a23be0da22d80bb6fc9e5ac787954d0b6aefb258ab26a79",
++  "edit_sha256": "f50638dd44a6696c02e7bc62cb7f3332fa23bd0417d78c4c2dce4f42a7312e09",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_18.qst",
++  "action": "quest 13572 level 92 to 96",
++  "source_sha256": "5dfdbc8383870c9dfacaa6f6ec97229a0f97bf2d2178294ada98b6455b50680a",
++  "edit_sha256": "bd7a359acc6cab94487f459d8b05acf38bc1bdfc3ae7a3b4b26aab1775b334bf",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_19.qst",
++  "action": "quest 13573 level 92 to 96",
++  "source_sha256": "97ac2417d5eb6e77b74730ac0cfb5367adefddcf5a5f33da966577481bf0a847",
++  "edit_sha256": "dd6bdc74682b1b0dfca271ff2f4ddf03c533aa4cf8418e625c3816c010bba321",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_20.qst",
++  "action": "quest 13574 level 92 to 96",
++  "source_sha256": "fae04e8ebda3af378678991464d0f7b8cb02c80d4b92164b54abb8980b4a5a91",
++  "edit_sha256": "d4265bdc9d0b9fb86e0a7e69d989c4d325d3facf332787322c01198092f00f81",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_21.qst",
++  "action": "quest 13575 level 92 to 96",
++  "source_sha256": "c81a91b02615a8e5168b907a92b1ab5e299946ec22b2800c4fdd9370256a027a",
++  "edit_sha256": "ba3b9ccd86abbd969e4f727239a5a47ad9f699e9662d5b25d2041d5d713ea626",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_22.qst",
++  "action": "quest 13576 level 92 to 96",
++  "source_sha256": "874d3d66d038a88f7a47b168375846fa0d42d96b1b9bf9a7363b501b9896e1cb",
++  "edit_sha256": "0a9b1d31ff7863cbfade2402e24b0ae3afc6b8f267c3105efd9b6810c641be22",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_23.qst",
++  "action": "quest 13579 level 92 to 96",
++  "source_sha256": "a0dd3bce44539d4b144873f544babb2505c71222277bb217e3811069368516c6",
++  "edit_sha256": "c204c0f2a256759f3ca68bd30b3999a9eee2b82c49cd043d516745cdd525569f",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_24.qst",
++  "action": "quest 13580 level 92 to 96",
++  "source_sha256": "359478d0e065cf0b5bbf13385394e2523f020e6bd07c4277b8ea4e7c13786c64",
++  "edit_sha256": "a6eeec989be848eccafc34172acf894a574629da282e59955b1f419428829487",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_25.qst",
++  "action": "quest 13581 level 93 to 96",
++  "source_sha256": "0d22d5c2b878f97f8a330f398585b245d32a8752bd49c9bdbe63508b607662f4",
++  "edit_sha256": "e30b353a57eef017823fb70a647c7e5bce5a0b76799234c301902442e485c15c",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_26.qst",
++  "action": "quest 13582 level 93 to 96",
++  "source_sha256": "65be053cf53788981eadf6ce8f72fe068ab2e58c785b1fa9191beab88f8f09cd",
++  "edit_sha256": "5c756da8e4fa138f3bfbbc08200a89dd2fb822cc1de66bb9d2dcbb6f4e28725c",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_27.qst",
++  "action": "quest 13583 level 93 to 96",
++  "source_sha256": "d414fe04564a1c285bd5f72ee113f6b409f494653aff8a977bf9c627934d1861",
++  "edit_sha256": "2ce8684032887b76a43468f9ff00cd5849589e3ae4101967203241e639953621",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_28.qst",
++  "action": "quest 13584 level 94 to 96",
++  "source_sha256": "2d1b314d4ce9fe1f72a87d6d6b9c4b20d1806502480264dae4f314bd2029cdb4",
++  "edit_sha256": "f8feade96f99a4c94ae8bbf65c03a05c2480e2a9dbda491533bb9934488a6dfd",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_29.qst",
++  "action": "quest 13586 level 94 to 96",
++  "source_sha256": "3d1eba0a8cd8510993651b8347d220b92c6d46159fd64ec1f86a15b0c9a99707",
++  "edit_sha256": "4c2b95f88afef01189191f2bd0db591bce03c2a50450108ce50344dd732d4ca6",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_30.qst",
++  "action": "quest 13587 level 94 to 96",
++  "source_sha256": "d41bff313bcd175380c0f5dcc55876b29eb7398830dca536f35ce5d12215a7ee",
++  "edit_sha256": "9da0ce3af00cf900b63671f19403518a3133a38a640c0400f53e361141124283",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_31.qst",
++  "action": "quest 13588 level 94 to 96",
++  "source_sha256": "f0bc5abefef891cf2b255d16e1b7c70b782b1a619e149b2340026c79218f7cd6",
++  "edit_sha256": "b76f38df6d2776ee9da22a57358112bf7cf16ad7944f1e45cb1ae8b6b7e5fbed",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_32.qst",
++  "action": "quest 13589 level 94 to 96",
++  "source_sha256": "1e7af49479647e1b747065aacb8e540854f36385f5ac4b5b3ca545d95e0b2db7",
++  "edit_sha256": "0a7d89e804354b0dbd70f402f3388dc750d230a53f15c0ba6f30dce762fe461f",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_33.qst",
++  "action": "quest 13590 level 94 to 96",
++  "source_sha256": "4dacc5a9ef0539a6600163a097f521021f0a717367eef92db961eb09203a1dcb",
++  "edit_sha256": "ada11a471542220f5ec842bc5ef81d1b48be75ef417d4d4014be08871d54b22a",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_34.qst",
++  "action": "quest 13591 level 94 to 96",
++  "source_sha256": "20d194951add1cae3597431490553262434949d1010b2a01e9d46cb3af13316d",
++  "edit_sha256": "105bfd0cbb5b82f9966f8de22317cedf395e8657e4fc529f5b8fdb62cca76b47",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_35.qst",
++  "action": "quest 13592 level 94 to 96",
++  "source_sha256": "a0125b4ddaf93d2c94118944b9f4b3edb21c51978e386c94054d0e07b4e8a3a7",
++  "edit_sha256": "644c46349a36547b3970fcce7b890d010ad429a3c8e1537bd08cfd62c43e4efc",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_36.qst",
++  "action": "quest 13593 level 94 to 96",
++  "source_sha256": "327b5ca63ba8e2046fac1709ea86feadec3c93fe769ae2736dcaf0eb58914754",
++  "edit_sha256": "30ad2bd1c731460314fc925ec2f12a7e5a1f1c4a68f8bf2b81b5765ddb47e1fb",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_37.qst",
++  "action": "quest 13594 level 94 to 96",
++  "source_sha256": "b985eda6098c122964bbf236a45d742aefd5011e9b8b308382c91e08dff7d180",
++  "edit_sha256": "12036279164b2c73c5a2d974ea324c64125e84751949776024f5d60827f068b2",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_9/skywar/quest/skywar_38.qst",
++  "action": "quest 13595 level 94 to 96",
++  "source_sha256": "e5cd89f6e3a2c7232bdf7713bfa33b0994a523f49179df332c567ae38eb82d80",
++  "edit_sha256": "c4c766d2ba114c15fdb81f0a084a229902cc7be4033e2d25ae2c7720a090494e",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/gent_outside/gent_outside.dgn",
++  "action": "dungeon 5107 level 89 to 96",
++  "source_sha256": "cf022b6935525adc6306940ef12d981259e447e9a535ec1ce3b36d798a742722",
++  "edit_sha256": "583515e4503fef49e7a055eb8cab2fbe3b2bce2f79942aa2eb1ebbe2603fb494",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/onthedeck/onthedeck.dgn",
++  "action": "dungeon 291100335 level 90 to 96",
++  "source_sha256": "94e46aefeb1f8c442e17df3b00b40d9d9aeeefb1548b50b4bb72fd46eca5c8c1",
++  "edit_sha256": "b7d884ee87a7eacd66a78d241542c409c1b4dbebff3eac158ffcd3c812b7f245",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/gent_inside/gent_inside.dgn",
++  "action": "dungeon 291100420 level 91 to 96",
++  "source_sha256": "2b126494e5027ff2c87d38fad4d5e97eb8ebe8e5a375a043c713f6e5f41f1819",
++  "edit_sha256": "ff728676993c9e3cb229ea42bd6fb270a9387e7b1b80fd9d06d91f8378bc8867",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/palaceinside/palaceinside.dgn",
++  "action": "dungeon 291100421 level 91 to 96",
++  "source_sha256": "0811415209cb86da20bce55ee4d0e3a65a7d17974de17351f4e6c24d45861b13",
++  "edit_sha256": "5a40fe93ec4637665a16cedece4e8dd0f974b789adbe82d07a7734a5384bff6e",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/westpieceheadquarters/westpieceheadquarters.dgn",
++  "action": "dungeon 291100422 level 92 to 96",
++  "source_sha256": "58f51fea3cb60f731830fa6229a7a55389cec65ecd40e6b983b37836fc844a30",
++  "edit_sha256": "bc3cd5d733b58733c5ae8f496f9fe505db2eab98d197209709310cece055f3c0",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/gentrecapture/gentrecapture.dgn",
++  "action": "dungeon 291100423 level 93 to 96",
++  "source_sha256": "7b81c53e0b9b086e1b9c47ce1f1be35b01a7a98a5dc2c45cb9070f3470414b68",
++  "edit_sha256": "8057662bd2f1751fac4b1a1638f583856f033ce93adc9b1ea7c6861c69101f4b",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/deepvalley/deepvalley.dgn",
++  "action": "dungeon 291100424 level 93 to 96",
++  "source_sha256": "8f4ee61ed0d2ba00b3df333634556a59b1d1b61b88880643130ce705e567e20d",
++  "edit_sha256": "41633ad42a69659584d79dce35cbebb3e261540d15fd4f377e5faa12371c7a2e",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/scenario_renewal/skywar_renewal/dungeon/hyangwonjeong/hyangwonjeong.dgn",
++  "action": "dungeon 291100425 level 93 to 96",
++  "source_sha256": "7a7c69279953263f78b292379e4b15e1b2ca64c52175e5cd37e771242ec3ef50",
++  "edit_sha256": "fc01e612f79cc978ea1d4955acc04ba9296e305065448fb629c29ff6f6ea7812",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_08.qst",
++  "action": "quest 6307 exp G to A",
++  "source_sha256": "6514b996c23039016768df580c3eaef369001994974de87a88d8f627e72a19e4",
++  "edit_sha256": "b3af7a4fa473ef61ab208ea3e123d81a3cb082cb51638637bd8737f7d974e5cf",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_09.qst",
++  "action": "quest 6308 exp G to 17",
++  "source_sha256": "d799c18e84d0e290e8067849d279a24ec3a0238d49ce8fba97fc9575a553181e",
++  "edit_sha256": "957c364741a46a1000764c44732f23da9864ca7afbb20907c755d88ce9d7c936",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_10.qst",
++  "action": "quest 6330 exp G to 17",
++  "source_sha256": "b1d231ae4a10680f8c0959505b96c59b2e0364dbb1fccb34a957669d219de0e1",
++  "edit_sha256": "b85c288259a6866849d6d2af68f363108da96dba097a3eb5a22ec5e530a1af20",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_11.qst",
++  "action": "quest 6331 exp G to 17",
++  "source_sha256": "5b6f3be3c6f42c4986af0da5b43d028ed431bad891d97be38159fc8696fa8a99",
++  "edit_sha256": "2fe94ef8e66a73ab6bd43ab0df3d1164b493fe9c0f226d9f9b513fb551d19308",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_13.qst",
++  "action": "quest 6335 exp G to 17",
++  "source_sha256": "65fd8deed7353d2f70d70f22ee54eda1ba97d752550106f9ca884457e7625a16",
++  "edit_sha256": "c6cbf4ab05dda2dc9f3bfc7dc3c2e0b14668503c3f40c3e5c67ebc290d83006c",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_14.qst",
++  "action": "quest 6336 exp G to 17",
++  "source_sha256": "5e2a52c70f76da82225d9e72948d8ee0aea1891f92aa2d001d72655b1fa4af1f",
++  "edit_sha256": "34676b4b125aa93490baa0a9c0bfd71a336b2795420aa4b3770af37771c1646b",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_15.qst",
++  "action": "quest 6337 exp G to 17",
++  "source_sha256": "3cf31b2b98e6b1eacabe56798816cbd675851af15d2a3aa84a3e2df15a55274b",
++  "edit_sha256": "766840f1e0c24197575adf74f7d3ea3bc2ec1d2818babdbae8e8d235a28fe500",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_16.qst",
++  "action": "quest 6338 exp G to 17",
++  "source_sha256": "211e77e53b929ed25e5254047b2b79e4a9f363e814bce6177194d350449771c3",
++  "edit_sha256": "29c282f2adc69fed3b9cdba0bd678002a86ecd92e47d25852fed32d02b95d23b",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_24.qst",
++  "action": "quest 6349 exp G to 17",
++  "source_sha256": "09fcd206e18f3ccce070d211ed5b24b4d806394bb4ad859a1b2377f451ad9e77",
++  "edit_sha256": "afdd89180fd3dee99e25bdc38d3cfb6ab4a22df40546148217daf502126e879d",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_26.qst",
++  "action": "quest 6351 exp G to 17",
++  "source_sha256": "0ea0ea494ef91d226a9fd2573aa89c322de5137e43e12c1c370f00714bc578b4",
++  "edit_sha256": "9281112891700d216adaeeda942e34ed6c188ebdbad46790fbe3df70d59087ca",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_30.qst",
++  "action": "quest 6352 exp G to 17",
++  "source_sha256": "ffaea2e0b130379b1cd4b0e6a612d371dfe37adc86a02f0f11f62aed7c569313",
++  "edit_sha256": "c5b5ab3742e5301d072948b765d5066fa3595b7362148d4e8dd814b7ea92f90f",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_28.qst",
++  "action": "quest 6357 exp G to 17",
++  "source_sha256": "4fb96f306addc5f4073a407bf05f952493f2a8e3800ea60eb069bca3d28250b6",
++  "edit_sha256": "0421470d18851845c74306935517b772a678b22373212ca5bfe61a670f454184",
++  "mode": "text"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_8/devildom_war/quest/devildom_war_29.qst",
++  "action": "quest 6358 exp G to 17",
++  "source_sha256": "0757524eb93a1b99150632d6c2b4ed24cce1ddf308e600048d22af9e4e53220b",
++  "edit_sha256": "ff6835d458e0ed06bcd7b91bf1399e280edcad500625b04114683081955151c9",
++  "mode": "text"
++ }
++]
+diff --git a/war.py b/war.py
+new file mode 100644
+--- /dev/null
++++ b/war.py
+@@ -0,0 +1,33 @@
++"""Apply on top of step 05 exports. Input folder holds the original same-version files."""
++from pathlib import Path
++import sys,json,hashlib
++if not __debug__:raise RuntimeError("Use Python without -O")
++def sha(s):return hashlib.sha256(s.encode()).hexdigest()
++ori=Path(sys.argv[1])
++rows=json.loads(Path('06-war.json').read_text(encoding='utf8'))
++out=Path('edited')
++base=Path('changes.tsv').read_text(encoding='utf8').splitlines()
++assert len(base)==371
++for row in rows:
++ p=row['file']
++ assert not Path(p).is_absolute() and '..' not in Path(p).parts
++ a=row['action'].split()
++ s=(ori/p).read_text(encoding='utf8')
++ if sha(s)!=row['source_sha256']:raise ValueError('source drift '+p)
++ if a[2]=='exp':
++  tag='[difficulty]\n\t'
++  old=tag+'G\n'
++  new=tag+(a[-1] if a[-1]=='A' else chr(96)+a[-1]+chr(96))+'\n'
++ else:
++  tag=('[level]' if a[0]=='quest' else '[minimum required level]')+'\n\t'
++  old=tag+a[3]
++  new=tag+'96'
++ assert s.count(old)==1
++ t=s.replace(old,new)
++ if sha(t)!=row['edit_sha256']:raise ValueError('output drift '+p)
++ (out/p).parent.mkdir(parents=True,exist_ok=True)
++ (out/p).write_bytes(t.encode())
++ base.append(p+'\t'+str((out/p).resolve())+'\ttext')
++assert len(base)==len(set(v.split('\t')[0] for v in base))==441
++Path('changes-r4.tsv').write_bytes(('\n'.join(base)+'\n').encode())
++print('R4 replay',len(base))

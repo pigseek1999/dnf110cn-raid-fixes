@@ -1,0 +1,1213 @@
+diff --git a/01-skills.json b/01-skills.json
+new file mode 100644
+--- /dev/null
++++ b/01-skills.json
+@@ -0,0 +1,1208 @@
++[
++ {
++  "file": "skill/archer/clueofawakening1.skl",
++  "action": "job 16 skill 268 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/archer/clueofawakening2.skl",
++  "action": "job 16 skill 269 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/archer/finalespecialstory.skl",
++  "action": "job 16 skill 68 required level 100 to 95",
++  "source_sha256": "9a84b7d8ad438a918fcd84512a0fcd98775a2928b5a3d2c418ceea26ad4b006d",
++  "edit_sha256": "d34a7360b8f00417f4e8333ba91ee82686b34b0217655d52f4e6f5e72cdad8f0",
++  "mode": "text",
++  "before_raw": "bfc45967edeec6f8c4fb738998b1d0c48c2fbc37c0dcb0ffc8e5677d1ee10ecb",
++  "after_raw": "b9f08d0a0b43dc022a6c950c8cbd0a1855408feca7a9f80ef0b6f703d1813751"
++ },
++ {
++  "file": "skill/archer/sagittarius.skl",
++  "action": "job 16 skill 33 required level 100 to 95",
++  "source_sha256": "1af029e80e245ac767bb1aac5606c89e8820107e2fbdf65b5a681617c50944e8",
++  "edit_sha256": "9c7f3fd1fa8591d5fe24590a9962f30175db8f417daa246f01df952411297c80",
++  "mode": "text",
++  "before_raw": "6e7e3b745c3512e742e5ee40f7f01982b59d9309e0ef9214361cbeaca2c6abd6",
++  "after_raw": "77279335f65d3a5c65ae505ed03dc56f240c89045b281669aaa4d978eb1276ae"
++ },
++ {
++  "file": "skill/atfighter/badending.skl",
++  "action": "job 7 skill 279 required level 100 to 95",
++  "source_sha256": "8aaf2d98ab6d435ef83e87b787c52be5747d4e95060da9ead45e07d64e993111",
++  "edit_sha256": "fce19c393a8f5c25a1076658790746defed601dd45a6ca543fc74a8953c40ff7",
++  "mode": "text",
++  "before_raw": "eacbb5b087c9ced04fac06b2de782594a9e8e662ebfd6061b7a308d10c389abd",
++  "after_raw": "bb92fed15f10ec096d0afb1bd363a60e6150f1ef44ced538c0b41775501af9f3"
++ },
++ {
++  "file": "skill/atfighter/clueofawakening1.skl",
++  "action": "job 7 skill 261 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/atfighter/clueofawakening2.skl",
++  "action": "job 7 skill 262 required level 100 to 95",
++  "source_sha256": "6376ac5dc076133bea480a7d7c243f4ff31d36c1e7cdfdc4edd797c79070a5d1",
++  "edit_sha256": "96d60b45e0498a41f8983d76b0fadd93d850671cd9a8791f45147e959a75c22b",
++  "mode": "text",
++  "before_raw": "7522729d0c4038f024ce489008b6d5c61310537fc2c60694d0d556e9e9c3d5a0",
++  "after_raw": "9da473d31ddb81da8f27e15f43290daa66b2f04a94415c0f6854b38d7f1545cf"
++ },
++ {
++  "file": "skill/atfighter/clueofawakening3.skl",
++  "action": "job 7 skill 263 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/atfighter/clueofawakening4.skl",
++  "action": "job 7 skill 264 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/atfighter/deathdoordestroy.skl",
++  "action": "job 7 skill 274 required level 100 to 95",
++  "source_sha256": "c8602a08ac2eaaa2dd691d11f5dd423b89d2d226310dad66f904e11e28cf29d6",
++  "edit_sha256": "8b0d9dd64888f907b2f54fa05fc1f38c973f5e9f4bb6dc6cab2dd5da955b81f4",
++  "mode": "text",
++  "before_raw": "7ee0384a33ef0676e87fcc2063d335d166a7dd58db9ec061a648e6cbaf498d73",
++  "after_raw": "a7ca39ad6742e20d691b997c3c336b3d06210dc388b2b8459462652683bc9251"
++ },
++ {
++  "file": "skill/atfighter/heavenandearth.skl",
++  "action": "job 7 skill 271 required level 100 to 95",
++  "source_sha256": "d044649194c07022403c69bf12293eb0175a2a06a51757da36b7f2c3c73e02dd",
++  "edit_sha256": "1ad60908abed92169a6b68f0883c32b0265f983e4783001ba817231794ea967a",
++  "mode": "text",
++  "before_raw": "c1f9183f36545d7dd29426a84aff81794a2d2cb8788c652b809f23a2473037e6",
++  "after_raw": "cb4b3f9323b6c48bff43e950cca223162e5bb0e5ea7414dbfcfd7412eebfbf8d"
++ },
++ {
++  "file": "skill/atfighter/mortalfist.skl",
++  "action": "job 7 skill 278 required level 100 to 95",
++  "source_sha256": "715e66012839aa183235b6a9dcee76e4f2cf256596199b5906044036bdf93b21",
++  "edit_sha256": "7e203ddb67ee9bc90e25603ffcd8f2272c4e09af1f2f433df1ed3f2f3e515840",
++  "mode": "text",
++  "before_raw": "0fb09e890549d860331fb3a4031589df69ea49f8192d1f1fc05d150994f2c639",
++  "after_raw": "b94f862e8b5ec18f7401c1fb13dc0eeb6c120f81f411a6df906166a237fec9a7"
++ },
++ {
++  "file": "skill/atgunner/clueofawakening1.skl",
++  "action": "job 5 skill 310 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/atgunner/clueofawakening2.skl",
++  "action": "job 5 skill 311 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/atgunner/clueofawakening3.skl",
++  "action": "job 5 skill 312 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/atgunner/clueofawakening4.skl",
++  "action": "job 5 skill 313 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/atgunner/crimsongarden.skl",
++  "action": "job 5 skill 346 required level 100 to 95",
++  "source_sha256": "9b068f4d8a84fd38ca083e189472c093ca1e44c34968ed703be536d9e8bf3ba2",
++  "edit_sha256": "c6ab133fada3f1313a4d643b74d726da87fa7c53583113103ec32ef9fefa4040",
++  "mode": "text",
++  "before_raw": "10af224a9c2d33ced8c5ad427809573c774bd5cd876e1702d5773663543cd2fe",
++  "after_raw": "853deb24351e6793d0b60854f3e6177b1c2df948e126d5f84cfa8f8afe4aab7e"
++ },
++ {
++  "file": "skill/atgunner/decisivebattle.skl",
++  "action": "job 5 skill 349 required level 100 to 95",
++  "source_sha256": "dbc1fa0b35a795406b98e1be7045a8f7f314cb4da7e3b56190783a0a20f123ac",
++  "edit_sha256": "fb3462a825760a651756a3e3fa760a7cc0431a1cbbd232e694a8c1cc7712cc7f",
++  "mode": "text",
++  "before_raw": "673b5b0c9d2ba29072ac2cc415c78ac3ef2b3033387e7ce3eb2fc2bd226af12a",
++  "after_raw": "81996102a31043429fa8cf32a2718fb1ff547a9bc3a59482fc86c8f9e18754cd"
++ },
++ {
++  "file": "skill/atgunner/definitesolution.skl",
++  "action": "job 5 skill 355 required level 100 to 95",
++  "source_sha256": "585a0f3356c31ceaf4c95842b202db40965e7a9bafd852681880214fbadf7e1d",
++  "edit_sha256": "1760dc1ac891c4d7714efb14e4cc5be5f18b8d934b1d776daac9b2f14655ec90",
++  "mode": "text",
++  "before_raw": "44d7ab212e5c587aebd040c36610d56db1447a60b601806d96d53fbb300c1efc",
++  "after_raw": "182ec56c1ff4f675492453f69a46ae024855e48c2f7045425bde9188cdb79f3c"
++ },
++ {
++  "file": "skill/atgunner/gxstardust.skl",
++  "action": "job 5 skill 352 required level 100 to 95",
++  "source_sha256": "884b04a46b25acad3561f978d1105944cfcc72c80046becdf1f5470c6d418ae9",
++  "edit_sha256": "9b0590cd8c686ab25854beb6b1fb187a70ae98c8a43e8dc76ca3f41419a88d48",
++  "mode": "text",
++  "before_raw": "c1145aa7d2c52053559372e4e6575e39e822968255bf3110d99e71e9d24be444",
++  "after_raw": "a86470eedf96ad32ad29ede1630af7b5262039f1d10a8a773f2a0ac99bf42fa5"
++ },
++ {
++  "file": "skill/atmage/aracan.skl",
++  "action": "job 8 skill 156 required level 100 to 95",
++  "source_sha256": "090b82313a2b84080210dae2dbfe1657de24b99f724e432f81d604d2c722e527",
++  "edit_sha256": "3641eb9ff780451c2d397051ab9da2c150f9faca60086bef7342c793dc3305ac",
++  "mode": "text",
++  "before_raw": "c4967bf4c4c7d14952da99703aa181ad5b37451e63c4d06519f01931c06d6b19",
++  "after_raw": "0ccbe8faa3ea5e451cac55e98cb8cb9ba52a4a1b4c0b67e0a4ca0fdbfe67e34e"
++ },
++ {
++  "file": "skill/atmage/clueofawakening1.skl",
++  "action": "job 8 skill 291 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/atmage/clueofawakening2.skl",
++  "action": "job 8 skill 292 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/atmage/clueofawakening3.skl",
++  "action": "job 8 skill 293 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/atmage/clueofawakening4.skl",
++  "action": "job 8 skill 294 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/atmage/clueofawakening5.skl",
++  "action": "job 8 skill 295 required level 100 to 95",
++  "source_sha256": "e5a2d38969b6b23a3c59adbdf64cc5b0c262ce0abcfe743f131835c1907a619f",
++  "edit_sha256": "f44a7e26621fcf9043527fe47db092eb86007203d25da81929d944b9db45134e",
++  "mode": "text",
++  "before_raw": "de1fbb085291b78007902549f85c7be53da60bf43ab4761c4308a4d4d9b82cb1",
++  "after_raw": "a19552d087d964a7344648aec7fe71133579c17ce4e01c0ad3db9ef636176e18"
++ },
++ {
++  "file": "skill/atmage/extremityperish.skl",
++  "action": "job 8 skill 153 required level 100 to 95",
++  "source_sha256": "71def198a27f028a6b4a2b785d8ee3ee9842c3faf4132a67656c867f766ea9a6",
++  "edit_sha256": "77897a003f6d1d01a46e1cce659b78f86bc101a96441c39557d424202f2932f9",
++  "mode": "text",
++  "before_raw": "f6cb6ec40a5c3e8478f8c56a23783b4541c594d8c9d9736c3f4423d197dca667",
++  "after_raw": "8c906ea99c365edf7db967bb1a9df9014bda97c5cd278f9f641baff8412049bc"
++ },
++ {
++  "file": "skill/atmage/microuniverse.skl",
++  "action": "job 8 skill 147 required level 100 to 95",
++  "source_sha256": "37b9d8c25d1c748bfa21164f6c382ff9679b856477bc11732ab3e395f586984d",
++  "edit_sha256": "dd452cf521ebee46e1f76632f2482fa3e0f70e40da23296cd304b330033817b3",
++  "mode": "text",
++  "before_raw": "06ea10d02d007b0c9806286f319162ad65e45ca6a484081554c6520ac131590a",
++  "after_raw": "709d0068c73a3f66de017341f4870d91b82619fa2cdeb3448366fd02c7e28959"
++ },
++ {
++  "file": "skill/atmage/nastrond.skl",
++  "action": "job 8 skill 150 required level 100 to 95",
++  "source_sha256": "0a7fbbd44968cffc5f746b2f293195853a20c926241030221c6768587146e644",
++  "edit_sha256": "8f209fa897b6213cb2ec3c9fa22bdbd4764dbebb5850337a1cd3fa7f1051f418",
++  "mode": "text",
++  "before_raw": "724354b4bd51b69f8b5422bf3e07368e5da9b24aa42372a9a91099f16c40e4b7",
++  "after_raw": "60ade1634a545fd6441b3128a731fe8cea73716e479f966d6011e6eb9fb61467"
++ },
++ {
++  "file": "skill/atmage/outergod.skl",
++  "action": "job 8 skill 159 required level 100 to 95",
++  "source_sha256": "dc5f4d164826352853a5c1c8f915622fcfb49d871b0a188f92950649e8f4d685",
++  "edit_sha256": "7a81fc77eb7a6d8ead4bace3ac1b61fc6df67d8d2bbbf920a4d2bcd36314908b",
++  "mode": "text",
++  "before_raw": "dbf5652e0bf3793e5f4765ab3984f8922a50375db4c53b512d75080892c66e25",
++  "after_raw": "1e04fdb5d0ba7c263e6e54864672b5b65039b25ab46f5c6021ff431204e9fae3"
++ },
++ {
++  "file": "skill/atpriest/clueofawakening1.skl",
++  "action": "job 14 skill 274 required level 100 to 95",
++  "source_sha256": "8422f48278bc9c8242539ab9d33b4408ce316222a9f2bf07923e4d5b740ebe8c",
++  "edit_sha256": "4e4b11b1c400597231851409e0728cc77451b296496f0a866b45264629bdb0ad",
++  "mode": "text",
++  "before_raw": "fdaa97f05a8581d0d1fbd6ddf3d909d6ec678f388ea62252792a7053fb9217c8",
++  "after_raw": "2705987ed778b959e97f33c9f9361777166d354c44ad92af07f02b7ff90415c1"
++ },
++ {
++  "file": "skill/atpriest/clueofawakening2.skl",
++  "action": "job 14 skill 275 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/atpriest/clueofawakening3.skl",
++  "action": "job 14 skill 276 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/atpriest/clueofawakening4.skl",
++  "action": "job 14 skill 277 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/atpriest/dreadfulflame.skl",
++  "action": "job 14 skill 118 required level 100 to 95",
++  "source_sha256": "8d6b3301088e72a890cb2d54f5a0200f8ae51517e6a13db7129e1a389f0c1d0e",
++  "edit_sha256": "1a623631d339e4a96acbdb0ecadbb13671aa5716347533f1cbe63c5006e8e588",
++  "mode": "text",
++  "before_raw": "699d7a2db78786ad7d67a0cfde59bca8d06af674303cff041ee83fc2321a3e69",
++  "after_raw": "fd81258fa094f3f6c63cd128fc0245781b7b847867a6eab695ea4099e9e6a823"
++ },
++ {
++  "file": "skill/atpriest/lausdeangelus.skl",
++  "action": "job 14 skill 121 required level 100 to 95",
++  "source_sha256": "7da6551b7e27ecb47f56419e0b8b46138e8ebee161d9b90b6670832899ffc841",
++  "edit_sha256": "3aa7c19b41f19059781a41a8509ba26441b1db913017b2a99e4d7bfeaa080f4e",
++  "mode": "text",
++  "before_raw": "68a1ecfe9c5a15b413a2818ba7e9d6f87f0ad5753f09f1818f1fe6f0e0d593d7",
++  "after_raw": "83fc6934b6d6162443a0cf81bb14082a163a026d303a68cbf458769c95c7be9e"
++ },
++ {
++  "file": "skill/atpriest/skysorceressunite.skl",
++  "action": "job 14 skill 112 required level 100 to 95",
++  "source_sha256": "0a7064ed07ed8de4ba66507f22d30cdf7bc87d5ee2204f265f99e2de52a809c8",
++  "edit_sha256": "5028035f07d5dd354bd5899a2a98d4db8f930da380f93ca9789627610e1b930c",
++  "mode": "text",
++  "before_raw": "6d41bce5307c650deff829fa69e3591e353a531322b62232fb9898dd21c947b5",
++  "after_raw": "4bea149c2225748f62ee070437092e57acda1fd34218e250bc0d8c8106a5bae9"
++ },
++ {
++  "file": "skill/atpriest/wingsofrest.skl",
++  "action": "job 14 skill 115 required level 100 to 95",
++  "source_sha256": "1e14650ea5bf15c85afde1e286076b9bea436629d96d4fd9051cc15d05286a01",
++  "edit_sha256": "004e3e500f2542f8c23be2562004d95f20b056bcfbc9f65011943ebb9d2a404f",
++  "mode": "text",
++  "before_raw": "7080fe322235fc80d67d03731bbcb4f4a92c5c1f4880c2f83c982bacd6050c97",
++  "after_raw": "1b1d8960ee9d97f96a817952c8dd9846e1f04b9a63d8e11f1de1095b25087655"
++ },
++ {
++  "file": "skill/atswordman/alcatraz.skl",
++  "action": "job 11 skill 152 required level 100 to 95",
++  "source_sha256": "1452a371834ba01362e709c3a5f8e8633c518084344566262090879dbeb1da6d",
++  "edit_sha256": "1433a0bd8c814646ea6a9ec22f4e5edca6c74e00609dec74c36ba726963a31cf",
++  "mode": "text",
++  "before_raw": "2fd396a580c9f68359526bffedbd52479cc10bdbfc5c568c649787e7251ca8b0",
++  "after_raw": "43493cc95aec65f9a7cfefc5a545079d3d69a61e8c2e90397150f18b878b6c8e"
++ },
++ {
++  "file": "skill/atswordman/clueofawakening1.skl",
++  "action": "job 11 skill 264 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/atswordman/clueofawakening2.skl",
++  "action": "job 11 skill 265 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/atswordman/clueofawakening3.skl",
++  "action": "job 11 skill 266 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/atswordman/clueofawakening4.skl",
++  "action": "job 11 skill 267 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/atswordman/clueofawakening5.skl",
++  "action": "job 11 skill 302 required level 100 to 95",
++  "source_sha256": "18c08bba13a95c4d383a9b40d6be52529b56a6580a5d76ef6df58c1795f09630",
++  "edit_sha256": "d492d7b903debff3226909d0ca6e8ea3dda69720e78ff96e518f9437daea0176",
++  "mode": "text",
++  "before_raw": "7935967f7631f5ff1044ec765784a983a8167936f4c2791ff4a6dbc31e977277",
++  "after_raw": "967112c5651fae0bc767e8e8272add92fc81643d7a38eea08029f91ce9bb9e7f"
++ },
++ {
++  "file": "skill/atswordman/moonlightdance.skl",
++  "action": "job 11 skill 151 required level 100 to 95",
++  "source_sha256": "a8eb75663680d034fedd8771cf9ffe6716b2c1a6d9d67c0320bc8cdd472a457b",
++  "edit_sha256": "27d3c4c4123d87e6b9beebf1551a2ef598dd1aac346983372df1f31082962ce7",
++  "mode": "text",
++  "before_raw": "03f67411bdf113811ef93793190c38f619d1820718edb65c4e0433132c114d2c",
++  "after_raw": "b225ac931803ef4e7a4cd2bae76ad0e97eecbab1583767075f0e1ddeac209eee"
++ },
++ {
++  "file": "skill/atswordman/quietusredemption.skl",
++  "action": "job 11 skill 150 required level 100 to 95",
++  "source_sha256": "4a76e806ae1b175cc7dbd65ecae0c2e63dcd27058107d5196c45aad8d52f4196",
++  "edit_sha256": "ea48b6e43aaf3064cab2253d3138a07defbe86509efcaad5a5ddd317dec26fdd",
++  "mode": "text",
++  "before_raw": "6750d55b22fa0731dce481dac5d03a63ca9fb64aed3ad522f90933d60f452181",
++  "after_raw": "b5464c71dd18968d5a655adafb886097d6066e10cb0a2786b432358303c65e70"
++ },
++ {
++  "file": "skill/atswordman/regionofsupreme.skl",
++  "action": "job 11 skill 149 required level 100 to 95",
++  "source_sha256": "fc63c40099e6209b56f27645d42b6098a1934f5c67543c34d525bb5d9eb87f83",
++  "edit_sha256": "ada4ad47a24c951e5cd7d5b53edf19b2afbb7b8d783c335f2a309c081b6c834c",
++  "mode": "text",
++  "before_raw": "3c3aad516d1001ad8c1565b89c041e463e4827a9ba4644d2737bd9390b0a4086",
++  "after_raw": "616ad7662cdc774459444456315f2ff18f6b9880db3d1992561b009edf3bd8c3"
++ },
++ {
++  "file": "skill/atswordman/testament.skl",
++  "action": "job 11 skill 300 required level 100 to 95",
++  "source_sha256": "f001e63aafe25d93bde01a072c61387388b88730c5272f8a84a6ab2af83ce16c",
++  "edit_sha256": "eacf385a233781d1d607310a1f2583a4b5aafaa813ae18a9a265b123b2e07cd1",
++  "mode": "text",
++  "before_raw": "2fca17e2ac4dfa3caabfddecfb662f4b7faf0d1a7b03663510034805e387e5a7",
++  "after_raw": "6d0adbe78a6ab4a6398d24bc6a1833901d18fe59b44d45a99174d4d09f32ffce"
++ },
++ {
++  "file": "skill/creatormage/catastrophe.skl",
++  "action": "job 10 skill 411 required level 100 to 95",
++  "source_sha256": "2fe1844850c1e197ed3075d1116dee38afe34e50f41f7022258f5c00eb6a475f",
++  "edit_sha256": "15440155e6993d11298ecce2da23beb529163d81a2aaffe378f730dd382c2f12",
++  "mode": "text",
++  "before_raw": "7d7763a3a310ab2c2429462ed7c4032c646282b7d02b180ddad5856bc8a351fd",
++  "after_raw": "9de759a10ca10ba4d822a3a0b7ecfb1015927b949137b76caa2dfac139c37ad3"
++ },
++ {
++  "file": "skill/creatormage/clueofawakening1.skl",
++  "action": "job 10 skill 282 required level 100 to 95",
++  "source_sha256": "e8a6a176d8ea4f4a9256b45c09779b5427efa91c3541c5d3d1bbd9e028b36cf3",
++  "edit_sha256": "4848c16291cf576ce2307d7f40f7f9b6c9329d6b8c31850cecb29e686f3cf044",
++  "mode": "text",
++  "before_raw": "a61e1b62c418f6608a2d887725278db9043dda92b85a0a623d1ff5864fc0e19e",
++  "after_raw": "ccfd673babdf02376d6104bd0a9d3f0cb3b7e70fe225d92d554306ca3375dace"
++ },
++ {
++  "file": "skill/creatormage/creatordestiny.skl",
++  "action": "job 10 skill 410 required level 100 to 95",
++  "source_sha256": "4ea4d32aa7700b9963a2437e99bdbe18b0cbbebda328aadd2e2e0e3b8e281f83",
++  "edit_sha256": "f69d8b41dd48d3de984d511dd9efe45b2a74b3670ad122376ef6071f4747555b",
++  "mode": "text",
++  "before_raw": "c8eaa1139c23ad51286e69f88df1bf1ba5e2275139857faf0b46a680207805d3",
++  "after_raw": "715358ba75fac0d9186606ed26f27e194919fb065ae8b5f3ce3120e2f65d1761"
++ },
++ {
++  "file": "skill/demoniclancer/clueofawakening1.skl",
++  "action": "job 13 skill 271 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/demoniclancer/clueofawakening2.skl",
++  "action": "job 13 skill 272 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/demoniclancer/clueofawakening3.skl",
++  "action": "job 13 skill 273 required level 100 to 95",
++  "source_sha256": "868aa2bf3c4df2f422320889823687f41b1bad828b3a9cbce0dd69e95917cf75",
++  "edit_sha256": "7bfee3997b920eeaad196e992b51913fbd6881bdf11cd82141f40069edd58e6a",
++  "mode": "text",
++  "before_raw": "e75fbf00e5f14b7d45e91057bcf9ce539b3e04baed391736af9ccd6f8c57078f",
++  "after_raw": "965e2fde38a25e98f892b867457cbb57aff07941446f24d8164a7fa7860b5563"
++ },
++ {
++  "file": "skill/demoniclancer/clueofawakening4.skl",
++  "action": "job 13 skill 274 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/demoniclancer/darkdestroyofspear.skl",
++  "action": "job 13 skill 132 required level 100 to 95",
++  "source_sha256": "ca435facd4835a358be0a42977109315dc81f34cc7309e08ddeb06e9b4378cb4",
++  "edit_sha256": "d54ceb780b46e5632a5d455f638dd2af54a1f73e609effbfd496ef95240f3403",
++  "mode": "text",
++  "before_raw": "34ae1dc3e011af3f88e59e1efa1cf1a7c23f93c2e3664b7b9245803066c9c7cd",
++  "after_raw": "21b23c34648161407af6441716919049a986c28452bc22e284831f8ecd833070"
++ },
++ {
++  "file": "skill/demoniclancer/huntingofredmoon.skl",
++  "action": "job 13 skill 123 required level 100 to 95",
++  "source_sha256": "c7ad6f2efd698e59480ed39e3e373d61e471818f27e7c5cb974a349656040db3",
++  "edit_sha256": "068e8c6eea26f936bbe60d2f5a4b104c79548b6b4373bc88b463269ff9bdbf4e",
++  "mode": "text",
++  "before_raw": "5927f15766e24e85d34ffccbc7c5f276cd5aaf870fa64b1a12d1a8ec1dd12a38",
++  "after_raw": "ecaa4d72dc8b5af25695efba56f91bc6c65f791510e23d23512c209bfae2ba24"
++ },
++ {
++  "file": "skill/demoniclancer/miragehallucination.skl",
++  "action": "job 13 skill 129 required level 100 to 95",
++  "source_sha256": "d3878941f0098df8bf7166ad729b501b70b30485d7587d05278301bc36515a4e",
++  "edit_sha256": "13760815d5fd008502e5cc2e4c0dc0de61b01fb3614543c4c207c604f5bbf00d",
++  "mode": "text",
++  "before_raw": "159138adc460c5f366b3a9380195a7c3b46b3e2334f2474d299edfdd9bf65cb2",
++  "after_raw": "718a1a239fc84d49188b3552f50b47845e68ea13ec410a9c32aa600a7c217ef1"
++ },
++ {
++  "file": "skill/demoniclancer/nevermore.skl",
++  "action": "job 13 skill 126 required level 100 to 95",
++  "source_sha256": "2442a75e3b4aa6bd2512eaf0a2e8b60b2ae0bd9388ae49a7a44017cd33a44800",
++  "edit_sha256": "c9b8dd36cf86c5c6ae20a627c69a3b0ef57a581bcff3551d5d60d6445bd692c8",
++  "mode": "text",
++  "before_raw": "c0859370e585f00cb6b92140786a2ab963e18e0f4717958a957107e6d7f1c719",
++  "after_raw": "207e0d510c6a1a4c320c4c74f3d556bdf8333cc2d7ba8d84447e40d97c079375"
++ },
++ {
++  "file": "skill/demonicswordman/clueofawakening1.skl",
++  "action": "job 9 skill 267 required level 100 to 95",
++  "source_sha256": "85b982477df5d1bc4e17eddf9ceda8f05aec66b61a74efcc26dcb660904fd1ce",
++  "edit_sha256": "c1928c689f72712fc20ed9a8832d1625c55c310fb6cf864708e63565667685d7",
++  "mode": "text",
++  "before_raw": "06d7eb28172a5e8ad624da27692bb64fa1c94d9c1b1cac5084b9b8e3f39ac90d",
++  "after_raw": "5865cec47ea66efec376fb3369f4599b2d3c2f7fdeca7edf92de7721dc81fcbd"
++ },
++ {
++  "file": "skill/demonicswordman/theendoftime.skl",
++  "action": "job 9 skill 271 required level 100 to 95",
++  "source_sha256": "a4a897a59d4f482d1a71726cfdc37f965e8008ad9929a28a58838b49aba530d8",
++  "edit_sha256": "35c7963998f5e0fd225a9d3786ece8f3e7093f8f5b770cbf33010d836c4e03c8",
++  "mode": "text",
++  "before_raw": "12ece952d959adc921903264eec89b237eda50e440d568836c879dd96f6daca9",
++  "after_raw": "e48c1d1615be829de35f5f9634c9fdfd2c9fbc75ea3e1c05134ed13e38187f3d"
++ },
++ {
++  "file": "skill/fighter/blowtodestruction.skl",
++  "action": "job 1 skill 124 required level 100 to 95",
++  "source_sha256": "72e47697c9b0eb04cca2fb76c902cc0544df79e0086ae91af1d295e07f7e09c3",
++  "edit_sha256": "6366b6926fcd36fd74f0d279a276f50a79376c30a123842358c6b3d88b677baf",
++  "mode": "text",
++  "before_raw": "0e499b80269a88e5af0cd5838658213a24eba0d79016c616945dddf7b2f323ff",
++  "after_raw": "ecd81b9ef27fb740fbb7738bee2411be5a07aba1f0bb8a4899ce7b44b75c8318"
++ },
++ {
++  "file": "skill/fighter/clueofawakening1.skl",
++  "action": "job 1 skill 240 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/fighter/clueofawakening2.skl",
++  "action": "job 1 skill 241 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/fighter/clueofawakening3.skl",
++  "action": "job 1 skill 242 required level 100 to 95",
++  "source_sha256": "2b302229895669633b645d56d6810fd5f737924e8f64b9c62653d1c04eb5ce3b",
++  "edit_sha256": "f8f6f78d959ccca59478a42721a59ec352f22a7c1ce5bd850789b137e5a9b5f9",
++  "mode": "text",
++  "before_raw": "29bfd2db030e2a2c1778a00f433590f24c5be67e29cd8a3d689e389f62f8c8f6",
++  "after_raw": "09793e9b5b8ef936a3e3fafc5cb333da0653e98f34d13f869753547d151e87e2"
++ },
++ {
++  "file": "skill/fighter/clueofawakening4.skl",
++  "action": "job 1 skill 243 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/fighter/doublelightningdragon.skl",
++  "action": "job 1 skill 121 required level 100 to 95",
++  "source_sha256": "b79737ed51a1ebda4ca3ee95bdd590461557f898f83f32af711aab11bf8ebafc",
++  "edit_sha256": "99a323cdfd73884dfd993a445a9f7168fbbc003d81933af6311e4bc80375858e",
++  "mode": "text",
++  "before_raw": "a6696c3144a37b2eab49ece095212352aea098e40e86abc3322ac0cccdbcec9a",
++  "after_raw": "c0b8bb0de8aeed1e61ad6c513fb3a14c01b7b7b761c61d02c1ac0ef72435e3ed"
++ },
++ {
++  "file": "skill/fighter/finaleofthequeen.skl",
++  "action": "job 1 skill 117 required level 100 to 95",
++  "source_sha256": "3e140fed5cfde50031b6e24e6aa08699ef6773271ebf06413b43aa3a684c31b1",
++  "edit_sha256": "8e417fcdd227f7d2298a5e5aec3e8dc6aefecc6e195da094161509e96c326373",
++  "mode": "text",
++  "before_raw": "4e34b6f82efb693dfb36fe2d043f751f5027301a7e7064d82adc023abd6db200",
++  "after_raw": "2a6783af1812997e48cf721735bfc92a534d63d387f65bc2a4234fea119d6133"
++ },
++ {
++  "file": "skill/fighter/snakechaos.skl",
++  "action": "job 1 skill 127 required level 100 to 95",
++  "source_sha256": "ddacfa50170085381712447478ddb65b46ddd616744001b07769564231ce3b8e",
++  "edit_sha256": "d8e20c761537ae635b505ad2eb231b19ebf77872fed4817ea1536ee91adaba41",
++  "mode": "text",
++  "before_raw": "cc06038f01a55aebbcd27f7cf24bc0f88670154d2311c9f54d6dd102b78e092f",
++  "after_raw": "c7880855c37389fd64680ba8e830948c3218ac5fb3c654fed5fbb10c8d1c972a"
++ },
++ {
++  "file": "skill/gunblader/blackhorizon.skl",
++  "action": "job 15 skill 112 required level 100 to 95",
++  "source_sha256": "8f42df681b5678e655e4de65b7910d22d8fa58316fe462fef900f38f6a7301ba",
++  "edit_sha256": "40f0fbf014dedcaa546f4fc3c30f8ebbed06b426d4c9c7b98c6d1be3eb219c62",
++  "mode": "text",
++  "before_raw": "2b637d517f78ea612c62bcdb07bd1c7e089bca208dcc71a96939db2d76e6348b",
++  "after_raw": "1af1c2bc6f8ea8454affb07265d41b51928cd4df174b8634a1649ba74508c5cc"
++ },
++ {
++  "file": "skill/gunblader/climax.skl",
++  "action": "job 15 skill 109 required level 100 to 95",
++  "source_sha256": "a7a53fb4774e0aa364fdd361775e7b10c51bb80c54a64ae1ea984c5b2a82b514",
++  "edit_sha256": "fa52d6be7fad65c0e96940533dbd41fdae11f9394f6376c07406d4e06c70bb24",
++  "mode": "text",
++  "before_raw": "982c92f5c0c0335683eef6afb4cece2daa4187e2057a065d15178606c652cea5",
++  "after_raw": "8f08e166e50285fee5a6e4530cfd3d360da95a60b538b017237f15a6bec16941"
++ },
++ {
++  "file": "skill/gunblader/clueofawakening1.skl",
++  "action": "job 15 skill 268 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/gunblader/clueofawakening2.skl",
++  "action": "job 15 skill 269 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/gunblader/clueofawakening3.skl",
++  "action": "job 15 skill 270 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/gunblader/clueofawakening4.skl",
++  "action": "job 15 skill 271 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/gunblader/dawnofflight.skl",
++  "action": "job 15 skill 103 required level 100 to 95",
++  "source_sha256": "08d6fb2b73fcef7c3465496b1c858cec9585c0a437ead50f14ed5447274200a4",
++  "edit_sha256": "1142e43322e6930b428d0b367939dff31f79e38078ffddbfb87e02e4d0d188d5",
++  "mode": "text",
++  "before_raw": "aa94023d297338f06873e0bcb6c7402eaf242d7d087dd2881810f2e45b494cc5",
++  "after_raw": "9eb03204ef4751ed8d16a0d556be50299f0ca8fca168581a74a9451a74d52e3a"
++ },
++ {
++  "file": "skill/gunblader/lastmission.skl",
++  "action": "job 15 skill 106 required level 100 to 95",
++  "source_sha256": "fa2d42b864e53f3dcb04e76264ddac5f6e8a8bb64ddfabc95b3db288a81b54cb",
++  "edit_sha256": "961c1c9c0321c41d082b951cec580ecc36953febc1ecfb80f308736b5201386b",
++  "mode": "text",
++  "before_raw": "02c1c8ffa072e9cb7cfc9a152f03358b9b4a8948986767223ea1c44a31d7b320",
++  "after_raw": "09f6e653224ba1e11fdbfb41f8b20c2e617607a76c626d0683738eb1b479dbfb"
++ },
++ {
++  "file": "skill/gunner/clueofawakening1.skl",
++  "action": "job 2 skill 322 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/gunner/clueofawakening2.skl",
++  "action": "job 2 skill 323 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/gunner/clueofawakening3.skl",
++  "action": "job 2 skill 324 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/gunner/clueofawakening4.skl",
++  "action": "job 2 skill 325 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/gunner/clueofawakening5.skl",
++  "action": "job 2 skill 386 required level 100 to 95",
++  "source_sha256": "e5a2d38969b6b23a3c59adbdf64cc5b0c262ce0abcfe743f131835c1907a619f",
++  "edit_sha256": "f44a7e26621fcf9043527fe47db092eb86007203d25da81929d944b9db45134e",
++  "mode": "text",
++  "before_raw": "de1fbb085291b78007902549f85c7be53da60bf43ab4761c4308a4d4d9b82cb1",
++  "after_raw": "a19552d087d964a7344648aec7fe71133579c17ce4e01c0ad3db9ef636176e18"
++ },
++ {
++  "file": "skill/gunner/deathcrisis.skl",
++  "action": "job 2 skill 338 required level 100 to 95",
++  "source_sha256": "e1eaf58b42cf2f6543a4dfad1f3e99af907115a3e5d647245e3945d5fd8b518f",
++  "edit_sha256": "bc18a973e8bd2095022dad08e5dd268494215b6f783f9b931f0424071d6c5429",
++  "mode": "text",
++  "before_raw": "3dad035b3407be1bee4b4fecc94d9b96f2b506eceb463ba743f4689f5b290ef2",
++  "after_raw": "5c6bd099f89e4b3adf13e4fa888a2a5f733afb0a3657d3e2b4a9953814839f00"
++ },
++ {
++  "file": "skill/gunner/finaldesperation.skl",
++  "action": "job 2 skill 384 required level 100 to 95",
++  "source_sha256": "57513368d6ffd3065af60f6b9f086e5ac2ce724d3e11ce51ea139b014cec3348",
++  "edit_sha256": "22da34368bae43c9faeeb3226d124b4f93116c8219c8f5accfcddefd75eec82f",
++  "mode": "text",
++  "before_raw": "366d3489794802153ae7dc2703978c0d97c99be782e567363221098f3cf23402",
++  "after_raw": "786233329ef7e12bc9ef9452c1773dbf0cd1086df33492ccd9220ea5438f09a0"
++ },
++ {
++  "file": "skill/gunner/gw16.skl",
++  "action": "job 2 skill 291 required level 100 to 95",
++  "source_sha256": "453aafd45b0a0a622c4f8bf37d6ad61d45d6148cfbd031b28146f5b103f7676c",
++  "edit_sha256": "5e9f3130f4463538f25df81cbf4d23b788689c28b397bbe0c980915ff01591be",
++  "mode": "text",
++  "before_raw": "fefa9e166e9a57dcade53b5a4a76ccdf71aa877c9e3c5b4dfdc4367782192071",
++  "after_raw": "5083ea972dc13e028ae36a2f53cbd6f9e783c61a42c0df33ba99f83905ca7c54"
++ },
++ {
++  "file": "skill/gunner/orbitaldisaster.skl",
++  "action": "job 2 skill 335 required level 100 to 95",
++  "source_sha256": "7e5d7899a86e444b4fc1308a294968d63e7e487dc1d9bcae108214bc761e507e",
++  "edit_sha256": "0ad787e9ecd8a12081047e204074b653640881e364f65374855cfadf220430a3",
++  "mode": "text",
++  "before_raw": "2322fa765926044669d6d722cb6a7d614ca9095f0d648a58455049f07a188c38",
++  "after_raw": "8920e46ab6a5567497ffd431e8d919462231cee4f375d281ee305db072c750cb"
++ },
++ {
++  "file": "skill/gunner/wildrnessstorm.skl",
++  "action": "job 2 skill 341 required level 100 to 95",
++  "source_sha256": "9365dab797ea9ce275150e2449020b9fc397dc0641993f05abb2283b5fc4159d",
++  "edit_sha256": "db43038d0f0a15f25cfdc46c9d5cf41f86aa81db8777357901105b80d06e7856",
++  "mode": "text",
++  "before_raw": "f5f093639c0aa32eb28ea6fa032a28e3c12c6a0ffb63e413bb9696312f1bb9e7",
++  "after_raw": "8b5dd7aa5d4ebe4aee0b8ee455ab54f92d43b883880e16177e4aba4deaacc307"
++ },
++ {
++  "file": "skill/knight/clueofawakening1.skl",
++  "action": "job 12 skill 285 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/knight/clueofawakening2.skl",
++  "action": "job 12 skill 286 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/knight/clueofawakening3.skl",
++  "action": "job 12 skill 287 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/knight/clueofawakening4.skl",
++  "action": "job 12 skill 288 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/knight/evilfestival.skl",
++  "action": "job 12 skill 298 required level 100 to 95",
++  "source_sha256": "524b4fff0dc98d37cc8a029f3c2d6f6975ce5dcd5ebff7f3fa366d0438f9b98e",
++  "edit_sha256": "f34ae7e83abc7e0622868b1970192c28727958bfe1be467799ea52a7981469bc",
++  "mode": "text",
++  "before_raw": "14372e4ab938b68612f3c3a1bf159d471f957f3178701bf3030dd8450c12d190",
++  "after_raw": "e6bb664fd5953861101426757d78c3d51fe8d3a6f3cbd8c5ca29dbd571e62494"
++ },
++ {
++  "file": "skill/knight/fantasyofnature.skl",
++  "action": "job 12 skill 295 required level 100 to 95",
++  "source_sha256": "63983702acf7f54eb14b8f8f41488019adb1d968216713982cb4a8f17efb71de",
++  "edit_sha256": "113e48dbecb66453be108c148734abe5e50ee8b0bcbe40c238973978a17647c8",
++  "mode": "text",
++  "before_raw": "6587c10eea2ad07f510e6aa268204c480f5c2b855ec7b5b802430d6d08cd01aa",
++  "after_raw": "e023b1920a834dbb3900c7e35b7d914aa9ded75c7576bb0144da03da1ad8bd84"
++ },
++ {
++  "file": "skill/knight/infinitynova.skl",
++  "action": "job 12 skill 304 required level 100 to 95",
++  "source_sha256": "00bf7c7359ba0738f2b0b4038d23f1ad0b98001ed91bb8468cde5ec5370d7be7",
++  "edit_sha256": "396d8e830b173f7063c4ed3839bc624bf167c7cdd7cab6ba7474aa7aa75a669f",
++  "mode": "text",
++  "before_raw": "8afad2e22c8a9a514cef7da70e9c6407475dfe001ae0e577659c6966ad326c40",
++  "after_raw": "6f50feb9ca6d9198ea132ca5d41ffee83b7c83900f7ec9f079b5b4a080968fc9"
++ },
++ {
++  "file": "skill/knight/thelastrevelation.skl",
++  "action": "job 12 skill 301 required level 100 to 95",
++  "source_sha256": "c0a503234e4a5462c9226d4c616a9ea9e6372c932f582c56c9d4f9be599ab0ed",
++  "edit_sha256": "aee83382ae22e9bbe01d84de4d44e77d1ce4f9227c969c8b81dfb88ecf483032",
++  "mode": "text",
++  "before_raw": "d0c65ec7bdf742c0ccc063f2a938e910fdf9722e81de8bd775ccc87957d9b5fd",
++  "after_raw": "862fcbc89099933512bd0f00e0b607aa01b546df6a8e2da5da82355785f70d8b"
++ },
++ {
++  "file": "skill/mage/arsmagna.skl",
++  "action": "job 3 skill 401 required level 100 to 95",
++  "source_sha256": "8d4c63235b0425178516a2f9e0a992d5c8cb9ed9271076e636241382abd26af8",
++  "edit_sha256": "2f56d2ec58dcf5b33b4659cc3d0951ae8a4629e6af22ed450084fb864ead8bab",
++  "mode": "text",
++  "before_raw": "ae837e270f70bb6ebd2f5e960dd2a6efe881c0f5c3735b4b7756b87580b856c3",
++  "after_raw": "65b5ab929738d39bc8f96d56d89dc5f297d46992bdff264df7cf9b353ca8f775"
++ },
++ {
++  "file": "skill/mage/clueofawakening1.skl",
++  "action": "job 3 skill 379 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/mage/clueofawakening2.skl",
++  "action": "job 3 skill 380 required level 100 to 95",
++  "source_sha256": "bac4e054642a7f4cd1c654bcc071a544c50b5d9c15a816dc8e0375d21f9d5893",
++  "edit_sha256": "af0b2d06db2804f4bd2b15a408e15ac1f954506a268ecb95f48d7ddb15dc5802",
++  "mode": "text",
++  "before_raw": "b314bfb813f6bfe2a063712ff7c512b1d2d23a7717ae0e345c715de13b2c6751",
++  "after_raw": "624aa8362fea4985b2cc498f72fb53fe28b40739f3480aaf308b3f3b83e90dc1"
++ },
++ {
++  "file": "skill/mage/clueofawakening3.skl",
++  "action": "job 3 skill 381 required level 100 to 95",
++  "source_sha256": "aa81a8535054e95f83e78c6cbb2dcd0f6e0db926c59d4d7de8133fca38d7ffe6",
++  "edit_sha256": "7ccd37f1ddec540b18a2369e019796d012fdd786d0ca05d6cd260db73f39e3de",
++  "mode": "text",
++  "before_raw": "13320b04d1cff0918bec7824c9a40879182ab9b068a430328e0f4e9d68fa19e1",
++  "after_raw": "0b503873dbf3326e33eee8a67b20f102d05fe4999009bd1636e614774195b8fb"
++ },
++ {
++  "file": "skill/mage/clueofawakening4.skl",
++  "action": "job 3 skill 382 required level 100 to 95",
++  "source_sha256": "e7644c978772cf0ab29a141910642209244e83bbefca0d949fa4b812e923fdde",
++  "edit_sha256": "0e9d58e340dc56b918ef4e80b6c8c81d7f1daaffb90470e6b36d50d56e01cb67",
++  "mode": "text",
++  "before_raw": "8707a66f8e5d28adaaa15ac6b18ec8edadabd89305d94b1c06e80877f911bb21",
++  "after_raw": "58c95fa2b8826ea6b7b90c9f627032fa70e959b74d87da3ea9fd9edb36aa4e45"
++ },
++ {
++  "file": "skill/mage/clueofawakening5.skl",
++  "action": "job 3 skill 383 required level 100 to 95",
++  "source_sha256": "e5a2d38969b6b23a3c59adbdf64cc5b0c262ce0abcfe743f131835c1907a619f",
++  "edit_sha256": "f44a7e26621fcf9043527fe47db092eb86007203d25da81929d944b9db45134e",
++  "mode": "text",
++  "before_raw": "de1fbb085291b78007902549f85c7be53da60bf43ab4761c4308a4d4d9b82cb1",
++  "after_raw": "a19552d087d964a7344648aec7fe71133579c17ce4e01c0ad3db9ef636176e18"
++ },
++ {
++  "file": "skill/mage/cosmiccalamity.skl",
++  "action": "job 3 skill 391 required level 100 to 95",
++  "source_sha256": "c51170d75f1b3c6514a3d29d5f1466ed1a586b7813737a1ea32f95bf175b695f",
++  "edit_sha256": "b487821eb48865e647a99b07e557d02ea2fc6e9e7c5d1a3644b943cc9cf6c8ad",
++  "mode": "text",
++  "before_raw": "c10e647822085daf211deb782911b4c97886d21987dd5637587ba6132a55bcc6",
++  "after_raw": "db6ddabbd1085c3269ff2f7946d8f29f8efc892f0d7278e7adf7fd91c0e55fbb"
++ },
++ {
++  "file": "skill/mage/dellalionofpredation.skl",
++  "action": "job 3 skill 394 required level 100 to 95",
++  "source_sha256": "27cbbdf4e4c8e8fe10b88dda945be026718aafa0e347c1310597af033f8275dc",
++  "edit_sha256": "fe3cdbd23f5372cb285a15f4dbf5e91aa0bc4279c3dba618520409d9f707723e",
++  "mode": "text",
++  "before_raw": "982eba2e9dce3cdf09e0e1509d1ea246e268b4de1a431f6262bae7349bd0c6d0",
++  "after_raw": "fffd446eb301921414e73de5c82531115e8ed962453141285cebf170525a3e3e"
++ },
++ {
++  "file": "skill/mage/exticion.skl",
++  "action": "job 3 skill 398 required level 100 to 95",
++  "source_sha256": "8974e5cd273ef7e967541b42b894e6bfb3a65cae86f5717b35f49304f93c6faa",
++  "edit_sha256": "6c3d84b7363418e79cc9309c883974d93f5d8af75a64b8d3267dc69805ced7a2",
++  "mode": "text",
++  "before_raw": "17102045d31865ebb4fb7c1ab09c60a5f71c2d4f99187c5094eb0a06d5aacde5",
++  "after_raw": "3b178734147a1b3a194e8ac2db88023aa7aaa39317e0c1c02cb81bae2d9a86d9"
++ },
++ {
++  "file": "skill/mage/lastoneact.skl",
++  "action": "job 3 skill 404 required level 100 to 95",
++  "source_sha256": "04bdc48cd63768d2d5578b5bc71980f52f4c719c136a9da0aaa33a713ee8d9f7",
++  "edit_sha256": "5a2e752cf82ae16a07b05deadea053a72ca0a989f2b50a090e39f014d6b767cc",
++  "mode": "text",
++  "before_raw": "6972431ceea97996859ac7c20851ee40ced6a394a06791b177244c57da665929",
++  "after_raw": "d7805c64690f5ea9daa1c6732b211b5c7cf779801867cca1331b5dafa890c754"
++ },
++ {
++  "file": "skill/mage/precencia.skl",
++  "action": "job 3 skill 397 required level 100 to 95",
++  "source_sha256": "e44e3b0ffa0ccd089c5b48b0290ffa33f8d4758c21b3c82842d90cd53526a624",
++  "edit_sha256": "26156265410dc9e9558ed553e79612437d3347ddf880df5d799e708e5392f7be",
++  "mode": "text",
++  "before_raw": "98523ca139c1a3a2403db7fd09e674b46926e761acef5483fef9e4703012e2f7",
++  "after_raw": "717c72006d1cc8ef34052f5ad30ef5c2119a2dda11c6302507ce6fac4724f8b2"
++ },
++ {
++  "file": "skill/priest/battleaxemastery.skl",
++  "action": "job 4 skill 83 required level 99 to 95",
++  "source_sha256": "59b88bc42b4e85385158affa73f1529f133398554ee27d71b189554bf1c5a5f9",
++  "edit_sha256": "de80268969c3ca0075ef7f68ce997820e31a95c4e7dc2e580c5fc9c3eff1c0ad",
++  "mode": "text",
++  "before_raw": "7797f9b95b9393c1c384aaa2f0486af838f9a21c0caa399863eab49361d6ca8f",
++  "after_raw": "e78fe491c3a978e4470e9d35545741dcfab0f0351858dd9267b2cf3c716e2090"
++ },
++ {
++  "file": "skill/priest/clueofawakening1.skl",
++  "action": "job 4 skill 278 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/priest/clueofawakening2.skl",
++  "action": "job 4 skill 279 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/priest/clueofawakening3.skl",
++  "action": "job 4 skill 280 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/priest/clueofawakening4.skl",
++  "action": "job 4 skill 281 required level 100 to 95",
++  "source_sha256": "2cc2e287fb87348adaf0ef06ce8ba998f67d520151751ab2af7e2df588d3e38c",
++  "edit_sha256": "b70c14be37152b2c43f26ca587df10e84afbe4a338d53294b0e548b6a8d7aad5",
++  "mode": "text",
++  "before_raw": "ce0c471882e56c0e8582e24bfb6d57e72f5aff55d0fe14732ac5cdb40ebb1f8c",
++  "after_raw": "d967e7fff7829c30b4937de2cd2fd342cfc9f5a109bfda92de945cbe5caaeedc"
++ },
++ {
++  "file": "skill/priest/constellationoflemiedios.skl",
++  "action": "job 4 skill 293 required level 100 to 95",
++  "source_sha256": "72dd105386bd225b485636c4079d030ffdf39900eeb37e33bc23bcc1ffa14f20",
++  "edit_sha256": "ebfec05138946940e976f2426c6e827ce8efc749547ec3c0657e04916825c507",
++  "mode": "text",
++  "before_raw": "87ee782288c8e89ea759468fcdb7becfd1b7b0d2bf2a9e7b240ffac50877dde7",
++  "after_raw": "a207b8af05644329221a0ec3bd7bbc415f14aa0b57eadd66459be2599f3104b0"
++ },
++ {
++  "file": "skill/priest/lastjudgment.skl",
++  "action": "job 4 skill 289 required level 100 to 95",
++  "source_sha256": "c2f3136b635481f5994c3872f392bdd136c5b1093200a8a5662b5a05df9d5f32",
++  "edit_sha256": "36eb7bb69179aaa810e0c5e480856d89e20cfc6166893ba2e21fe3eb3489b5e5",
++  "mode": "text",
++  "before_raw": "cf1d90bea9cb253973dcb344068e4ba33615ceb48fa2f0f6e60051b8cc8a5d90",
++  "after_raw": "a5feca6687efc7829c24dead639b52ae1db969f3f40c891eb40400ca4d6fb7a9"
++ },
++ {
++  "file": "skill/priest/mortalgospel.skl",
++  "action": "job 4 skill 299 required level 100 to 95",
++  "source_sha256": "4fc11b453a3d038b83b7d47c74d12be9f490e967a8917bd9b26822aa255e518c",
++  "edit_sha256": "212e514a8b57e7325f378172b7c0fdb9bbabc3cae6be11e6b207d2eaf147761e",
++  "mode": "text",
++  "before_raw": "5390a33e518d5fd855430923ef87fa909e2c323b915fa5cc4982ff6a5f87f496",
++  "after_raw": "02ca11887496965900fb55b7b68ef9b534b1ea9d8b9f36a8b834184decf3fa07"
++ },
++ {
++  "file": "skill/priest/skyearthstrike.skl",
++  "action": "job 4 skill 296 required level 100 to 95",
++  "source_sha256": "4cbe544ef35efa0dd3cb46cd7e3b2ed2b1d03fbd521352b42613fabf55c7586e",
++  "edit_sha256": "01a0be5a10f1a9ff3594091e01350aff7828364149112bc2feee27b8b3d59d67",
++  "mode": "text",
++  "before_raw": "4c04445842413325d86cf9612cd902b60970a3a2a934ebba27fc5476092b0e9d",
++  "after_raw": "97408ba11092850bad637ee4e9819da7cf63ae12c729fbf6e0fde01881d9f092"
++ },
++ {
++  "file": "skill/swordman/certainextermination.skl",
++  "action": "job 0 skill 114 required level 100 to 95",
++  "source_sha256": "bcef11172deb0c266ff21ab84712f7042fda25f090a06b915b7e1ef08a243093",
++  "edit_sha256": "7e1935008c8663bb4cc3feab6804ea19978d69639de1e4602e90cb269f57f7e4",
++  "mode": "text",
++  "before_raw": "d667c66a1536e3da2b1cc4814e4665bbc633ef88edd511e09c935d082d0ed4a0",
++  "after_raw": "ede599f79a7722e55fc476758beb51ebe5a1fd276df94c23d71dd3d52c8fadeb"
++ },
++ {
++  "file": "skill/swordman/clueofawakening1.skl",
++  "action": "job 0 skill 324 required level 100 to 95",
++  "source_sha256": "199c89074c8d3fa29614560619844cbaef27de29dae7d02e8504d1d2ea414baf",
++  "edit_sha256": "c63535dd5fdf9ad966eead5ccb4c48e61b0410a3f8e67f0ecfd1cf1289d4ad4c",
++  "mode": "text",
++  "before_raw": "be6bf1f833b01e9d22a6e9da26c736a86271faab97f89430b64f8765e267df63",
++  "after_raw": "38dfec521f3dd6bd522cd369c7d23ee46d5a135fa1b047798d77f97db8313145"
++ },
++ {
++  "file": "skill/swordman/clueofawakening2.skl",
++  "action": "job 0 skill 325 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/swordman/clueofawakening3.skl",
++  "action": "job 0 skill 326 required level 100 to 95",
++  "source_sha256": "5b101491ad6b8310133fd613bee2eedf5dc60c2a8a0c7dd52d42ece390cba4bd",
++  "edit_sha256": "8b6230106a99c49afc20e6180286f2a149ceda0a1daa103a92c09349d5d72339",
++  "mode": "text",
++  "before_raw": "ca8bbeded642737d2bf734ab55100607da962b601fbfd6a2d0d1c11de1831497",
++  "after_raw": "e793dbc74dbaf142f06cd3bcdc68ba070a4d8a5f0d8acfa05ac5d026ea2c168e"
++ },
++ {
++  "file": "skill/swordman/clueofawakening4.skl",
++  "action": "job 0 skill 327 required level 100 to 95",
++  "source_sha256": "d45721069f7f0396d77a15fbc4ab59d26f103d19a3a3a114e109043820d73d6e",
++  "edit_sha256": "783dd47187462f4257cced505c5b15eff2b40c505d7575c834a4c6221b287970",
++  "mode": "text",
++  "before_raw": "eefb3be5d768323b220a161c8250d5423102107017a76873b0a8b43b8f3cc9c0",
++  "after_raw": "87ee6ba6a78e088f01e25cf0bae1acf0644a0ab21bf118c519a020698a08179e"
++ },
++ {
++  "file": "skill/swordman/clueofawakening5.skl",
++  "action": "job 0 skill 328 required level 100 to 95",
++  "source_sha256": "18c08bba13a95c4d383a9b40d6be52529b56a6580a5d76ef6df58c1795f09630",
++  "edit_sha256": "d492d7b903debff3226909d0ca6e8ea3dda69720e78ff96e518f9437daea0176",
++  "mode": "text",
++  "before_raw": "7935967f7631f5ff1044ec765784a983a8167936f4c2791ff4a6dbc31e977277",
++  "after_raw": "967112c5651fae0bc767e8e8272add92fc81643d7a38eea08029f91ce9bb9e7f"
++ },
++ {
++  "file": "skill/swordman/extreamblood.skl",
++  "action": "job 0 skill 345 required level 100 to 95",
++  "source_sha256": "e27f425c546d4f49c60584127b5afb7e8eafa38f7fe813303402a8657b9c0276",
++  "edit_sha256": "01fec9e2df85a592cb32c8c34b60b94ff008e08c4f313a0b198495849651eeaf",
++  "mode": "text",
++  "before_raw": "eac23b86034e72528f7e81c89ed9f272ad1bbbd47b3f5c224ebafe6a363ccc81",
++  "after_raw": "f8ae6e8ebe3babbc1a305524ec3345818d2394cd5fbdecbd2093ec2ad89be123"
++ },
++ {
++  "file": "skill/swordman/ghostgate.skl",
++  "action": "job 0 skill 343 required level 100 to 95",
++  "source_sha256": "9fd3d92dc0781adedd7131830cbdefdd28808b58c7d5fce14f772e429f512980",
++  "edit_sha256": "7b0ae39cd2ddcb180f1616dc85bb5dba23af4e9b4a49333c58bbcd341fdc9063",
++  "mode": "text",
++  "before_raw": "3e6163927a030de7d0da3f4fe94c4f8a4d92769d39694ceb0626fb62470b5523",
++  "after_raw": "1f7ded99126f92c84888ad376a5994c532cfaf5e829f675f09b1e5c9820280ab"
++ },
++ {
++  "file": "skill/swordman/infinitykilling.skl",
++  "action": "job 0 skill 344 required level 100 to 95",
++  "source_sha256": "bce5e6d6ef51f9021ea9347ba0a1fc10d6ebd83bbd7569c2ed37ee871fe4baa3",
++  "edit_sha256": "9fc244cd51dc7366b1a00bd9225291e46a29ec3c27b572c7a61d7a5312476259",
++  "mode": "text",
++  "before_raw": "5944f6feae725736fe9d696355c9771cb86bfae5cc32c2dde908b4c5c791f114",
++  "after_raw": "fc49d7e3a1b652cfd9422cf5f40e70332edbb468d97874afe518e02ecb263340"
++ },
++ {
++  "file": "skill/swordman/reflectguardex.skl",
++  "action": "job 0 skill 160 required level 99 to 95",
++  "source_sha256": "2311d33e1b620668fed9713ce29eb1c526b8e38367dc8bb89f30671424a4fabc",
++  "edit_sha256": "6dacd38bad2b869fcbf44667a34ff00f1c89206945bcc63d125ba3ec78ae0e22",
++  "mode": "text",
++  "before_raw": "ead7ab9c9be77571eaca47aaa18a4cf6a3fdbb1b83301cadc19db56c9e61e67a",
++  "after_raw": "a5acf9a026545e4c7dfa263140665e048532f0f3ee7249f77ddb5fc6a88b2558"
++ },
++ {
++  "file": "skill/swordman/waveoflightning.skl",
++  "action": "job 0 skill 338 required level 100 to 95",
++  "source_sha256": "5a98a4ac99c7716193677cb7412ab91581759f6257aa456ae46a4563f7b0e1c6",
++  "edit_sha256": "f79a3b64664cc9cd46595b4fb73172959df4b5f319509830126cc6078e937fc6",
++  "mode": "text",
++  "before_raw": "2ae75e293b773e67f9ae7ba147c0dbd2b47cd75533e036969761ebeb753a2d7a",
++  "after_raw": "e1ff16475dbab98638a1e817c11b95cdc37777583a61d7f3eed4c6947169dd3b"
++ },
++ {
++  "file": "skill/thief/adesphantom.skl",
++  "action": "job 6 skill 275 required level 100 to 95",
++  "source_sha256": "f873c57a5754d4b80f84e81ab9c737e1878a73726345800a43f990e58f75a6c8",
++  "edit_sha256": "277b555a5bf6e76cbe534625cda6bb03581604c98eeeadbf0c077cf2ee20139d",
++  "mode": "text",
++  "before_raw": "ede8bc1872680a01ad0e86f269bfe3392028592b7070062b0d06779ca67dc901",
++  "after_raw": "c06b47c6a49471bb3894a5f5518259abfcb089b0485600854be5ec25c74e10ab"
++ },
++ {
++  "file": "skill/thief/clueofawakening1.skl",
++  "action": "job 6 skill 253 required level 100 to 95",
++  "source_sha256": "4fa88d37cb172e70ffcd64188dcd2997dd28c41d95eb7a23d5899decdc3900a6",
++  "edit_sha256": "444bd3ca5dd15fdd705b57fda17465a4c3236d6f3d121b1acbc376a25632ee13",
++  "mode": "text",
++  "before_raw": "a82ebaa31854399be10ebe28e753b42cef24eaedbe89f8afc6662d3191a4a6b0",
++  "after_raw": "af676b0141ae5de69ddb5c08b8d0806663ccf1e7d5056791ec3ea3be11d59921"
++ },
++ {
++  "file": "skill/thief/clueofawakening2.skl",
++  "action": "job 6 skill 254 required level 100 to 95",
++  "source_sha256": "cfeb875e11fec239d5e48bcb726ab5cc2b33584256c94f41a0e685defbceaac4",
++  "edit_sha256": "154a3b770e72f2a96befe34f2225f8368bceb7866f552b4a99fe8d8f691a29d5",
++  "mode": "text",
++  "before_raw": "6218808d52d65cc011b284f5ea0b92a5d9c521297797566d3cf1dcdd61c2f958",
++  "after_raw": "60b4fe67d7f0b5a6856c0c7ac58796945bf6fae78a9b7370cee968b16f53410a"
++ },
++ {
++  "file": "skill/thief/clueofawakening3.skl",
++  "action": "job 6 skill 255 required level 100 to 95",
++  "source_sha256": "80c472dd2a7b504647fff94046bf785c0669b04a60ab1f2c2b8ce9ada29768c9",
++  "edit_sha256": "d3894013c09ab323817b3ad3dbe2e4f3bcf9f0d043681ea9369136529d118e0b",
++  "mode": "text",
++  "before_raw": "5e17be2984c91fdcca1055f09c7f5e99a1f396b000d9ad0e98232536590aa391",
++  "after_raw": "2eef9bbf1e8a539753160e6a2089516b97d5cc2fce6ed25d6578bb5f04c938f2"
++ },
++ {
++  "file": "skill/thief/clueofawakening4.skl",
++  "action": "job 6 skill 256 required level 100 to 95",
++  "source_sha256": "3cbf5ca77f82a7d1fde726fbac00e8d79078d93cbd21eaace74051e3a0d12a0c",
++  "edit_sha256": "13d7e63ea641eac4c5b2f2aad5f7366abd2e905391c250dbd4b83303eb65b99e",
++  "mode": "text",
++  "before_raw": "99790133a47fb591e83b3e4acf8a4b627c361d5ddcbb67a2d62b3ccbe82c892a",
++  "after_raw": "def3b06236bb2e56b4a5dedc0571150e4ee118baabe13fe9bd2787352f6bc1b7"
++ },
++ {
++  "file": "skill/thief/horrorofmoros.skl",
++  "action": "job 6 skill 266 required level 100 to 95",
++  "source_sha256": "38f328351095fe1969001218f6792ffa720883e3934324e30ecc8bce06124e47",
++  "edit_sha256": "57970c834497cced746dfa10e0e74ddd95f05253d14274aa7627109ab2b764c3",
++  "mode": "text",
++  "before_raw": "716e9aed8be8aab5d6b2d3b2a4d27425ce979d0f5b5da2d262b5cfc51b4cac16",
++  "after_raw": "e10e143758e436dcc1267dcf9da4a2666757dd6b51c0e4cbf789767f2a62b64d"
++ },
++ {
++  "file": "skill/thief/shadowless.skl",
++  "action": "job 6 skill 272 required level 100 to 95",
++  "source_sha256": "ca5a38bca1525189231fc2c927d1ef89ebaa0c4fbeb3fea9beb6656d9417716b",
++  "edit_sha256": "748b0b87b4e215aa365cfc77628c3cadb0f16da647ab3afd4fb5fc1a5a0e7806",
++  "mode": "text",
++  "before_raw": "df315bdcb25a7e1722f3bf433fda24f46402a5d8d822b0232a979a49295392ae",
++  "after_raw": "e40823b782cd715d974da3f05dc848b2121c7b1242ab8ff5853559d8ad42055c"
++ },
++ {
++  "file": "skill/thief/yatagarasu.skl",
++  "action": "job 6 skill 269 required level 100 to 95",
++  "source_sha256": "35fe2f86d8055517affaf431a45a60b8f9452502d71678af7287a5070fa4e0c3",
++  "edit_sha256": "4315a65515030f78174082e12d456f1102ff1b46f0b51b10180ac1568f4b29ba",
++  "mode": "text",
++  "before_raw": "1198ccee5b4bac9f09cb79b8945be05f8ad4914064ecd7670cddf6f931f36ec4",
++  "after_raw": "e40c4b116f1d8e31e258503d0c2b8e92b3170ad2b9c04114cc618999d3ed52ba"
++ }
++]

@@ -1,0 +1,82 @@
+diff --git a/src/Serve100.Host/Client110FestivalItemsModule.cs b/src/Serve100.Host/Client110FestivalItemsModule.cs
+index 282b7f3..c3424b5 100644
+--- a/src/Serve100.Host/Client110FestivalItemsModule.cs
++++ b/src/Serve100.Host/Client110FestivalItemsModule.cs
+@@ -16,4 +16,9 @@ namespace Serve100.Host;
+ public static partial class Client110FestivalItemsModule
+ {
++    // Use the same set before channel ACK, at character select and after town entry.
++    internal static ushort[] VisibleEndgameEvents => Spring95.Enabled
++        ? [181, 281, 282, 2449, 414, 2519]
++        : Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds;
++
+     private static readonly uint[] LegacyNativeCashPackages = [490709749u, 490709585u];
+ 
+@@ -170,4 +175,5 @@ public static partial class Client110FestivalItemsModule
+     internal static uint? ResolveActiveBattlePassEndsAt(Func<LocalBattlePassDefinition?>? battlePass, DateTimeOffset now)
+     {
++        if (Spring95.Enabled) return null;
+         var schedule = battlePass?.Invoke()?.Schedule;
+         if (schedule is null || !schedule.Active(now))
+@@ -238,9 +244,5 @@ public static partial class Client110FestivalItemsModule
+         if (showDaphne)
+             activeEventIds = activeEventIds.Add(Client110DaphneStore.EventId);
+-        // Include all verified 110CN open_event flags so EventManager::isOpenEvent unlocks
+-        // all raid/legion/special channels 24x7 without open-day time restrictions.
+-        ushort[] endgameEvents = Spring95.Enabled
+-            ? [181,281,282,2449,414,2519]
+-            : Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds;
++        var endgameEvents = VisibleEndgameEvents;
+         var combinedEventIds = new List<ushort>(activeEventIds.Length + endgameEvents.Length + 1);
+         var seenEventIds = new HashSet<ushort>();
+diff --git a/src/Serve100.Host/Client110GrowthSupportModule.cs b/src/Serve100.Host/Client110GrowthSupportModule.cs
+index f90b6ef..f3cb70b 100644
+--- a/src/Serve100.Host/Client110GrowthSupportModule.cs
++++ b/src/Serve100.Host/Client110GrowthSupportModule.cs
+@@ -131,5 +131,5 @@ public static class Client110GrowthSupportModule
+         uint? battlePassEndsAt = Client110FestivalItemsModule.ResolveActiveBattlePassEndsAt(battlePass, now);
+         var activeIds = festival.GetActiveEventIds();
+-        var endgameEvents = Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds;
++        var endgameEvents = Client110FestivalItemsModule.VisibleEndgameEvents;
+         var combinedEventIds = new List<ushort>(activeIds.Length + endgameEvents.Length + 2);
+         var seenEventIds = new HashSet<ushort>();
+diff --git a/src/Serve100.Host/Client110LegionPreBakalModule.cs b/src/Serve100.Host/Client110LegionPreBakalModule.cs
+index c208e2b..cd74abb 100644
+--- a/src/Serve100.Host/Client110LegionPreBakalModule.cs
++++ b/src/Serve100.Host/Client110LegionPreBakalModule.cs
+@@ -173,5 +173,5 @@ public static partial class Client110LegionPreBakalModule
+         var seen = new HashSet<ushort>();
+         var list = ImmutableArray.CreateBuilder<ushort>();
+-        if (extraOpenEventIds is not null)
++        if (!Spring95.Enabled && extraOpenEventIds is not null)
+         {
+             for (int i = 0; i < extraOpenEventIds.Count; i++)
+@@ -182,5 +182,5 @@ public static partial class Client110LegionPreBakalModule
+             }
+         }
+-        foreach (ushort id in Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds)
++        foreach (ushort id in Client110FestivalItemsModule.VisibleEndgameEvents)
+         {
+             if (id != 0 && seen.Add(id))
+diff --git a/src/Serve100.Host/LocalEntryModule.cs b/src/Serve100.Host/LocalEntryModule.cs
+index 07a98c2..cceb622 100644
+--- a/src/Serve100.Host/LocalEntryModule.cs
++++ b/src/Serve100.Host/LocalEntryModule.cs
+@@ -326,5 +326,5 @@ public sealed class LocalEntryModule(ILocalEntryStore store, byte[] channelScrip
+                     await context.SendAsync(PacketCodec.EncodeGame(PacketDirection.ServerToClient,0,
+                         Client110FestivalItemsPackets.EventVisibilityOpcode,packet.Sequence,
+-                        Client110FestivalItemsPackets.EventVisibility108(Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds)),token);
++                        Client110FestivalItemsPackets.EventVisibility108(Client110FestivalItemsModule.VisibleEndgameEvents)),token);
+                 }
+                 await context.SendAsync(PacketCodec.EncodeGame(PacketDirection.ServerToClient,1,1,packet.Sequence,reply.Body),token);
+diff --git a/src/Serve100.Host/Program.Services.cs b/src/Serve100.Host/Program.Services.cs
+index f6e0cd2..4ce250b 100644
+--- a/src/Serve100.Host/Program.Services.cs
++++ b/src/Serve100.Host/Program.Services.cs
+@@ -279,5 +279,5 @@ public static partial class Program
+             builder.Services.AddSingleton(sp=>new LocalCommerceCatalog(sp.GetRequiredService<PvfResourceProvider>())
+             {
+-                BattlePassSchedule = gameplay.BattlePassSchedule(),
++                BattlePassSchedule = Spring95.Enabled ? LocalBattlePassSchedule.Disabled : gameplay.BattlePassSchedule(),
+                 SeriaProducts = bridge110 ? sp.GetRequiredService<Client110FestivalCatalog>().SeriaProducts : [],
+                 DaphneEnabled = bridge110 && sp.GetRequiredService<Client110FestivalCatalog>().DaphneEnabled

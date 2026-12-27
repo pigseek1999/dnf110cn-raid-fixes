@@ -12,3 +12,33 @@
 
 - 补入两条频道准入条件和服务端等级差异，保留超时空漩涡配置。
 - [版本说明](versions/raid-v3/README.md) · [当次记录](records/2026-12-26/05-entry-v3.md)
+
+## spring95-base · 2026-12-27 · historical
+
+[95改动前的安徒恩5300实装基线](versions/spring95-base/README.md) · [记录](records/2026-12-27/20-spring95-base.md)
+
+## spring95-r1 · 2026-12-27 · candidate
+
+[95级成长与入口限制第一批](versions/spring95-r1/README.md) · [记录](records/2026-12-27/21-spring95-r1.md)
+
+## spring95-r2 · 2026-12-27 · candidate
+
+[95双端清理与五步客户端补丁](versions/spring95-r2/README.md) · [记录](records/2026-12-27/22-spring95-r2.md)
+
+## spring95-r3 · 2026-12-27 · candidate
+
+[95版活动刷新修正与R2全包核验](versions/spring95-r3/README.md) · [记录](records/2026-12-27/23-spring95-r3.md)
+
+现用服已切换至 R3，客户端沿用 R2。[实装与回退](records/2026-12-27/24-spring95-r3-switch.md)。尚待游戏内验收。
+
+## spring95-r4 · 2026-12-27 · candidate
+
+[魔界大战收尾与 65 分支升级验证](versions/spring95-r4/README.md) · [记录](records/2026-12-27/27-spring95-r4.md)
+
+## spring95-r5 · 2026-12-27 · candidate
+
+[旧角色传送落点、四座攻坚货架与战令通知](versions/spring95-r5/README.md) · [记录](records/2026-12-27/29-spring95-r5.md)
+
+## spring95-r6 · 2026-12-27 · candidate
+
+[攻坚商店、频道与两种传送入口实机修订](versions/spring95-r6/README.md) · [记录](records/2026-12-27/30-spring95-r6.md)

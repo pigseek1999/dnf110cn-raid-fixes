@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "spring95-r6",
+  "date": "2026-12-27",
+  "status": "candidate",
+  "title": "攻坚商店、频道与两种传送入口实机修订",
+  "record": "records/2026-12-27/30-spring95-r6.md",
+  "parent": "spring95-r5",
+  "client": {
+    "sha256": "7a786abe1119a34c429482af1081c81ab25fdad3cac8b2b5991cd596409fb68e",
+    "bytes": 472823443,
+    "changed_from_parent": [
+      "etc/warpgatebuttonlist.cos",
+      "region/regiongroup.etc",
+      "town/new_elvengard.twn",
+      "town/airship.twn",
+      "town/airship_public.twn",
+      "town/lemiedia_basilica.twn",
+      "town/cheongyeon_sainthorn.twn",
+      "region/balmayer_south.rgn",
+      "string/etc.chn.str",
+      "etc/additionalraidreward.etc",
+      "itemshop/raidshop_anton.shp",
+      "itemshop/raidshop_trophy2.shp",
+      "itemshop/raidshop_fiendwar.shp",
+      "itemshop/prey_wait.shp",
+      "ui/raid/shop/raidshopwindowver5.xui",
+      "string/ui.chn.str",
+      "etc/enterablespecialchannel.cos",
+      "ui/channel/channelchange10.xui",
+      "etc/(r)cerashop.etc"
+    ],
+    "normalized_unchanged": [
+      "region/ashy_graveyard.rgn",
+      "region/balmayer_north.rgn",
+      "region/darkelf_kingdom.rgn",
+      "region/devildom.rgn",
+      "region/devildom_entrance.rgn",
+      "region/emperor_government.rgn",
+      "region/eton_industry.rgn",
+      "region/heaven2.rgn",
+      "region/luke_raid.rgn",
+      "region/sainthorn.rgn",
+      "region/sainthorn_heaven.rgn",
+      "region/shonan.rgn"
+    ]
+  },
+  "server": {
+    "baseline": {
+      "Serve100.Game.dll": "943ff228e4cdabeb8af9c49a365bcf3645a2b9465487655b6c07d9349c48e85e",
+      "Serve100.Host.dll": "9c5a9afcf9a3cfed464f4a60429ff4675cff9dece5e09d750e2f95de1bbd16c5",
+      "Serve100.Infrastructure.dll": "798105e0ff9ce1587c0ebdcd7a87e01dec0b621ef852e8bb4e349e1fd27f75e7",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "79b71bb350fa0d185858eccbd338ee0a1420ffbe715b663610e4e8c23d4bc7a0",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/epic_105_110_options.json": "6ef22b84fc9bd7afe2b469887c96898e5bbb800db125b391f802bbd6ae9dd173",
+      "Data/110CN/festival_catalog_110.json": "3999463c9e320ac9249eeada8b975c0b6dac500c2df69004bcbff1a0896a4fd4",
+      "Data/110CN/independent_drop_110.json": "abd51f27bb821f070d7c0d95bf52cde448e90246c43a81f4973b49b987be3678"
+    },
+    "source_tree": "6a625082c78791a9aaa982c71a99cae6790fc9d2",
+    "candidate": {
+      "Serve100.Game.dll": "8df1f93e123d887bb601a31eb1d413682f1a57f7d481bd0cad83b7db004a0c69",
+      "Serve100.Infrastructure.dll": "f4f8833c2faed096e4ec1c1934bc41d13e7f3fb58616f81da2b8e90312863463",
+      "Serve100.Host.dll": "aaa8c01cec2096eb20820f970387717bd92e75fcb4b7c681991b512aea5a9dde",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-r1.patch": "00ffacf51353c510c7dc20fc704d8a5307993261087c6f9e9df2602457874951",
+    "patches/server/spring95-r2.patch": "00388dba69b6f1314bce0279fe3d659055702538da073166b5d5fcdb95ecebbc",
+    "patches/server/spring95-r3.patch": "9dc19938e0fd3aebbbd52b2121f32c805efe01c90de5309f8953d45402ea745b",
+    "patches/server/spring95-r4.patch": "6f74d6aee46159dbf85fc46965098399512e72daf30e7d158c0c74c8904e9cd2",
+    "patches/client/spring95/00-replay.patch": "2f79321dc99e42f730ab3a17a42d39434df42ff577364eb36391ae265d691f69",
+    "patches/client/spring95/01-skills.patch": "8be782491684a4037d594a3f154869a1580328b05ae7fc5220355d28db5168dc",
+    "patches/client/spring95/02-towns.patch": "77522d36ee8a0195b0108fee523dca097e2ff0c420db6f724d0d516cb48f937b",
+    "patches/client/spring95/03-stores.patch": "10885426f8e7f2ec629c2a9485e65bad2454499ce3bd1451cc2d50e1fc4563f0",
+    "patches/client/spring95/04-awakening.patch": "88759a9e343be35afcaff150a8cbb5f4070dc33ebbfadaadf862ec52f8058790",
+    "patches/client/spring95/05-late-entries.patch": "f414a548dcae867681bed6b1a10dc4bfbe7180329299be5f2393dc922ae051bb",
+    "patches/client/spring95/06-war.patch": "6a22090ae962c3a5e7b9ee83e9c0edef11f18d7f3588078b1dc5b519e7ec1fbf",
+    "patches/server/spring95-test-r4.patch": "6389024ae053c3ff6ff47b989c789b86c50ecc3ba69729989e0723adad2accba",
+    "patches/server/spring95-simulation.patch": "c84822bb7b16ab22430e46d3f9674c07985c20a45f6c7b0c0c67927e0b96744b",
+    "patches/server/spring95-r5.patch": "6a31e8b990697feaeb385300ec8367568a80be06ad4fc1dc0bc6a80162343793",
+    "patches/client/spring95/07-interface.patch": "7f484a75c457390efdc3c4173a884106c12559eb4076c78c83024f11569d659c",
+    "patches/server/spring95-r6.patch": "5fee78c3a55b9f7368bc0f9616def9ff9bc82dadb836097d27566011e0031313"
+  },
+  "tag": "spring95-r6",
+  "supplemental_records": [
+    "records/2026-12-27/31-spring95-r6-switch.md"
+  ]
+}
