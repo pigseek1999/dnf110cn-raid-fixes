@@ -35,3 +35,4 @@
 - 2026-12-27 [95 级联调服 R3 切换记录](2026-12-27/24-spring95-r3-switch.md) · [spring95-r3](../versions/spring95-r3/README.md)
 - 2026-12-27 [95 联调服离线回归](2026-12-27/25-spring95-r3-checks.md) · [spring95-r3](../versions/spring95-r3/README.md)
 - 2026-12-27 [1～95 升级与三觉事务](2026-12-27/26-spring95-simulation.md) · [spring95-r3](../versions/spring95-r3/README.md)
+- 2026-12-27 [魔界大战收尾与 65 分支升级验证](2026-12-27/27-spring95-r4.md) · [spring95-r4](../versions/spring95-r4/README.md)

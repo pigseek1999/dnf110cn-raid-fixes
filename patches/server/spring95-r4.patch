@@ -1,0 +1,88 @@
+diff --git a/src/Serve100.Game/LocalSpecialChannelRules.cs b/src/Serve100.Game/LocalSpecialChannelRules.cs
+index 5aaa38e..3e760cf 100644
+--- a/src/Serve100.Game/LocalSpecialChannelRules.cs
++++ b/src/Serve100.Game/LocalSpecialChannelRules.cs
+@@ -124,4 +124,5 @@ public static class LocalSpecialChannelRules
+         if(Spring95.Enabled && (channel.MinimumLevel>Spring95.Cap || Spring95.ClosedTown(channel.Town,0)))return false;
+         if(!character.Gameplay.Initialized||LocalTutorialRules.Pending(character))return false;
++        if(Spring95.Enabled && channel.Id is 54 or 66)return character.Level>=95;
+         if(channel.Id==23||IsClient110(channel.Id)||relaxedClient110)return character.Level>=1;
+         return character.Level>=channel.MinimumLevel
+diff --git a/src/Serve100.Game/Spring95.cs b/src/Serve100.Game/Spring95.cs
+index 85c8652..4f99983 100644
+--- a/src/Serve100.Game/Spring95.cs
++++ b/src/Serve100.Game/Spring95.cs
+@@ -11,7 +11,7 @@ public static class Spring95
+             || town == 40 && area == 8);
+ 
+-    public static bool ClosedQuest(ushort id) => Enabled && id is >= 6069 and <= 6071 or >= 12123 and <= 12126 or >= 12128 and <= 12132 or >= 12134 and <= 12135 or >= 12137 and <= 12145 or >= 13741 and <= 13742 or >= 15353 and <= 15401 or >= 15410 and <= 15421 or >= 15426 and <= 15440 or >= 15453 and <= 15500 or 21262 or >= 26502 and <= 26507;
++    public static bool ClosedQuest(ushort id) => Enabled && id is >= 6069 and <= 6071 or >= 6393 and <= 6399 or >= 6406 and <= 6408 or >= 13550 and <= 13595 or >= 12122 and <= 12126 or >= 12128 and <= 12132 or >= 12134 and <= 12135 or >= 12137 and <= 12145 or >= 13741 and <= 13742 or >= 15353 and <= 15401 or >= 15410 and <= 15421 or >= 15426 and <= 15440 or >= 15453 and <= 15500 or 21262 or >= 26502 and <= 26507;
+ 
+-    public static bool ClosedDungeon(uint id) => Enabled && id is 100000002 or >= 100000005 and <= 100000006 or >= 100000156 and <= 100000158 or >= 100002990 and <= 100003015 or 100003018 or 100003040 or 100003126 or >= 291100426 and <= 291100429 or >= 291100431 and <= 291100434 or 400000186 or >= 400002153 and <= 400002155 or 400002158
++    public static bool ClosedDungeon(uint id) => Enabled && id is 5107 or 291100335 or >= 291100420 and <= 291100425 or 100000002 or >= 100000005 and <= 100000006 or >= 100000156 and <= 100000158 or >= 100002990 and <= 100003015 or 100003018 or 100003040 or 100003126 or >= 291100426 and <= 291100429 or >= 291100431 and <= 291100434 or 400000186 or >= 400002153 and <= 400002155 or 400002158
+         or 100002627 or >= 100002985 and <= 100002988 or >= 100003149 and <= 100003165
+         or >= 100003180 and <= 100003223 or 100003312 or 100003315 or 100003318
+diff --git a/src/Serve100.Host/LocalChannelCatalog.cs b/src/Serve100.Host/LocalChannelCatalog.cs
+index 24bb804..d89d179 100644
+--- a/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -81,4 +81,12 @@ public sealed class LocalChannelCatalog
+         if(includeClient110)
+         {
++            if(Spring95.Enabled)
++            {
++                foreach(var item in LocalSpecialChannelRules.Channels.Concat(LocalSpecialChannelRules.Client110Channels))
++                    if(item.Id==WulingId || includeSpecialLobbies && item.Id is (54 or 66)
++                        || includeRaids && item.Id is (AntonId or LukeId or FiendwarId or PreyId))
++                        yield return item;
++                yield break;
++            }
+             // 110CN 桥接模式发布：云上长安(69)、流放者山脉(72)、黑鸦之境(73)，在开启团本大厅时补齐 100 级六大团本及引导频道（23/32/45/50/67/68/76/78），以及 110CN 专属频道；
+             // 配合 9 城镇 + 2 决斗 + 洞察之眼(63)，满编正好 32 个频道（严守频道目录上限 <= 32）。
+@@ -206,5 +214,5 @@ public sealed class LocalChannelCatalog
+                 baseRow=ReplaceCategoryTag(baseRow,Client110SpecialCategoryTag(channel.Id));
+                 var row110=Regex.Replace(baseRow,@"^(\d+\s+`[^`]*`\s+\d+\s+`[^`]*`(?:\s+-?\d+){5}\s+)-?\d+(\s+)-?\d+(?=\s|$)",
+-                    match=>match.Groups[1].Value+"1"+match.Groups[2].Value+"110");
++                    match=>match.Groups[1].Value+(Spring95.Enabled && channel.Id is 54 or 66?"95":"1")+match.Groups[2].Value+"110");
+                 published110.Add(row110);
+             }
+diff --git a/src/Serve100.Host/ServerOptions.cs b/src/Serve100.Host/ServerOptions.cs
+index ca175f9..628dc13 100644
+--- a/src/Serve100.Host/ServerOptions.cs
++++ b/src/Serve100.Host/ServerOptions.cs
+@@ -73,4 +73,15 @@ public sealed class ServerOptions
+                     AdditionalGameChannels.TryAdd(town.Id,GamePort==0?0:town.Port);
+         }
++        if(Spring95.Enabled && Client110BridgeEnabled)
++        {
++            // Use the existing port assignments. No new inbound port required.
++            if(includeSpecialLobbies)
++                foreach(var (previous,current) in new[]{(67,54),(73,66)})
++                    if(AdditionalGameChannels.Remove(previous,out var port))
++                        AdditionalGameChannels.TryAdd(current,port);
++            foreach(var id in AdditionalGameChannels.Keys.ToArray())
++                if(id is not (11 or 12 or 13 or 14 or 23 or 32 or 36 or 45 or 50 or 52 or 54 or 66 or 251 or 252))
++                    AdditionalGameChannels.Remove(id);
++        }
+         foreach(var channel in LocalChannelCatalog.PublishedLobbies(includeSpecialLobbies,includeRaids,includeClient110:Client110BridgeEnabled))
+             AdditionalGameChannels.TryAdd(channel.Id,GamePort==0?0:channel.Port);
+diff --git a/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs
+index 53d50e6..da0b295 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs
+@@ -88,5 +88,5 @@ public sealed partial class LocalQuestCatalog(PvfResourceProvider resources,int
+         // The full directory depends only on this provider's immutable resources.
+         // Explicit subsets still read just their own rows and title rewards.
+-        string cacheKey=resources.BudgetPolicy.IsClient110?(Spring95.Enabled?"spring95-quests-v2":"character-eligibility-siroco-phase-110v17"):"character-eligibility-siroco-phase";
++        string cacheKey=resources.BudgetPolicy.IsClient110?(Spring95.Enabled?"spring95-quests-v4d":"character-eligibility-siroco-phase-110v17"):"character-eligibility-siroco-phase";
+         var prepared=selected is null
+             ?resources.Cached("quest-catalog",cacheKey,()=>new CachedRows(PrepareRows(index,null))).Value
+@@ -213,4 +213,8 @@ public sealed partial class LocalQuestCatalog(PvfResourceProvider resources,int
+                 }
+                 var experiencePolicy=ExperiencePolicy(text,isClient110);var goldPolicy=GoldPolicy(text,isClient110);
++                // Preserve item rewards and gold. Use the same EXP tier as adjacent War stages.
++                if(isClient110 && Spring95.Enabled && experiencePolicy.Difficulty.Equals("G",StringComparison.OrdinalIgnoreCase)
++                    && id is 6307 or 6308 or 6330 or 6331 or >=6335 and <=6338 or 6349 or 6351 or 6352 or 6357 or 6358)
++                    experiencePolicy=experiencePolicy with {Difficulty=id==6307?"A":"17"};
+                 rows.Add(id,quest);policies.Add(id,experiencePolicy);gold.Add(id,goldPolicy);
+             }

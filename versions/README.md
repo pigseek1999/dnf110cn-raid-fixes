@@ -23,3 +23,5 @@
 - 2026-12-27 [spring95-r2](spring95-r2/README.md) · candidate · [95双端清理与五步客户端补丁](../records/2026-12-27/22-spring95-r2.md)
 
 - 2026-12-27 [spring95-r3](spring95-r3/README.md) · candidate · [95版活动刷新修正与R2全包核验](../records/2026-12-27/23-spring95-r3.md)
+
+- 2026-12-27 [spring95-r4](spring95-r4/README.md) · candidate · [魔界大战收尾与 65 分支升级验证](../records/2026-12-27/27-spring95-r4.md)
