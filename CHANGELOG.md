@@ -34,3 +34,7 @@
 ## spring95-r4 · 2026-12-27 · candidate
 
 [魔界大战收尾与 65 分支升级验证](versions/spring95-r4/README.md) · [记录](records/2026-12-27/27-spring95-r4.md)
+
+## spring95-r5 · 2026-12-27 · candidate
+
+[旧角色传送落点、四座攻坚货架与战令通知](versions/spring95-r5/README.md) · [记录](records/2026-12-27/29-spring95-r5.md)

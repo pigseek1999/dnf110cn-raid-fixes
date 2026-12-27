@@ -1,0 +1,81 @@
+diff --git a/src/Serve100.Game/LocalTeleport.cs b/src/Serve100.Game/LocalTeleport.cs
+index 5470959..b080a17 100644
+--- a/src/Serve100.Game/LocalTeleport.cs
++++ b/src/Serve100.Game/LocalTeleport.cs
+@@ -151,4 +151,6 @@ public sealed class LocalTeleportExecutor(ILocalAssetsStore store,ILocalTeleport
+             }
+             if(use is null)throw new InvalidDataException("Teleport request is absent");
++            if(use.Town>ushort.MaxValue || Spring95.ClosedTown((ushort)use.Town,use.Area))
++                throw new InvalidDataException("Destination unavailable in this season");
+             var teleport=use;
+             var replay=context.Snapshot.Get<LocalTeleportReplay>();var recovery=context.Snapshot.Get<LocalTownRecovery>();
+diff --git a/src/Serve100.Game/Spring95.cs b/src/Serve100.Game/Spring95.cs
+index 4f99983..cfe9fff 100644
+--- a/src/Serve100.Game/Spring95.cs
++++ b/src/Serve100.Game/Spring95.cs
+@@ -8,6 +8,6 @@ public static class Spring95
+ 
+     public static bool ClosedTown(ushort town, ushort area) => Enabled
+-        && (town is 47 or 65 or 79 or 80 or 81 or 82 or 83 or 85 or 92 or 93 or 94 or 95 or 97 or 98 or 125 or 126 or 129 or 134 or 136 or 137 or 139 or 140 or 141 or 143 or 144 or 146 or 150 or 152 or 156 or 157 or 160 or 161 or 162 or 166 or 168 or 169 or 170 or 174 or 175 or 176 or 177 or 178 or 179 or 182 or 183 or 187 or 189 or 196
+-            || town == 40 && area == 8);
++        && (town is 47 or 65 or 76 or 78 or 89 or 79 or 80 or 81 or 82 or 83 or 85 or 92 or 93 or 94 or 95 or 97 or 98 or 125 or 126 or 129 or 134 or 136 or 137 or 139 or 140 or 141 or 143 or 144 or 146 or 150 or 152 or 156 or 157 or 160 or 161 or 162 or 166 or 168 or 169 or 170 or 174 or 175 or 176 or 177 or 178 or 179 or 182 or 183 or 187 or 189 or 196
++            || town == 38 && area == 7 || town == 40 && area == 8);
+ 
+     public static bool ClosedQuest(ushort id) => Enabled && id is >= 6069 and <= 6071 or >= 6393 and <= 6399 or >= 6406 and <= 6408 or >= 13550 and <= 13595 or >= 12122 and <= 12126 or >= 12128 and <= 12132 or >= 12134 and <= 12135 or >= 12137 and <= 12145 or >= 13741 and <= 13742 or >= 15353 and <= 15401 or >= 15410 and <= 15421 or >= 15426 and <= 15440 or >= 15453 and <= 15500 or 21262 or >= 26502 and <= 26507;
+@@ -23,4 +23,5 @@ public static class Spring95
+     {
+         if (!Enabled) return true;
++        if (shop is 100000334 or 100000372 or 100000692 or 276 or 101298) return false;
+         if (npc == 2 && shop == uint.MaxValue) return false;
+         if (shop == 15) return item is 1106 or 1107 or 1108 or 1112 or 1113 or 1114
+diff --git a/src/Serve100.Host/Client110AttendanceEventsModule.cs b/src/Serve100.Host/Client110AttendanceEventsModule.cs
+index 6241c6d..0fd6314 100644
+--- a/src/Serve100.Host/Client110AttendanceEventsModule.cs
++++ b/src/Serve100.Host/Client110AttendanceEventsModule.cs
+@@ -262,4 +262,8 @@ public static class Client110AttendanceEventsModule
+         {
+             await context.RecordResultAsync("Client110BattlePassSocialRejected", outcome.Reason);
++            // A disabled season still receives an automatic social query on login.
++            // Keep its normal negative acknowledgement, omit only this inactive-season popup.
++            if (Spring95.Enabled && outcome.Reason=="Battle Pass season is outside its configured opening period")
++                return true;
+             string notice = outcome.Reason is "AttendanceEventsPrepare" or "AssetsPrepare" or "PersistenceFailure"
+                 ? "战令助力状态保存失败，请稍后重试"
+diff --git a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs
+index b83ed57..fcde88a 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.RaidShops.cs
+@@ -14,4 +14,19 @@ public sealed partial class LocalCommerceCatalog
+         if(_resources.OptionalText(menuPath) is not {} menu)return;
+         var templates=new Dictionary<uint,LocalItemTemplate>();
++        if(Spring95.Enabled && _resources.BudgetPolicy.IsClient110)
++        {
++            // Native shop identifiers, actual NPCs and item templates. The original Anton shelves are empty.
++            foreach(var (npc,shop) in new (uint,uint)[]{(328,257),(460,258),(619,274),(20478,400000052)})
++            {
++                var shopPath=_resources.TryResolve("itemshop",shop) ?? throw new InvalidDataException("Missing season shop");
++                var script=_resources.OptionalText(shopPath) ?? throw new InvalidDataException("Missing season shelves");
++                if(shop==257)
++                    script=Regex.Replace(script,@"(?s)(\[item list\]\s*)(\[/item list\])",
++                        m=>m.Index==script.IndexOf("[item list]",StringComparison.Ordinal)
++                            ?m.Groups[1].Value+"10304374 10095702 10096047 10096048 10096049 10096050 10096051 10096052\n"+m.Groups[2].Value:m.Value);
++                PrepareRaidShop(npc,shop,shopPath,script,templates,supported);
++            }
++            return;
++        }
+         foreach(string list in CommerceResourceTexts.Blocks(menu,"shop list"))
+         foreach(string row in CommerceResourceTexts.Blocks(list,"shop"))
+diff --git a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs
+index 80ba410..72d5a3d 100644
+--- a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs
+@@ -676,7 +676,8 @@ internal sealed partial class TownRouteCatalog : ILocalTownRoutes
+     public bool IsRoom(ushort town, ushort area) => new AreaKey(town, area) == Home && Current().Areas.ContainsKey(Home);
+     public bool AllowsPosition(ushort town, ushort area, byte level, ushort x, ushort y) =>
+-        Position(Current(), new(town, area), level, x, y, null, RelaxedClient110QuestGates);
++        !Spring95.ClosedTown(town,area) && Position(Current(), new(town, area), level, x, y, null, RelaxedClient110QuestGates);
+     public bool AllowsPosition(LocalCharacter character, LocalTownPoint point)
+     {
++        if(Spring95.ClosedTown(point.Town,point.Area))return false;
+         var snapshot = Current();
+         var key = new AreaKey(point.Town, point.Area);
