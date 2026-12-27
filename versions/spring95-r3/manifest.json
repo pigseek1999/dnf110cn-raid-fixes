@@ -33,11 +33,13 @@
   },
   "artifacts": {
     "patches/server/spring95-r3.patch": "9dc19938e0fd3aebbbd52b2121f32c805efe01c90de5309f8953d45402ea745b",
-    "patches/server/spring95-test.patch": "7e7a2c34fc3b446afff72d8dc1f1a0e1f4080d0df9d83b7d0269aff4cec9f2c2"
+    "patches/server/spring95-test.patch": "7e7a2c34fc3b446afff72d8dc1f1a0e1f4080d0df9d83b7d0269aff4cec9f2c2",
+    "patches/server/spring95-simulation.patch": "c84822bb7b16ab22430e46d3f9674c07985c20a45f6c7b0c0c67927e0b96744b"
   },
   "tag": "spring95-r3",
   "supplemental_records": [
     "records/2026-12-27/24-spring95-r3-switch.md",
-    "records/2026-12-27/25-spring95-r3-checks.md"
+    "records/2026-12-27/25-spring95-r3-checks.md",
+    "records/2026-12-27/26-spring95-simulation.md"
   ]
 }

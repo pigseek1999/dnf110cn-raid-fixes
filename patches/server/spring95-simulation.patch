@@ -1,0 +1,335 @@
+diff --git a/level95/Program.cs b/level95/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/level95/Program.cs
+@@ -0,0 +1,18 @@
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++using System.Collections.Immutable;
++using System.Text;
++using System.Text.Json;
++AppContext.SetSwitch("Serve100.Spring95",true);
++Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
++using var p=new PvfResourceProvider(args[0],args[1],budgetPolicy:ResourceBudgetPolicy.Client110);
++var jobs=Enumerable.Range(0,17).Select(n=>(byte)n).ToArray();
++var c=new LocalProgressionCatalog(p);c.Prepare(jobs);
++var e=new LocalExpertJobCatalog(p);e.Prepare();
++var qs=new LocalQuestCatalog(p,1,e);qs.Prepare();
++var d=new LocalDungeonCatalog(p,qs);
++var xp=new LocalDungeonExperienceCatalog(p,1);xp.Prepare();
++var sk=new LocalSkillCatalog(p);sk.Prepare(jobs);
++var templates=new LocalCharacterTemplates(p);templates.Prepare();
++var ds=d.PreparedDefinitions().Where(x=>x.MinimumLevel<=95&&!Spring95.ClosedDungeon(x.Id)).ToArray();
++Route.Run(p,c,qs,d,xp,sk,templates,ds,args);
+diff --git a/level95/Run.csproj b/level95/Run.csproj
+new file mode 100644
+--- /dev/null
++++ b/level95/Run.csproj
+@@ -0,0 +1,8 @@
++<Project Sdk="Microsoft.NET.Sdk">
++<PropertyGroup><AssemblyName>Serve100.Tests</AssemblyName><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Lib>../spring95/artifacts/bin/Serve100.Host/release</Lib></PropertyGroup>
++<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" />
++<Reference Include="Serve100.Game"><HintPath>$(Lib)/Serve100.Game.dll</HintPath></Reference>
++<Reference Include="Serve100.Infrastructure"><HintPath>$(Lib)/Serve100.Infrastructure.dll</HintPath></Reference>
++<Reference Include="Serve100.Protocol"><HintPath>$(Lib)/Serve100.Protocol.dll</HintPath></Reference>
++<Reference Include="Serve100.Host"><HintPath>$(Lib)/Serve100.Host.dll</HintPath></Reference>
++<Reference Include="MySqlConnector"><HintPath>$(Lib)/MySqlConnector.dll</HintPath></Reference></ItemGroup></Project>
+diff --git a/level95/Route.cs b/level95/Route.cs
+new file mode 100644
+--- /dev/null
++++ b/level95/Route.cs
+@@ -0,0 +1,166 @@
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++using System.Collections.Immutable;
++using System.Text;
++static class Route{
++ public static void Run(PvfResourceProvider p,LocalProgressionCatalog c, LocalQuestCatalog qs,LocalDungeonCatalog d,
++     LocalDungeonExperienceCatalog xp,LocalSkillCatalog sk,LocalCharacterTemplates templates,LocalDungeonDefinition[] ds,string[] args){
++ var towns=new LocalTownRoutes(p){RelaxedClient110QuestGates=true};towns.Prepare();
++ var gates=p.ReadIndex("worldmap",p.BudgetPolicy.MaxListBytes).Entries.Keys.Select(x=>(int)x).Order().ToArray();
++ var byQuest=ds.SelectMany(r=>r.QuestConnections.Select(i=>(i,r))).ToLookup(z=>z.i,z=>z.r);
++ var byMap=ds.SelectMany(r=>r.Rooms.Select(room=>(room.MapId,r))).ToLookup(z=>z.MapId,z=>z.r);
++ var byId=ds.ToLookup(r=>r.Id);
++ var known=new Dictionary<uint,int>();
++ var assets=new LocalAssetsSnapshot(Guid.NewGuid(),1,3,0,[]);
++ var cut=args.Contains("cut");var all=qs.All.Where(q=>(!cut||q.Id is not (>=13550 and <=13595 or 12122))&&q.Grade=="epic"&&!Spring95.ClosedQuest(q.Id)&&q.MinimumLevel<=95&&q.Id is not (>=4740 and <=4745)).OrderBy(q=>q.MinimumLevel).ThenBy(q=>q.Id).ToArray();
++ using var w=new StreamWriter("runs.tsv",false,Encoding.UTF8){AutoFlush=true};
++ w.WriteLine("job\tgrow\tid\taction\tstart\tlevel\txp\tquestXP\tmobXP\tclearXP\tgate\tdungeon\tmaze\tissue");
++ foreach(byte job in Enumerable.Range(0,17).Select(x=>(byte)x)){
++ var template=templates.Get(job)!;
++ foreach(byte branch in (job is 9 or 10?new byte[]{0}:Enumerable.Range(1,5).Where(i=>sk.SupportsBranch(job,(byte)i)).Select(i=>(byte)i).ToArray()).Take(args.Contains("all")?5:1)){
++ var actor=new LocalCharacter(3,0,"Trial",job,1,1,1,template.Stats,38,1,450,210,5,0,template.SourceHash)
++    {Gameplay=template.Gameplay with {Initialized=true,Progression=template.Gameplay.Progression with {Experience=0}}};
++ var trace=new List<ushort>();int repeat=0,issues=0;
++ var used=new Dictionary<uint,(int gate,LocalDungeonDefinition def)>();
++ bool Done(ushort id)=>actor.Gameplay.Quests.Cleared.ContainsKey(id);
++ void X(uint amount){
++  if(amount==0)return;
++  var g=LocalProgressionRules.AddExperience(job,actor.Level,actor.Stats,actor.Gameplay.Progression,amount,c);
++  actor=actor with {Level=g.Level,Stats=g.Stats,Gameplay=LocalSkillBuilds.ApplyProgression(actor.Gameplay,g.Progression)};
++ }
++ IEnumerable<LocalDungeonRoom> RouteRooms(LocalDungeonDefinition def){
++  if(!args.Contains("short"))return def.Rooms;
++  var queue=new Queue<List<LocalDungeonRoom>>();
++  var seen=new HashSet<(byte,byte)>{(def.Start.X,def.Start.Y)};
++  queue.Enqueue([def.Start]);
++  while(queue.TryDequeue(out var path)){
++   var r=path[^1];
++   if(r.X==def.BossX&&r.Y==def.BossY)return path;
++   foreach(var (dx,dy,ex,en) in new[]{(1,0,1,4),(0,-1,2,8),(-1,0,4,1),(0,1,8,2)}){
++    var t=def.Rooms.FirstOrDefault(m=>m.X==r.X+dx&&m.Y==r.Y+dy);
++    if(t!=null&&(r.Gates&ex)!=0&&(t.Gates&en)!=0&&seen.Add((t.X,t.Y)))queue.Enqueue([..path,t]);
++   }
++  }
++  return def.Rooms;
++ }
++ (uint,uint) Fight(LocalDungeonDefinition def){
++  if(def.DisableExperience)return(0,0);
++  byte level=actor.Level;
++  var totals=new uint[4];
++  foreach(var room in RouteRooms(def))foreach(var m in room.Monsters){
++   if(m.Dummy||m.AiScriptIndex is not null||m.HellPhase!=0||!m.BlocksRoom)continue;
++   uint amount=xp.Reward(def,m,level);
++   var old=actor.Gameplay.Progression.Experience;
++   X(amount);
++   totals[Math.Min((int)m.Type,3)]+=checked((uint)(actor.Gameplay.Progression.Experience-old));
++  }
++  uint clear=LocalDungeonClearExperienceRules.Eligible(def)?LocalDungeonClearExperienceRules.Award(totals.ToImmutableArray(),xp.ClearExperience,actor.Gameplay.Progression.Experience):0;
++  var prior=actor.Gameplay.Progression.Experience;
++  X(clear);
++  return(checked((uint)totals.Sum(t=>(long)t)),(uint)(actor.Gameplay.Progression.Experience-prior));
++ }
++ void Row(int id,string action,byte start,uint quest,uint mob,uint clear,int gate=0,LocalDungeonDefinition? def=null,string issue=""){
++   if(issue!="")issues++;
++   w.WriteLine($"{job}\t{actor.Gameplay.Progression.GrowType}\t{id}\t{action}\t{start}\t{actor.Level}\t{actor.Gameplay.Progression.Experience}\t{quest}\t{mob}\t{clear}\t{gate}\t{def?.Id}\t{def?.MazeIndex}\t{issue}");
++ }
++ (int,LocalDungeonDefinition?) Find(LocalQuestDefinition q){
++   var ids=q.DestinationDungeons.Select(x=>(uint)x).Concat(byQuest[q.Id].Select(x=>x.Id));
++   if(q.Kind==LocalQuestKind.ClearMap)ids=ids.Concat(byMap[(uint)q.Data[0]].Select(x=>x.Id));
++   foreach(uint id in ids.Distinct()){
++    if(Spring95.ClosedDungeon(id))continue;
++    foreach(var gate in gates.Prepend(known.GetValueOrDefault(id,-1)).Where(g=>g>=0).Distinct()){
++     var a=d.GetForCharacter(gate,id,actor,q.Id,[q.Id],0);
++     if(a==null||a.MinimumLevel>95)continue;
++     if(LocalQuestsRules.IsDungeonObjective(q)){
++      try{LocalQuestsRules.RequireDungeonObjective(q,LocalDungeonState.Empty with {Definition=a},qs);}
++      catch(InvalidDataException){continue;}
++     }
++     known[id]=gate;return(gate,a);
++    }
++   }
++   return(0,null);
++ }
++ bool Grind(){
++  if(Done(6352)&&repeat==0)foreach(var gate in gates)foreach(uint id in d.AvailableForCharacter(gate,actor).Where(i=>i is 7322 or 291100268)){
++    if(d.GetForCharacter(gate,id,actor,0,[],0) is {} def){used[id]=(gate,def);if(job==0)Console.WriteLine($"candidate {id} gate {gate} lv {def.MinimumLevel} regular {def.UsesOrdinaryRewards} noXP {def.DisableExperience}");}
++  }
++  foreach(var pair in used.Values.Where(x=>!Done(6352)||x.def.Id is 7322 or 291100268).OrderByDescending(x=>x.def.MinimumLevel).ThenByDescending(x=>x.def.Id)){
++   var def=d.GetForCharacter(pair.gate,pair.def.Id,actor,0,[],0);
++   if(def==null||def.MinimumLevel>actor.Level||!def.QuestConnections.IsEmpty||def.DisableExperience||!def.UsesOrdinaryRewards)continue;
++   var start=actor.Level;var(f,g)=Fight(def);
++   if(f+g==0)continue;
++   Row(0,"repeat",start,0,f,g,pair.gate,def);
++   repeat++;return true;
++  }
++  return false;
++ }
++ bool Act(LocalQuestDefinition q){
++   var denied=LocalQuestsRules.AcceptanceIssue(actor,q,qs);
++   if(denied!=null)return false;
++   byte start=actor.Level;
++   actor=LocalQuestsRules.Accept(actor,assets,q,qs,null,false);
++   string issue="";uint mob=0,clear=0;int gate=0;
++   LocalDungeonDefinition? def=null;
++   if(!q.DestinationDungeons.IsEmpty||LocalQuestsRules.IsDungeonObjective(q)||q.DungeonCinematicTarget!=null){
++    (gate,def)=Find(q);
++    if(def==null)issue="missing route";
++    else{
++     (mob,clear)=Fight(def);used[def.Id]=(gate,def);
++     if(q.Kind is LocalQuestKind.ClearMap or LocalQuestKind.HuntMonster or LocalQuestKind.HuntEnemy or LocalQuestKind.ClearCondition){
++       var sim=LocalDungeonState.Empty with {Definition=def,RunId=Guid.NewGuid()};
++       foreach(var room in LocalDungeonCinematicClear.EvidenceRooms(def).SelectMany(r=>LocalDungeonNavigation.SkyTowerCombatLayer(def,r) is {} stage?new[]{r,stage}:new[]{r})){
++         if(q.Kind==LocalQuestKind.ClearMap&&!LocalQuestsRules.MatchesClearMapRoom(def,room,(uint)q.Data[0]))continue;
++         if(q.Kind is LocalQuestKind.HuntEnemy or LocalQuestKind.HuntMonster){
++           ushort unit=0;
++           foreach(var m in room.Monsters)actor=LocalQuestsRules.AdvanceDungeon(actor,assets,
++             new(LocalDungeonCombatRules.DeathKey(sim,room,++unit),(int)def.Id,LocalQuestDungeonEventKind.MonsterKilled,(int)m.Code,1,room.MapId,def.Difficulty),qs);
++         }
++         actor=LocalDungeonCombatRules.AdvanceRoom(actor,assets,sim,room,qs);
++       }
++       if(q.Kind==LocalQuestKind.ClearCondition)actor=LocalQuestsRules.AdvanceDungeon(actor,assets,
++          new($"dungeon-clear:{sim.RunId:N}",(int)def.Id,LocalQuestDungeonEventKind.DungeonCleared,Difficulty:def.Difficulty),qs);
++       if(LocalQuestsRules.Remaining(actor,assets,q,qs)!=0)issue="receipt";
++       else if(q.Kind==LocalQuestKind.ClearMap){
++         try{LocalQuestsRules.RequireCompletedDungeonObjective(actor,assets,q,qs,sim);}
++         catch(InvalidDataException ex){issue=ex.Message;}
++       }
++     }
++    }
++   }
++   if(q.Kind==LocalQuestKind.Question){
++     var npc=q.NpcRangeTarget!;
++     actor=actor with {Town=npc.Town,Area=npc.Area,X=npc.X,Y=npc.Y};
++     actor=LocalQuestQuestions.Answer(actor,assets,q,0,qs,towns);
++   }
++   actor=LocalQuestsRules.MarkCompleted(actor,q);
++   var lv=actor.Level;
++   uint exp=qs.ExperienceReward(q,lv);
++   if(q.PercentExperienceAward>0&&lv<95){
++    long span=c.ThresholdForNext(lv)-(lv==1?0:c.ThresholdForNext((byte)(lv-1)));
++    exp=Math.Max(exp,checked((uint)(span*q.PercentExperienceAward/100)));
++   }
++   var before=actor.Gameplay.Progression.Experience;
++   X(exp);
++   if(q.AwakeningAward!=null||!q.SkillEffects.IsEmpty||!q.CascadeClear.IsEmpty||actor.Level!=lv)
++      actor=actor with{Gameplay=LocalSkillsRules.Advance(job,actor.Level,actor.Gameplay,actor.Gameplay.Progression.GrowType,sk)};
++   trace.Add(q.Id);Row(q.Id,q.Kind.ToString(),start,(uint)(actor.Gameplay.Progression.Experience-before),mob,clear,gate,def,issue);
++   return true;
++ }
++ try{
++ while(actor.Level<95&&trace.Count<550&&repeat<2000){
++  if(actor.Level>=15&&branch!=0&&actor.Gameplay.Progression.GrowType==0)actor=LocalClassChangeRules.Change(actor,branch,sk,c);
++  if(actor.Level>=75&&actor.Gameplay.Progression.GrowType>>4==1){
++   var next=qs.All.Where(q=>q.AdvancementChain==3&&!Done(q.Id)&&q.MinimumLevel<=actor.Level&&LocalQuestsRules.AcceptanceIssue(actor,q,qs)==null)
++     .OrderByDescending(q=>q.Targets.Any(t=>t.Job==job)).ThenBy(q=>q.Id).FirstOrDefault();
++   if(next!=null&&Act(next))continue;
++  }
++  var eligible=all.FirstOrDefault(q=>!Done(q.Id)&&q.MinimumLevel<=actor.Level&&LocalQuestsRules.AcceptanceIssue(actor,q,qs)==null);
++  if(eligible!=null&&Act(eligible))continue;
++  if(!Grind())break;
++ }
++ if((args.Contains("verify")&&(repeat!=0||!Done(6352)||Done(13550)))||actor.Level!=95||issues!=0||actor.Gameplay.Progression.GrowType>>4!=2)Environment.ExitCode=1;Console.WriteLine($"job {job} lv {actor.Level} xp {actor.Gameplay.Progression.Experience} br {actor.Gameplay.Progression.GrowType} q {trace.Count} last {trace.LastOrDefault()} rep {repeat} issues {issues}");
++ }catch(Exception ex){Environment.ExitCode=1;Console.WriteLine($"job {job} after {trace.LastOrDefault()} {ex.Message} {ex.StackTrace?.Split('\n').Last()}");}
++ }
++}
++}
++}
+diff --git a/mysqltx95/Tx.csproj b/mysqltx95/Tx.csproj
+new file mode 100644
+--- /dev/null
++++ b/mysqltx95/Tx.csproj
+@@ -0,0 +1,8 @@
++<Project Sdk="Microsoft.NET.Sdk">
++<PropertyGroup><AssemblyName>Serve100.Tests</AssemblyName><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Lib>../spring95/artifacts/bin/Serve100.Host/release</Lib></PropertyGroup>
++<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" />
++<Reference Include="Serve100.Game"><HintPath>$(Lib)/Serve100.Game.dll</HintPath></Reference>
++<Reference Include="Serve100.Infrastructure"><HintPath>$(Lib)/Serve100.Infrastructure.dll</HintPath></Reference>
++<Reference Include="Serve100.Protocol"><HintPath>$(Lib)/Serve100.Protocol.dll</HintPath></Reference>
++<Reference Include="Serve100.Host"><HintPath>$(Lib)/Serve100.Host.dll</HintPath></Reference>
++<Reference Include="MySqlConnector"><HintPath>$(Lib)/MySqlConnector.dll</HintPath></Reference></ItemGroup></Project>
+diff --git a/mysqltx95/Program.cs b/mysqltx95/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/mysqltx95/Program.cs
+@@ -0,0 +1,110 @@
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++using Serve100.Infrastructure.Storage;
++using Serve100.Host;
++using System.Collections.Immutable;
++using System.Text;
++AppContext.SetSwitch("Serve100.Spring95",true);
++Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
++
++using var p=new PvfResourceProvider(args[0],args[1],budgetPolicy:ResourceBudgetPolicy.Client110);
++var jobs=Enumerable.Range(0,17).Select(n=>(byte)n).ToArray();
++var c=new LocalProgressionCatalog(p);c.Prepare(jobs);
++var skills=new LocalSkillCatalog(p);skills.Prepare(jobs);
++var allq=new LocalQuestCatalog(p);allq.Prepare(new ushort[]{8681,8682,8672,12313,6413,6420,6421,6422,6423,12123,13741,21262,6069});
++var items=new LocalPvfItemTemplates(p);items.Prepare([10313702]);
++var templates=new LocalCharacterTemplates(p);templates.Prepare();
++var options=new MySqlConnector.MySqlConnectionStringBuilder {
++ Server="127.0.0.1",Port=uint.Parse(Environment.GetEnvironmentVariable("SPRING_TEST_PORT")!),
++ UserID="probe95",Password=Environment.GetEnvironmentVariable("SPRING_TEST_PASSWORD")!,
++ SslMode=MySqlConnector.MySqlSslMode.Required,Pooling=false
++};
++await using var ctl=new MySqlConnector.MySqlConnection(options.ConnectionString);
++await ctl.OpenAsync();
++using var sql=ctl.CreateCommand();
++sql.CommandText="SELECT @@server_uuid";
++var uuid=Guid.Parse((await sql.ExecuteScalarAsync())!.ToString()!);
++int checks=0;
++void Test(bool ok,string what){if(!ok)throw new Exception(what);checks++;}
++Console.WriteLine("prepared "+items.Get(10313702)?.TemplateId);
++foreach(var job in jobs){
++ string schema="s95_test_"+Guid.NewGuid().ToString("N");
++ sql.CommandText="CREATE DATABASE "+schema+" CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin";
++ await sql.ExecuteNonQueryAsync();
++ options.Database=schema;
++ var factory=new MySqlConnectionFactory(options.ConnectionString,schema,uuid);
++ var state=await MySqlSchemaMigrations.PrepareAsync(factory,["foundation","local-entry"],default);
++ await using(var db=await factory.OpenAsync(default)){
++   using var seed=db.CreateCommand();
++   seed.CommandText="""
++      INSERT INTO local_entry_accounts(account,phase) VALUES('local',5);
++      INSERT INTO local_character_id_sequence(account,high_water) VALUES('local',0);
++      INSERT INTO local_asset_sequences(name,`next`) VALUES('pet_serial',1);
++      UPDATE s9a1_storage_state SET phase='Active',write_admission_opened=1 WHERE singleton=1
++      """;
++   await seed.ExecuteNonQueryAsync();
++ }
++ await using var lease=await MySqlWriteLease.AcquireAsync(factory,state.DatabaseId,default);
++ ILocalEntryStore entries=new MySqlStateStore(lease);
++ var store=(ILocalAssetsStore)entries;
++ await entries.InitializeLocalEntryAsync(default);
++ LocalAccountSnapshot account;
++ using(var login=await entries.PrepareLoginAsync(Guid.NewGuid(),default)){login.Commit();account=login.Proposed;}
++ using(var list=await entries.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.CharacterList},false,default)){list.Commit();account=list.Proposed;}
++ var template=templates.Get(job)! with { Gameplay=new([],new(0,13,0,0,156,156,0,100,80),LocalQuestState.Empty with {Cleared=ImmutableDictionary<ushort,byte>.Empty.Add(3156,1)},true)};
++ using(var create=await entries.PrepareCreateAsync(account,"Trial",template,1,default)){create.Commit();account=create.Proposed;}
++ using(var select=await entries.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.TownReady,Selected=account.Characters.Single()},false,default))
++ {select.Commit();account=select.Proposed;}
++ var assets=await store.ReadAssetsAsync(account,default);
++ async Task Save(LocalCharacter chr){
++  using var write=await store.PrepareGameplayChangeAsync(account,assets,chr,assets,default);
++  write.Commit();account=write.ProposedAccount;assets=write.ProposedAssets;
++ }
++ var start=account.Selected!;
++ var branch=(byte)(job is 9 or 10?32:33);
++ ushort prerequisite=(ushort)(job%2==0?8682:8672);
++ await Save(start with {Level=95,Gameplay=start.Gameplay with {Progression=start.Gameplay.Progression with {
++    Experience=(ulong)c.ThresholdForNext(94),GrowType=branch,Sp=5000,Tp=50},
++    Quests=start.Gameplay.Quests with{Cleared=start.Gameplay.Quests.Cleared.SetItem(prerequisite,1)}}});
++ var replay=LocalQuestAcceptReplay.Empty;
++ var executor=new LocalQuestsExecutor(store,allq,c,items.Get,new FoundationExecutor(),skills:skills);
++ async Task Apply(SessionCommand cmd, LocalGameplayStatus expected){
++  var context=new CommandContext(account.OwnerGuid,new(true,0,null,ImmutableDictionary<Type,IModuleState>.Empty
++      .Add(typeof(LocalAccountSnapshot),account).Add(typeof(LocalAssetsSnapshot),assets).Add(typeof(LocalQuestAcceptReplay),replay)));
++  var effect=await executor.ExecuteAsync(cmd,context,default);
++  using var prepared=effect.Prepared;
++  var outcome=(LocalGameplayOutcome)(prepared?.Success??effect).Outcome!;
++  Test(outcome.Result==expected,$"{cmd} got {outcome.Result} {outcome.Reason}");
++  if(outcome.Apply){
++    Test(prepared?.Commit() is null,"commit");
++    account=outcome.Account;assets=outcome.Assets!;replay=outcome.QuestReplay??replay;
++  }
++ }
++ foreach(ushort id in new ushort[]{12123,13741,21262,6069,6423})await Apply(new LocalQuestAcceptCommand(id),LocalGameplayStatus.Rejected);
++ foreach(ushort id in new ushort[]{12313,6420,6421,6422,6423}){
++  await Apply(new LocalQuestAcceptCommand(id),LocalGameplayStatus.Accepted);
++  if(id==6422){
++   var old=account.Selected!;
++   await Apply(new LocalQuestCompleteCommand(id),LocalGameplayStatus.Rejected);
++   var ev=new LocalQuestDungeonEvent($"dungeon-room-clear:{Guid.NewGuid():N}:0:3:2:41207",530,LocalQuestDungeonEventKind.RoomCleared,MapId:41207);
++   var wrong=LocalQuestsRules.AdvanceDungeon(old,assets,ev with {MapId=41206},allq);
++   Test(LocalQuestsRules.Remaining(wrong,assets,allq.Get(id)!,allq)>0,"wrong room");
++   var cleared=LocalQuestsRules.AdvanceDungeon(old,assets,ev,allq);
++   Test(LocalQuestsRules.Remaining(cleared,assets,allq.Get(id)!,allq)==0,"right room");
++   await Save(cleared);
++  }else await Apply(new LocalQuestTriggerCommand(id,0,0),LocalGameplayStatus.Progressed);
++  await Apply(new LocalQuestCompleteCommand(id),LocalGameplayStatus.Completed);
++  Test(account.Selected!.Gameplay.Quests.Cleared.ContainsKey(id),"cleared "+id);
++  if(id==12313)Test(account.Selected.Gameplay.Quests.Cleared.ContainsKey(6413),"cascade");
++  Test(LocalItemRules.All(assets).Any(x=>x.Template.TemplateId==10313702)==(id==12313),"scroll "+id);
++ }
++ Test(account.Selected!.Gameplay.Progression.GrowType==branch+16,"award "+job);
++ await entries.ReleaseOwnerAsync(account.OwnerGuid,default);
++ ILocalEntryStore reopened=new MySqlStateStore(lease);
++ await reopened.InitializeLocalEntryAsync(default);
++ using(var reload=await reopened.PrepareLoginAsync(Guid.NewGuid(),default)){reload.Commit();account=reload.Proposed;}
++ var saved=account.Characters.Single();
++ Test(saved.Gameplay.Progression.GrowType==branch+16&&saved.Level==95&&saved.Gameplay.Quests.Cleared.ContainsKey(6423),"reload");
++ Console.WriteLine($"job {job} committed");
++}
++Console.WriteLine($"PASS transaction {checks}");

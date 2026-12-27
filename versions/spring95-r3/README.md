@@ -7,3 +7,4 @@
 - [spring95-r3.patch](../../patches/server/spring95-r3.patch)
 - [现用服 R3 部署与回退](../../records/2026-12-27/24-spring95-r3-switch.md)
 - [5754 项离线回归](../../records/2026-12-27/25-spring95-r3-checks.md) · [独立测试工程补丁](../../patches/server/spring95-test.patch)
+- [1～95 升级与三觉事务](../../records/2026-12-27/26-spring95-simulation.md) · [模拟工程](../../patches/server/spring95-simulation.patch)
