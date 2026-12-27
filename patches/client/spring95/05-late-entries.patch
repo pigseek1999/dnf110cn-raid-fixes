@@ -1,0 +1,1843 @@
+diff --git a/05-late-entries.json b/05-late-entries.json
+new file mode 100644
+--- /dev/null
++++ b/05-late-entries.json
+@@ -0,0 +1,1838 @@
++[
++ {
++  "file": "n_quest/quest_renewal/episode_quest/abaddon/abaddon_episode_01.qst",
++  "action": "quest 6069 level 95 to 96",
++  "source_sha256": "ae9e5907649d59a569fc6e63397f7967f02b98bbe9be951db426743494dd934d",
++  "edit_sha256": "49b3c596c3f113f1e3a93d1ea15a7fd9696855ae881fb8c7b1a936db653bfa2b",
++  "mode": "text",
++  "before_raw": "059e2c58698630b47019a6897bf8a3af43ced753c5ece53f1e411605a6ef44c6",
++  "after_raw": "c01145757629262d74b37ca3f1c1310d5c36dc020da719388e9de58002473cd7"
++ },
++ {
++  "file": "n_quest/quest_renewal/episode_quest/abaddon/abaddon_episode_02.qst",
++  "action": "quest 6070 level 95 to 96",
++  "source_sha256": "c2376981d2dcf9c447456c51b0c03e1b1bcb005d2da2373add36277270d48c11",
++  "edit_sha256": "c71b54a11a6a5bb83df0b417138cf60a5785a6ef1f17b70a7bfbdd41554c55d8",
++  "mode": "text",
++  "before_raw": "181cfb77fb44d64b20783c128d8ef913d56812f33869f58eaaa97e187b37137c",
++  "after_raw": "956aab40ad34cd6163ff9ec60346e83fb4632fe47f25162a85a8274a0649a56c"
++ },
++ {
++  "file": "n_quest/quest_renewal/episode_quest/abaddon/abaddon_episode_03.qst",
++  "action": "quest 6071 level 95 to 96",
++  "source_sha256": "ff84ce16af83d4c34c74a79fda36eb8dac51b910f85c97e4fd7f8531c15cbf60",
++  "edit_sha256": "5a125ffbaaf7cab202396c79b21c4683cf86ff2a7f8fea848a29bdfd2dfd9fb9",
++  "mode": "text",
++  "before_raw": "7acfc5dc019335699b5c702ae56257c01bfcbb28b947a6cce12e414fc975bc5d",
++  "after_raw": "dc69856db6a0bdc44826834dc7ecb4f3c848b6d3abf7dc984e3be1ace3eb0497"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_01.qst",
++  "action": "quest 12123 level 95 to 96",
++  "source_sha256": "42f968fdd34575a92746f6b9fa25bcb24a01db5aa34ce7e5b1e0541031c9a93e",
++  "edit_sha256": "c9a3deeec9b15378b10afe96b79220b0cfa70e4d8d063b041d5850324d521853",
++  "mode": "text",
++  "before_raw": "69f8e43fd99c12461789281452c9f803ce6cb29711b64fca439cdec9b1901c57",
++  "after_raw": "93c83c3e5dff9307fcda66ea473c2e58fe3e1514c29ec6f84375d35554a4b320"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_02.qst",
++  "action": "quest 12124 level 95 to 96",
++  "source_sha256": "1d1b716fca99b2cfcfcfc606eb7c3662e43ca7535dcc7da949f0e985d8705e82",
++  "edit_sha256": "f8072ef30cc3687938e4ba27aea203d304238b8682da1d51b268eb1e9a51f7df",
++  "mode": "text",
++  "before_raw": "36a7fa22f84c6c7e53b48cfeb0ca5aa80fe1461be1f0075e95db4a73baf8a4f3",
++  "after_raw": "c3f58a473e7dec593a3a18948676768a79b60373666bfde5f989a89df6f1c40e"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_03.qst",
++  "action": "quest 12125 level 95 to 96",
++  "source_sha256": "acb01d35ca24aae90f633633eaf1b4170c2203447e132f08c48040e9d0d9fdad",
++  "edit_sha256": "47bab1bc7386e3cb1daf222eedc010630805e20b6077269a27bf693f27b8c851",
++  "mode": "text",
++  "before_raw": "73ebcac790642d6630b9e6d42cd4fb2bc43f56e72293244de0cc2b4eed4bb292",
++  "after_raw": "2a98270b7515ee6bb038418a3638bbaf285b7d15b1550026a1e91685fc6cb150"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_04.qst",
++  "action": "quest 12126 level 95 to 96",
++  "source_sha256": "e449d3288f0a3848657c5c3dcc15b66cb852e1bd2b9ff30cfb226aa1a290bd25",
++  "edit_sha256": "26d07c884fdd52de85eea94ef77388a9242964df620421d5d379ce5c7499a2a0",
++  "mode": "text",
++  "before_raw": "f659bdf814541020ebf99d2eac8123669afc002b373cd20fbb6dff1b947068aa",
++  "after_raw": "d085f60687593235633f3b43fafd2fef173dc8a103c397aa05ba6a1b65ff79f6"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_05.qst",
++  "action": "quest 12128 level 95 to 96",
++  "source_sha256": "fcde30f2e4fdfdca6b89780186d2826451dcc4ce435f75d40495a9790cba0a1e",
++  "edit_sha256": "32698199c7c6723342c61d44cd965c23265aa10aab272fcc35536fcbc31507b7",
++  "mode": "text",
++  "before_raw": "8ece4e0a785222c6895c4600b9752f9c3fdf182f4bcab191b90ede9a83881a5e",
++  "after_raw": "9442fe6cd25b05f19e491eff5704665ce5058ba211a01a7d018eee3117ff61be"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_06.qst",
++  "action": "quest 12129 level 95 to 96",
++  "source_sha256": "daec1ed60d7dc8fd5b61e8845f510a6ce1942d09b9d7097c28fd383c5c5fe1d7",
++  "edit_sha256": "a7bb4853baaca5fd875116e1b717ed65f686a9eb55ed406e3a441c9e2a9461b6",
++  "mode": "text",
++  "before_raw": "4be6d07e47a0a6150fe4e22722f2567f6ff86bd951fe39fa55417495c676958b",
++  "after_raw": "6b84813a6c06416627b7c9fc2143d55274c03a06a845706d3cd399d4069aa445"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_07.qst",
++  "action": "quest 12130 level 95 to 96",
++  "source_sha256": "3943a75c4a32a0877837b4068e046e253dc96d5b5f0e092058f383ecf372746f",
++  "edit_sha256": "0f7152f272b8580d9d713b9915c2815101044cbbfa6887a8bf9b341f311b9bb7",
++  "mode": "text",
++  "before_raw": "defa2cf4e5fcee5e4411750df0e7c1cb8306224f345f07b499865e09225446e1",
++  "after_raw": "999467b6f3e63b1c7ed69cf7bca259780d29f060edb44581b3b61e5b13253dc6"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_08.qst",
++  "action": "quest 12131 level 95 to 96",
++  "source_sha256": "75d966d525a95a7581780bb252263dcaa697cf00ff06b38b8eff16d9a866946b",
++  "edit_sha256": "1168384946c7a7024372038a22a5292a0b981709e861594992ee2b759f146588",
++  "mode": "text",
++  "before_raw": "23e08adf74a07a084aec8f5b6b20b3e5cfa9c88faf31f962e038328f0665547c",
++  "after_raw": "4a3ddd9ece77a8cb874bc55bbf17909f442d1b69214c632c47cfd5f4ce651f12"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_09.qst",
++  "action": "quest 12132 level 95 to 96",
++  "source_sha256": "ec7b5c0436603b7ba210f28f0df0a3e3960fe9a49f7ed23930adc53eb4c1c29f",
++  "edit_sha256": "0e2aa6ec9f413c2b48f35b9699bf85241ad3a5f9a97f65c92cb6ad57c28bc08f",
++  "mode": "text",
++  "before_raw": "2cddc355c58beac2cc0d6bce7a5788b2b5b3136c7e19fda00c958e4cebad710e",
++  "after_raw": "9944ebabe2ea3eef8769ab2ee1ac541abf5d82b35ab611a098f7715e366dbaec"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_10.qst",
++  "action": "quest 12134 level 95 to 96",
++  "source_sha256": "39036af63ed83dea23195aaadaac789b63d676f8f192b7adf77ac5c1d77fd15d",
++  "edit_sha256": "c450b2eb46962dba74f8484176e55fa05d1612e63c94bb97dbf48d5d7307f154",
++  "mode": "text",
++  "before_raw": "9224abce9e1282540e92d07933573dd1a184f6307a366bd37fa76fc9cebcb67e",
++  "after_raw": "ba5b0d0e88757e56b900b018fdebbe7db8c5af4c46ee81de80ce3c10b2b6d0f1"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_11.qst",
++  "action": "quest 12135 level 95 to 96",
++  "source_sha256": "e929c678b2ef4a40be5c8bbf3c5999578a471f219aa4601fb12543f15f8d8115",
++  "edit_sha256": "c2aaa0910802b4051056df906dcc701bd5c6e4060dc9dffc775dbac35fb288ac",
++  "mode": "text",
++  "before_raw": "db1f1b88499a030bcbc1ce6393e43c9cef9b775cf38dac143ce323c18a75d11f",
++  "after_raw": "3d5f3abe0b834a753ec17fe67431625231949e3ca2f9fdf5ae8da837b96f87f2"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_12.qst",
++  "action": "quest 12137 level 95 to 96",
++  "source_sha256": "756ac948d0989a43bdcfa84a81ed14a18408bd045b56f924286972491dd8107c",
++  "edit_sha256": "e5b023b0f58bb4f7b11b0a566580ae22aaea75111e541eb780c3e7803eb3cf16",
++  "mode": "text",
++  "before_raw": "d67a49c20d033e5cb1266e43f188341d13baafbe7b6593909875862edec9febc",
++  "after_raw": "e22bcc893d7c09605943155aed1dcb591fc9e44cc4515959650433e5961ea2db"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_13.qst",
++  "action": "quest 12138 level 95 to 96",
++  "source_sha256": "bf41e85e44f1b632f027d5d745d4b749e81d81a065f8cfd6df95fa2c74da7ddb",
++  "edit_sha256": "5848546b92e8786526027f0bced19e807618ae246bd6a3cc7b58ad47e949322d",
++  "mode": "text",
++  "before_raw": "4c69c220beeb56b4572a8a1f550d025f4b37c654ab9323d451d753b8b514b56b",
++  "after_raw": "f5ad6afb92bdf9c45cad96faf5d142cc8654645442a4df69dcfaa4c0a92cc12f"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_14.qst",
++  "action": "quest 12139 level 95 to 96",
++  "source_sha256": "afa9c81004a2cde450505d98c825d081621eaaf279216815858230932eefbec5",
++  "edit_sha256": "14e35470f411732d4d7f7b9d557d74727a3a27e74645675cd5737db2d9d5daa0",
++  "mode": "text",
++  "before_raw": "f7c7cdab4c120ad19e87522470a92f5bc06580d1cf74f27a5880fe7e34ea54dd",
++  "after_raw": "b716edef4d43091d09374e0199b0b0fda80d3abfa0b3ab988325dc78d57cb840"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_15.qst",
++  "action": "quest 12140 level 95 to 96",
++  "source_sha256": "0349d6dc086d61a173ee87b3bea7356f624fa428b6f678e079601886454ff92f",
++  "edit_sha256": "ff122b49287582410b385a48a0df4970483c23a45bb0d0650d4c6c2b4ff8ae7f",
++  "mode": "text",
++  "before_raw": "45f83533d56a40ad628b83d8cee6c7be6976a825d1fa61fb7e9f7215658aa0bc",
++  "after_raw": "cb117da4aa5132012c7432cc6087802ac95a94cd07240be67d66b8da193d41d7"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_16.qst",
++  "action": "quest 12141 level 95 to 96",
++  "source_sha256": "d699f3ce938ce8b6e8431ec365dd9eb20d37fe442090d4fcbe21386bec24562a",
++  "edit_sha256": "065fa5c78247b3af406aa0566dcddd9a224a268d973a7b31bffa56c709e45685",
++  "mode": "text",
++  "before_raw": "d07be7652e6a2f3f2b9d5ffc7d9ac90295f241fee739aa306c4d7292a3f0a5f7",
++  "after_raw": "8dc0e270307b86eb72f6f3c05773d9ffc3559fb00ae14a1058ca651d64ca32b9"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_17.qst",
++  "action": "quest 12142 level 95 to 96",
++  "source_sha256": "fcbbfac8ce390301444f5731aba84b6f1efc6bb0984b09d6f6913018efa10c7a",
++  "edit_sha256": "2d97d415bbfad5fbb00f00306740cef1fe9ccb7332afd3c64a0527292f8113af",
++  "mode": "text",
++  "before_raw": "e13503d6f88767d567849839addf13b0f0e8404fb71a2988d048f42ceb7ff5c7",
++  "after_raw": "e786b91d386745942ed4dfa48bc1f74d14a0c21be619fa970ea828bd0229c7c6"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/loschest/quest/loschest_18.qst",
++  "action": "quest 12143 level 95 to 96",
++  "source_sha256": "e46187c01002da71e4a6bb29e5c6d758dfc428c1c3f96374a827a71dd580d812",
++  "edit_sha256": "857ec192602ac9e42a83350aab140ddbee180814e1c6e2018b23be2ca2ccb6d6",
++  "mode": "text",
++  "before_raw": "edfbfeea3be43016e9f93266969fcf58e3f32e0e3f393d3297dff19c82ce5b79",
++  "after_raw": "ed9fa37cafe8f0fb9629854d665c0840fb7459f77c3cdcf0f3baf1547e0560cc"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/theoculus/quest/theoculus_01.qst",
++  "action": "quest 12144 level 95 to 96",
++  "source_sha256": "1e3e283123ec6e919dbd7b7e013415d3ce590c2e38d07b678634e06845291911",
++  "edit_sha256": "003d40ed39a8dd7ab5601686d32948bcbb559cfecc71d1bcf3d80a4f8f5fb6ea",
++  "mode": "text",
++  "before_raw": "b560b3d320012726100ba87ca047afedb68e9c7eb624e94e02bd4c1df53345d2",
++  "after_raw": "858be02529abf0948c3764e26e3a7395150cea764e15b544e33d379242693e49"
++ },
++ {
++  "file": "contents/2022/new_scenario_renewal/season_10/theoculus/quest/theoculus_02.qst",
++  "action": "quest 12145 level 95 to 96",
++  "source_sha256": "98d4efbb27a4e09d0bba0557fd92d42548ace5caef51bd9ef8d9ca078b8bafe7",
++  "edit_sha256": "1e40c9aa83f4fe1ffc9c83146258c5a04b0e010de88d1b1d3b6aaef3b69ecdce",
++  "mode": "text",
++  "before_raw": "f0aace47b9e818de2f1d969320f2c486de8cf502a13c0adefc79878c3fb9a741",
++  "after_raw": "e4c7ecf02462a4d084f8d2b95ea43a6f3fd9440a7d794302cd5c27a8dc0439b8"
++ },
++ {
++  "file": "contents/2022/elvenmere/elvenmere_01.qst",
++  "action": "quest 13741 level 17 to 96",
++  "source_sha256": "d8afec7618f418503ba9efe36931875a0bf01530bed298e9d1afd1a4c03b51d9",
++  "edit_sha256": "3f7c78d4563ffed2803ee1625626e3edccca0b8f9e3a1e7a4f673c810ac8e2cd",
++  "mode": "text",
++  "before_raw": "8ba69a3e3cfd61bdc006234eeafda1c323e13fe0a58d3dde46fbf5d0b05fc0e3",
++  "after_raw": "df47321d001ae57792c5f1d88a6557e97f6af1539af0b004aecf52f81ef70b0b"
++ },
++ {
++  "file": "contents/2022/elvenmere/elvenmere_02.qst",
++  "action": "quest 13742 level 17 to 96",
++  "source_sha256": "99aabc7e2cf47975a94cd7b6734a4f5bdb30b319c30c349215a8124fe80ee6f8",
++  "edit_sha256": "ae78d331d7c55c7fda150a3e4d638af82df3a48c6879945c7201c3f650c6e377",
++  "mode": "text",
++  "before_raw": "e15319322f1ecd48f069c0f8a67944388dfcb9699588767a0d790fea261898df",
++  "after_raw": "34004155391394d6d5aefbc59e132a776bf7f43c9941c118a953579a1dc5e7cf"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0101.qst",
++  "action": "quest 15353 level 1 to 96",
++  "source_sha256": "186ad9d0ee3b92362b67c2965a922f659d47730ffa30dfd2603c1deb7d1410ec",
++  "edit_sha256": "b330d392128e205424a1d81aa034d6caf1e95fa37b09707d07ae65a12ede972e",
++  "mode": "text",
++  "before_raw": "af604372d3a16a1a8a6da6e666cf2cbea3e567e6b9e36db0b3d4da4cd2bad933",
++  "after_raw": "1c49ee2dfad6e6b3e4884cff8c13afd04322a6598e38c6deb0c61c4e023d99cd"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0102.qst",
++  "action": "quest 15354 level 1 to 96",
++  "source_sha256": "30227c53f701bcf77ffbed993d28263c5cd3f9d4465058b8c284c01b7d652ee2",
++  "edit_sha256": "c3d9b3c0637dda36550df7f939533c57a072c5c4c6ceea2c580f5204dd995cc0",
++  "mode": "text",
++  "before_raw": "3460ca4b960fabc3638e0519fd4ac6756149eee94b65d37b992c9637ffc57a95",
++  "after_raw": "74d9adefdfa78464a614cde37694373d336a8afae62b747292d9ac827b94f751"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0103.qst",
++  "action": "quest 15355 level 1 to 96",
++  "source_sha256": "cac836a0fe7a10de7224bd0a78497f65aa91b51bbe9e8c750c6964169463627f",
++  "edit_sha256": "b47e1f10a55d6dbba03e6b8ff66a74816a30653f197e628b4d872c3798cd1ee2",
++  "mode": "text",
++  "before_raw": "b8b0d5594f635b3664221c1b8b55f10f2b8c7a36f3be379dc42bf51eb7cb4efa",
++  "after_raw": "8e67a44c651aeab1431e2f1b86f02e4978a3c70964fbb627df01492226974046"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0201.qst",
++  "action": "quest 15356 level 1 to 96",
++  "source_sha256": "ae3b46c43d654fe741bb5dcb26261c1f21d056ead0306b17fb103ebd2490cace",
++  "edit_sha256": "c5d9c9e0afdc03b72052bd8d995bf87fdd2bf9227f2b39153100645e0afb24dd",
++  "mode": "text",
++  "before_raw": "1e7941c03db7ef68529bfc4444caa0ac667d80478052982af36ea9a70988ea38",
++  "after_raw": "625c78578b002fd0d46cd827c4e83d5e1425d2743c69d0d077102539743ead3a"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0202.qst",
++  "action": "quest 15357 level 1 to 96",
++  "source_sha256": "fa971983060a068a1cc6dcf60de28253b103f6eff24ba83c2aa5ba7f31aa7ba0",
++  "edit_sha256": "dcbedec9f46b0755c7b05b8870aeb42636e767ed14ca73d6d278a3b64836faa1",
++  "mode": "text",
++  "before_raw": "3d0ae9239c46ed50b2f1a3be85b1a82530385d60aa942bfff2dadcfba8274964",
++  "after_raw": "2ee7494a9bc40028e79abdebffc6896dcaf769b1f3fd09c220b0680e2df79b77"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0203.qst",
++  "action": "quest 15358 level 1 to 96",
++  "source_sha256": "3d36d7dc0f990d40b372c9bbfa791cc9f5c935d4f8f5ea3c3983394c9506f656",
++  "edit_sha256": "74a3c4392f7dd35e86436b9b85163ab5abbdb108455fcd7b2726f2e44f736b34",
++  "mode": "text",
++  "before_raw": "d6490837e7d666a54d67957674d003eaa524f62733259bc8547b7c74e9ba1580",
++  "after_raw": "d9fbbffe51cfc0bf0a4f705835e9148fa50cd6f16ce5d72553a2a83a49be7702"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0301.qst",
++  "action": "quest 15359 level 1 to 96",
++  "source_sha256": "5b422516838e5aae733f3caaf7fa900d5897cf565a5a91e98128b1adf6965a00",
++  "edit_sha256": "6ec3cdf10ae875c5e8b0ae784a467734e3ee27c81268a4c7529aaeccbf94350b",
++  "mode": "text",
++  "before_raw": "0a0d037f22385b8912dd635c4150397fcfc5a2e4eb471f708d812114c5de8460",
++  "after_raw": "721f2cedb476b4330e0e8f6c0eb13ddce16157126cedcc30312d677e4c5047d1"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0302.qst",
++  "action": "quest 15360 level 1 to 96",
++  "source_sha256": "e09326a6bc42ed8735ce99b33c64acc1ca659c27a06a938610d465ed9aa40376",
++  "edit_sha256": "e74ddd2e4ca6f60a29263ee65b2d1ebe93224c694b6e986040545cf2cf932b6e",
++  "mode": "text",
++  "before_raw": "c75de644a79eb972c44f48e6af0535ee752a70149807132d16fe8d76ff96a1ed",
++  "after_raw": "9b3c797cb7a99b41f826035faf3568ef3ac87171cee23ebebd32e783c0450880"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0303.qst",
++  "action": "quest 15361 level 1 to 96",
++  "source_sha256": "9b9cc3f27317b43fd4dcc9eea1328e4e8087f062598069ddc03a96f50ee266f3",
++  "edit_sha256": "4354f7ae91154dd2f675fd9c52c0efe3d5c6a4a91abec53284bbe7bbeaa72f0a",
++  "mode": "text",
++  "before_raw": "8cc031ea03b45f8624ed24c91f22b77a873921e2cd88925178e76ab2d99df93a",
++  "after_raw": "fc78bf09dbb8ff5241d6eb0bf67caf05b14e27a57a5bfb4abf240a3707ddc76e"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0401.qst",
++  "action": "quest 15362 level 1 to 96",
++  "source_sha256": "aa5fb102ba907805526734886b1f4c5f4fe01acccbf32bfeab99f25b269afa96",
++  "edit_sha256": "e94ae1b8842c9906fe35503594da8c990fa959947d4cf58ea71081c09f87830b",
++  "mode": "text",
++  "before_raw": "46a6568baebb0166945ee3b309181ec7cd30a6d15f1e683cd9c891b44f216dcc",
++  "after_raw": "d273531efcf50625a7f9bd037ef49091d8cb71bf3ce8f814f5bb495364c07983"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0402.qst",
++  "action": "quest 15363 level 1 to 96",
++  "source_sha256": "455dca8f97b6e0026c562117eb801a5f20ee3bba2a03ab59fce306fe4b43bbb6",
++  "edit_sha256": "7d7dc5084478d8d49a2b5e77edbc84a073fa3b5372b0da29694c1edb4b9ef67a",
++  "mode": "text",
++  "before_raw": "16cb540dd4d004015a482d799c37a56939face1735ab438bf33894c8d0ebc53d",
++  "after_raw": "9fa4a2c70c9e8ffaa2908aa99e9998ba6e812eeea62195a483c141e733549f05"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0403.qst",
++  "action": "quest 15364 level 1 to 96",
++  "source_sha256": "84f9c1c6d2a29b32c938751d4ada95bee9d95ba2209bcf5f7959756bfb58851e",
++  "edit_sha256": "71496cf7cf0f1a1bb6d30521e8d050d5cc515d71c1005b1f839f52b400d6cf1c",
++  "mode": "text",
++  "before_raw": "54d4ca03dd3e19fbcf94069060738786b3af02fae18ace57a1f36fef4cc881b1",
++  "after_raw": "3951bd0ba3305029c7ca6c401dcb93fc2d17b38f3d59378b1912d0a150b0eebf"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0501.qst",
++  "action": "quest 15365 level 1 to 96",
++  "source_sha256": "e87f9d44ce56bd8093d34b243d05602bdde621779078ba55a03a3d9b8b4037fe",
++  "edit_sha256": "2bea0a84ce9d83e1fd1934e9c173b34f22045aced19cffa5bf00c667b3ac5af3",
++  "mode": "text",
++  "before_raw": "e81e52d8197b3b711286487c73c4a967c6f1b817135c4283df817f58a2e031b3",
++  "after_raw": "830a0ca1c27299ac68f88e0da5a59ab9fd31f04855b81e8757bb4884a3ce0d84"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0502.qst",
++  "action": "quest 15366 level 1 to 96",
++  "source_sha256": "4d7fbbaa0eff742db36b3d81311d7707d8d4478b3341f1544d0951c3c854c210",
++  "edit_sha256": "5abf38812a4dc9e22b84ec0159ca2202d2901777eadb9aee7ec8fbc6919b6063",
++  "mode": "text",
++  "before_raw": "41433cae07ba7b8cf8f3445d10bfca6185e9131aa1c88b749980bbff656def50",
++  "after_raw": "6cf396f629a92a6f6bf933892e85e9fa8f12a23a044efa2166a5c55bab6f7b69"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0503.qst",
++  "action": "quest 15367 level 1 to 96",
++  "source_sha256": "e4a823a62ac9760556268cda318152fbf07e2a36f305a63f8d3b250c76ab2a65",
++  "edit_sha256": "b81e1c56f35d1d7bf614bec0b40ff08ea5bfef7a013b9533d2d1adb7d6078772",
++  "mode": "text",
++  "before_raw": "4dbc292ceb73f2f59d71afa3465f6f48d28e633c955aa48e72d8bdb3ab27796a",
++  "after_raw": "878b12eea5a5572b51b82f7cdf1bd66223d3492cb9fba4e5dc3c85e025f2d3fd"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0601.qst",
++  "action": "quest 15368 level 1 to 96",
++  "source_sha256": "9c4b615f43d6fa6bcec8b178b9452c988ddcee9fd499ab3cacfd3578b21583bf",
++  "edit_sha256": "f58c468e1564e6ddc69dc8edebdcf9b81f26ece0a240f06029a1f6b689930aa2",
++  "mode": "text",
++  "before_raw": "a7d6449979f83759d72faef1fb28d9fe3eb3956fbab855150aa53ac9f050526f",
++  "after_raw": "cb8db7a204d50740fe4b109c50847f7d58b112a8956dac356374c9571424da91"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0602.qst",
++  "action": "quest 15369 level 1 to 96",
++  "source_sha256": "f9d4a9263fef83af86994904bfaacfc8500a4db0de75654965cda3d608135c10",
++  "edit_sha256": "278f377100f74c4d704e098f13e0411b7731c860de519ee0300c0029736cc88c",
++  "mode": "text",
++  "before_raw": "e2afa78e28f69ac024a321620ae5a94bef1524bf92db7a5269560828a7f19176",
++  "after_raw": "1b549ccf394a5a7977c241d60dca27bede6cb133c15e606856b8f8855213d90c"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0603.qst",
++  "action": "quest 15370 level 1 to 96",
++  "source_sha256": "07122ee4c0571e0e96b4a3aef790b32d80de08885039c23c0e59ad530bed7055",
++  "edit_sha256": "7350403adf47f8be8d591e564a6121919a98dc8c26e7fb12a7ec524c8a3b74bb",
++  "mode": "text",
++  "before_raw": "86d31a5d39d522cbf34ee5754352eab555345139606310e26a59260d5afe6408",
++  "after_raw": "a63438f74d8ba6d8389f72399ad194237f7b62b487b2a2cc9b92cd216bb9200f"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0701.qst",
++  "action": "quest 15371 level 1 to 96",
++  "source_sha256": "4bf03d20ee1d955d6d10aaf39302c9c0d39cc8ec6ac2a3926d576f545436760d",
++  "edit_sha256": "c5b77ee0ef0b1f7665860e8a3d7140c43a83d37926233e50bfc2fef545e33ebe",
++  "mode": "text",
++  "before_raw": "3028bde508e06e6428055ad88d0d52ecd79f9b1b3a9294659a16f6685b7ce184",
++  "after_raw": "309faa4db6af87d3e18147d699d61bdb5a65bdf0a1da6ceea87cca906c429acd"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0702.qst",
++  "action": "quest 15372 level 1 to 96",
++  "source_sha256": "70c4b509955792e48df08e474b0bd90d3df09e57d24729324e013a5054c05d2e",
++  "edit_sha256": "a4618a59f8046fbb416f453417302780a62509d3820ec3cd9a52d6a3286ef9d7",
++  "mode": "text",
++  "before_raw": "400c78683752cea770aacf7af22250713c26f39a7681592166a71d223594f2ba",
++  "after_raw": "2b1978f52d2c79d7f661a239662f4c3e91608aff16cef35d225e36ee7976dee7"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0703.qst",
++  "action": "quest 15373 level 1 to 96",
++  "source_sha256": "d30fab804ef1cf1d5eb32507c34f4681855ac831be5bb2fe9faed44c1209f6a2",
++  "edit_sha256": "06f817badaa423c2bff520af5a8d48e78cd4dc98470b11410e26d85faa54dfc8",
++  "mode": "text",
++  "before_raw": "dda2c213c297ac0368f697418c92dc3bafba96023e31e439c3071a2ad17ea142",
++  "after_raw": "1511f6fcba73b4ac9dd5ad304afba33ab2f2fb0adbcb1608fdf4b699f99870da"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0801.qst",
++  "action": "quest 15374 level 1 to 96",
++  "source_sha256": "a2b2553312b456b7f69fe0815be40654596a5ac987b812a9a9411c50a4031ec8",
++  "edit_sha256": "3017868656e3a4140347c7080d2934e82e6ae0e147d315a789aa05d8d106ae13",
++  "mode": "text",
++  "before_raw": "289f6f38ced39362312de5f043e6b1919edf6a017a263f6a410891c22d971764",
++  "after_raw": "2eccf0d58184f42d05e7be27f4b8f36ed899c8fd5728c91040d186b51edfe4ff"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0802.qst",
++  "action": "quest 15375 level 1 to 96",
++  "source_sha256": "17dae368120db8d35bc40b6646bf565699e3f3d50e4a6e266b891b3a6ccdc916",
++  "edit_sha256": "c5aa0ca1bf1454a85822c807ed9586db9d57b402808480f1a6c16b6ec32d4b76",
++  "mode": "text",
++  "before_raw": "b6321244ea0e659dd996933308359abf11329c3561e0625bcf314c7762c8e1a7",
++  "after_raw": "d0be8b9a2177ac54dc889450f2bfce29a3fb41f50a940e5cb77a4c91cc4d3e75"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0803.qst",
++  "action": "quest 15376 level 1 to 96",
++  "source_sha256": "b3a4d130cb3cc32de781574243efb3c4bf7c8ee37ade1d1d826330ccf37d4239",
++  "edit_sha256": "feffce7386153b2fb57b3155a8f5b06e772dbe37d6c090fb1f842c722d722d7d",
++  "mode": "text",
++  "before_raw": "03f5b553f149ca7c0f12b8c521f934e720bf4cfb0d4de641a874353922bb28f3",
++  "after_raw": "fe040eb6861f49a9421ea73fa38d0747409d83ddaf1181630c2ce7fe816bc932"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0901.qst",
++  "action": "quest 15377 level 1 to 96",
++  "source_sha256": "67e56b17cd3527a86df95dcfa9bdeeccb94a9f38bb86480cfdfd67fca8c26710",
++  "edit_sha256": "b6fa37dea4a34818188d41f70a5e1160a4351416cc9b89f1ec102800a4f5c21b",
++  "mode": "text",
++  "before_raw": "f2420492ca19fb72336f98c63cf5b4ba63e5b7554d0456d6000ac38eec205160",
++  "after_raw": "625ff003e113768a07c6b560db110b87c2d39105b335dd9de268f376200a001c"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0902.qst",
++  "action": "quest 15378 level 1 to 96",
++  "source_sha256": "88980f586397d0bbafc3f9a0acda7f484bf58cfe860817df0ba058058f19bb76",
++  "edit_sha256": "587a5d43dd8b4ac4660d308dca7fdaee31eed7583bf27ef5ac6811bddc1f206c",
++  "mode": "text",
++  "before_raw": "4a62e55d7debe1b92df7a0be129352cc9f3a3f631cd839671255299f33348e91",
++  "after_raw": "953ef51e03264b4273cb37ff5b32f086742fb1139521f8153ab6e4d70a12941a"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_0903.qst",
++  "action": "quest 15379 level 1 to 96",
++  "source_sha256": "e506bb7766b0d9d2305033cc669543f73470c7002d75b8e245e50a63c617b1bc",
++  "edit_sha256": "80739a97edd5f130419b39725d814ef3a611908205e2b53375f4d5f4b0cebbb5",
++  "mode": "text",
++  "before_raw": "99913886349f01626d89f7188acd582685c494835e8377c341469fe888a9bbab",
++  "after_raw": "63dee14ccf59a2b1402f646cb771b37732b1aa899bd80f4b30d5af7797ddf946"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1001.qst",
++  "action": "quest 15380 level 1 to 96",
++  "source_sha256": "c7b8b03936e593362b5516a9e86bb5b61ba114f81f531d4fb1a87b846479e743",
++  "edit_sha256": "e0abe8536fc283d4a3e5792a14cc97616a5d5dc1d1bcaaf45e188ed252d3d207",
++  "mode": "text",
++  "before_raw": "9c0868c38ba59762aac69afaa2f68b680a07b4c7abe3d93556ee757b87ad58cb",
++  "after_raw": "f5a295a05e29ba1afe94bc379cf461cea01511aadcd52eefc9b05718777bc57b"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1002.qst",
++  "action": "quest 15381 level 1 to 96",
++  "source_sha256": "1b25c264a5756ba987892917ef8dcb1807c43e7af00c0f13aeee0c3056cbe557",
++  "edit_sha256": "11e5d9f3a14c64dc6f7a28ef2ad9f3d52426a6951e74654b71357996446ef4b2",
++  "mode": "text",
++  "before_raw": "95745870be3410acfb4ea3704073847dfc595dcccfce0c3ffcf7c6b233355c1c",
++  "after_raw": "fcf413be33a081f818141bf459424e5b4a8dc4701401de3c8ff25d534dd54c6a"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1003.qst",
++  "action": "quest 15382 level 1 to 96",
++  "source_sha256": "ff00ee7382ed2c21fc00c8afef38cff97eaace6f41fb9ed1c011bac1865cf968",
++  "edit_sha256": "3ce3dd9afa8f521dc762218a9d187ebd3433392f94c6a0cdd0bede21bac944f2",
++  "mode": "text",
++  "before_raw": "48181475327a2cf3b56a0222a7f8a5380d425a10544db4e12b08ea1d871a8424",
++  "after_raw": "67535ccd5e548334e385869ef4df1fdbb23378b29da681ad2cefe5eb68d77e00"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1101.qst",
++  "action": "quest 15383 level 1 to 96",
++  "source_sha256": "5efa134b25d6f0adcce177649c945c1f4f1a5b75f14cd36149b513a20a5cb425",
++  "edit_sha256": "0efd96579b7f37ba990b264875489df4dbc5c9cc3089967d347edd9da0fe2c1f",
++  "mode": "text",
++  "before_raw": "f3d942e4ec38e24203f27d6847a5bfb1d342cc247183a65331f118c4e1028979",
++  "after_raw": "2935bbabfb93a221adcb1562835d96e343230f8d9869daa121346be95d41dc1d"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1102.qst",
++  "action": "quest 15384 level 1 to 96",
++  "source_sha256": "80c9c199097d5e17eda0e03f9948cd8aaa46df83f60cf6fb16db953434ba2981",
++  "edit_sha256": "fc6a49d3171428572811e62d5e7a11ef9b98733ca103940bf73f173ee57cef45",
++  "mode": "text",
++  "before_raw": "82ee9174dc71831b12e694c7593d63a59441927cb3fdf9eba30a46de64b6d7b1",
++  "after_raw": "86876342b538ded0863aa6474edc3a280c1e1a2a3c1009c9da34b39dd6418887"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1103.qst",
++  "action": "quest 15385 level 1 to 96",
++  "source_sha256": "33f7a4200e5c413253c2c7ca25835ca331aaa2a4601863ec3a67bf781c9ee045",
++  "edit_sha256": "a8a612e15cb7dfde843037a3a45845a6269a217ed824c68f8fc1fb41054d196b",
++  "mode": "text",
++  "before_raw": "5994415bab05a9adb675a4e4f4789c28ec05f7b51c111e26f6ebe3b75df3499c",
++  "after_raw": "14236341400dba47de8761a21d98c247ac03088c3e490d6ea984b7370359a36e"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1201.qst",
++  "action": "quest 15386 level 1 to 96",
++  "source_sha256": "ecbfcbdeef47fb53a7c78b5cec7f26de179e456130b118e8e927cceb8ceb29bd",
++  "edit_sha256": "3a2a7465db6ba04cdd857aaaf0377817ace989f10bf786ab6bfaeca51cb82d5d",
++  "mode": "text",
++  "before_raw": "e04886b8edf8d1d84a237d2932a9377ff4a4fa21dfd2f8fe026410fd454c3f75",
++  "after_raw": "25f91acd6a615be9ec13f58501c067716fb256c16a5f315159f4a34db242cfe5"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1202.qst",
++  "action": "quest 15387 level 1 to 96",
++  "source_sha256": "dfe67a96d7149bca7853b6909fe20a05bec9dff42e8e8368bfd1bdf794fafd7a",
++  "edit_sha256": "c30d24a6fc8daca97cbfb0a53e87a8b1e6ad6e5c0cbba7f094be2c7333535a9a",
++  "mode": "text",
++  "before_raw": "578f1e73d90fb522799f7ae08f0c7a22bfde9230aab93dc9b6dc7832a73b2774",
++  "after_raw": "034abc19674e31ed4ca8a4090a442a8ac6ad61ae647bd14fef692461af1385d6"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1203.qst",
++  "action": "quest 15388 level 1 to 96",
++  "source_sha256": "7bf403c36f0377b8bc98955dcf34445c22e7a117e525a0c958079ce90508c837",
++  "edit_sha256": "55d5eaf1945adbc3535ea57bc02fac47d279d689f957a9dd92bc9fb9d8423864",
++  "mode": "text",
++  "before_raw": "8bc22766e0ccbefc2b10415d233fe43cfa29fcfff5421b17965f001100e7cac0",
++  "after_raw": "1e6bac8eca3b08330fa96733a758751fe3664066116de76bd1865f7263b2dae3"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1301.qst",
++  "action": "quest 15389 level 1 to 96",
++  "source_sha256": "1556121a906b3e142080f5400d00e7d86b9125d2762bda5d7e8d0011f3141f4e",
++  "edit_sha256": "80d1bd4ee1bb9ae5a8f3ab201062c7ce0f01df75afcf32b1aaf4a62f801da6c4",
++  "mode": "text",
++  "before_raw": "972917ed158dcac25ba0c9c31674ad6226c379e7c065fe54a430c94efe611ac9",
++  "after_raw": "158a500792e6548825666f88d5b7b72509434cf468385f88d5b11fb8c6650d09"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1302.qst",
++  "action": "quest 15390 level 1 to 96",
++  "source_sha256": "8a2f41c8e04b4baa66f041b32dc705e639977ee045408ffb1bd6efe738bbdae8",
++  "edit_sha256": "94d7a5d7c26fcbce6419e83be19be880ade52b97af4049c612dfa3561991ab7e",
++  "mode": "text",
++  "before_raw": "0f6fdd21aa0a0cd78e329ee98cba012b761876407f55823694800486880b2893",
++  "after_raw": "e286ce3e0114d2a5dffd057c5ce0b9950ad51fc317e0109f0a4313964b834345"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1303.qst",
++  "action": "quest 15391 level 1 to 96",
++  "source_sha256": "9c509c62bb47076e9b8993af95922fb2f3087bc562c40f79dbd054ca4f2094bd",
++  "edit_sha256": "6539b79642bce27f43e7eeb5bcd67f70e3b1d34b3efce2bb80541d5831ba98f5",
++  "mode": "text",
++  "before_raw": "750992b411dd75cfb539ccb375a43616c644adf8beed7c8267cf61f2b04da988",
++  "after_raw": "5098e9e055fae665f27db4afdf8b2aa986f342b6c9cd0084a718d99cd08c0ede"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1401.qst",
++  "action": "quest 15392 level 1 to 96",
++  "source_sha256": "e34a74a1ec20141ca931a17be3a16bf70b420bed6658fc7e869082d19b23e410",
++  "edit_sha256": "b8fb10436daf3c6d31f92ad36b6a509dc2fb0eaf2e754c05390db8b96fcfc304",
++  "mode": "text",
++  "before_raw": "e44412ce03084fc740502cff2fe80f4eb50ad26301ea371fea89fa9ac793ffcd",
++  "after_raw": "0d818a472b4708eff53ef5b6063d060935bb75d0efcf65aecb637ddebabc44d2"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1402.qst",
++  "action": "quest 15393 level 1 to 96",
++  "source_sha256": "ca45b7885985ecd97c102806c5bde2795476e8504148ea6163cb404e2182551a",
++  "edit_sha256": "c876ababb84f345d794c768d1893fcad1d5046d52af1df636369a6e5d26278ab",
++  "mode": "text",
++  "before_raw": "dbb5ea429f650080cdcb95e1609e3337a4c7377a2b9592c84ec175eee6253859",
++  "after_raw": "686a922317f1868e3b1834698b8809375588d1be6e2aab42d6231e0bedf46e4d"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1403.qst",
++  "action": "quest 15394 level 1 to 96",
++  "source_sha256": "745be7d4e6a580f229dc98ae1f6fbf576729c58d35b3fd1539ebeb6aef1a673c",
++  "edit_sha256": "b0179d2c8bb9955369d4499bd935d2a571ad9ba93ed5e7616e74f8b38977e8b7",
++  "mode": "text",
++  "before_raw": "4792eba2018208b368e4e83c70c0734ddf575c2271e18889a5870a02f41563db",
++  "after_raw": "b05c5992a2a3b1b4f92c7be991d4d511b8387fbc8ba2c57c36f81e24d1bee6c1"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1501.qst",
++  "action": "quest 15395 level 1 to 96",
++  "source_sha256": "8266667b209e3ebc1cc38f18e1fb606580ca3ab161e45add9f55b500c8a0322d",
++  "edit_sha256": "49e01b60f08922f4339b704c3bc5bd9d501cdf3a2818dcd5ca52e1ec58aa9b22",
++  "mode": "text",
++  "before_raw": "68dbc127834c76df9cc0f4e0eca62af8fc8d10d16d591b889447638d205cd88f",
++  "after_raw": "424c1c5bdf548cfca714e10fb18abaccff9a5236d0d3101984dd7ed02a8aa1b4"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1502.qst",
++  "action": "quest 15396 level 1 to 96",
++  "source_sha256": "86265ac3a95fe93527d6e1d1f0cd84f0249593c822cb28fe371fcc414666d894",
++  "edit_sha256": "7228387033295c41817a482e4754830a9cc2627b3e8646379f69774f7fdf44e0",
++  "mode": "text",
++  "before_raw": "46c4da5376062b335b222e37cdda973ebefaffa36feb1374c346e9b0442abb60",
++  "after_raw": "f75b517882c48651d3eb98468b9c57bb4d9c4fe4c9caa41b7750abb9995992c3"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1503.qst",
++  "action": "quest 15397 level 1 to 96",
++  "source_sha256": "8cc5510e91296dbafd7637fb9dc60ca20fce535567f220a5260f401dfb2738da",
++  "edit_sha256": "50b87688d99d17c7accd6dcb6236ce2d1ae542ddfff00746aa02b4d2528bba4b",
++  "mode": "text",
++  "before_raw": "9f11168c2a129ce22038906db5bfd287e46db18a98db95d5007379a0bd777f25",
++  "after_raw": "18da326183518fd3e6eef71a4ee741306c889cdbfbc22fbc57ef56d458b662f3"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_answer_01.qst",
++  "action": "quest 15398 level 1 to 96",
++  "source_sha256": "e9ca2581ff014c90d7178b1414b650fc18aa9bcb9915d2b0b29e67e20177e72f",
++  "edit_sha256": "01e5913427b4c5fd9fd8d863428804994f27d7e8219fc2682ae0cdf6d266b912",
++  "mode": "text",
++  "before_raw": "da9dc8270f41d177d81c49d410018e4b2296e9d54c58766958a13887b0f59a29",
++  "after_raw": "b6aa958656284209b00a97b7f193210b0c5efd51250a62877e59385d1eb24972"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_answer_02.qst",
++  "action": "quest 15399 level 1 to 96",
++  "source_sha256": "ea8bfeda5c88961ee27ee36e0e553dc54e5efc5a333950bf5bd54798b22e41e0",
++  "edit_sha256": "d5fc2e679151828175884190210d9613b1a89664bd1eab18f31cab3d3bb47af3",
++  "mode": "text",
++  "before_raw": "6441e267397c69ff0441ae72da68df0095d58eab8ef796b9b70683335393dc89",
++  "after_raw": "ad2c55b03ee22eace385a15dc30acc808097cf4b1af906e771aba32ed8ba9f75"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_answer_03.qst",
++  "action": "quest 15400 level 50 to 96",
++  "source_sha256": "f45a167ae6c02471e6a265884df969ac414a6deeb1be5a3713f8eb1a6b32012a",
++  "edit_sha256": "d3248926134319ca260b8a86d6f8773831437ef7157b2899af30dafba3949a46",
++  "mode": "text",
++  "before_raw": "b7ded2a58cc3c706ecb66005c394e2b11394bbb27186c99fe4dc4647fccf420d",
++  "after_raw": "a01fe3325b4150700aad805a3543eff7997dd49d50c8686c3d23a1452067f803"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_answer_04.qst",
++  "action": "quest 15401 level 50 to 96",
++  "source_sha256": "b32c98a62b036af43075f96353645768b8dd97968126cb291eb35e8c41abbebe",
++  "edit_sha256": "7a899244d66f788b136628a7fb26b89a81aa71740c54961e771da3a2caf678d2",
++  "mode": "text",
++  "before_raw": "a32f69ac36357e528c5c7d537145649685f26e4640e70ba64b35920629b44a66",
++  "after_raw": "5ed5b4a3b8717e49f370188af7e89440aff861543c28a7f6450cfdf6f56f5160"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_49.qst",
++  "action": "quest 15410 level 1 to 96",
++  "source_sha256": "d4b5b5f83302b918c37a97f1885828b57c3ead0c4e2ff3c57b75b98773409678",
++  "edit_sha256": "9b0d064abaa94516d6ddcb020ae904552f1642572bd1d497c8a3209915e90d94",
++  "mode": "text",
++  "before_raw": "a6a38bbf473612b7f437afb5643746fc3d5690e16bc02de337a1b42a0bc8accc",
++  "after_raw": "d80f527026a0896fd7e55559310ba959481ad7d679ed0410238ca7705fdcdbdd"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_50.qst",
++  "action": "quest 15411 level 1 to 96",
++  "source_sha256": "e8d7eee43424d2f00f63a6bacd8fc63b4ac5a345c4f188101afaeff270748ab9",
++  "edit_sha256": "df0f266be05018ccc5043cdffe92a9c46dfc7f58ca6a09ae3a1afa02514eb49f",
++  "mode": "text",
++  "before_raw": "461131b5d689e67c34f9c76da8f57e08a5b0e545e5ee7d27310f9e2e0311f1fb",
++  "after_raw": "54cc34689cf18821b008c52f30c75a6652f6321c2439c6b79777cad5cc11c069"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_51.qst",
++  "action": "quest 15412 level 1 to 96",
++  "source_sha256": "bc933b6b906d8599f279e49c44129ba225a21d587ccc9a74e34cd5e2886fa490",
++  "edit_sha256": "49a2c51f118b69e5c6cae9cfb68c6fae53c68fefd6fb4f2426d7dd8666a416a2",
++  "mode": "text",
++  "before_raw": "aec68e4001bde8223a102b59dc5f5654289662e6a0fa7ab1a25cf4b817aced2f",
++  "after_raw": "c6b47a39b10329aa40cea6b368cfc5b35a448f6ee84b792c8154bd5fac7eafcf"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_52.qst",
++  "action": "quest 15413 level 1 to 96",
++  "source_sha256": "c6846aebaad9ab22b05a2ca246e1055bc32cc81d2f28abcc8eb8b1b75c9a68d5",
++  "edit_sha256": "60ed41c69f09f469e71f530b0426d15a7d79947b8d411f8b7e1706f977d789c5",
++  "mode": "text",
++  "before_raw": "1424c955e652049dbb4348b7c4b2511b90418f391b180e26cc6e7cfae05383c3",
++  "after_raw": "f93e0249ed2deceff75925f4a37d6165656cb397b20a53ab7870fba2d03febbb"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_53.qst",
++  "action": "quest 15414 level 1 to 96",
++  "source_sha256": "e42ca9b5e7ce11d1bc9e3f67ed28d25c90151d5e7ce3708a0d529129b0afe0fe",
++  "edit_sha256": "ac4be427f60f907157df7ec6e66a18cbe60dae0e1119ae23269e5a055e3e271a",
++  "mode": "text",
++  "before_raw": "1fbe5dd319f963796caac7faab3d6e81a9a68bb94c6e7cfc2aa738a34f585ce7",
++  "after_raw": "3be5bbb2d0ef4dc62709d78633706cb8c8c76ec6e596e8a2f3ed674de7b23b13"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_54.qst",
++  "action": "quest 15415 level 1 to 96",
++  "source_sha256": "a7f79541464b983186736715847ab5fa32c8c5765079b0c5b4fb5bfca2ae3d56",
++  "edit_sha256": "9ff6531f57c4ac2d151beb4db0c343cfb0bbf2a557b5a59f21063c9145d86e5c",
++  "mode": "text",
++  "before_raw": "738d13403c0333571d034b627872e25af1e5b43e4c06d628bd8cd83670c844b0",
++  "after_raw": "7db66e8fd3ca7358acae295d29ca58bc76d2daba1c92de75d0406dc353237b2c"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_55.qst",
++  "action": "quest 15416 level 1 to 96",
++  "source_sha256": "7c8dbce2aa073fe772b2a625c5941964a368f8f16b6b7df063df4e64fb07d671",
++  "edit_sha256": "aa30533ad6e5c76a312e3da6c0335512da34d3f963fd2c67e491c345702aa08b",
++  "mode": "text",
++  "before_raw": "863ba9bcb3c1aaa208f6042ecabdfd876a40f379e127b2a02f9bfbe4fd073f52",
++  "after_raw": "c9515763d5c9338d7d65bf3fa2dfc4e78f4e8f3efe73548ee449d036bcd45f5c"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_56.qst",
++  "action": "quest 15417 level 1 to 96",
++  "source_sha256": "ccd4cf3873e2deb4a3b74f9963c73cd5b09a9ddb4547aa9c5708226a26e48a43",
++  "edit_sha256": "e77105421617ee8e6f1f01b922e44fe382425c7f77c4b321593ea8e75c7df50b",
++  "mode": "text",
++  "before_raw": "f1d546ce840233034f944f07bb69894e695d8f79cbe7c08f74fe8f29e3cbd5f7",
++  "after_raw": "e3750c0851115d69799b4bded3a4ff37e59c2791bbec920e8cc3681a064d0577"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_57.qst",
++  "action": "quest 15418 level 1 to 96",
++  "source_sha256": "8ee06b86172b2ea06dee05814b8c7cd46d0311c6a0e1debb0bdf76d637c7544d",
++  "edit_sha256": "055456e10f35d36a4715b992115aebe5cd3131197a985b8b1ea7373cd3a5f6d7",
++  "mode": "text",
++  "before_raw": "431e84bb54ff300a5ecb6990d6ed446ebe64a3f2ae53fd502763b86d8c322ee6",
++  "after_raw": "09fbe7f84b5a9fce2870e67110935e6e491391ac1539536869c04625d62fb237"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_58.qst",
++  "action": "quest 15419 level 1 to 96",
++  "source_sha256": "32b3032a3fd29acf1109eea3fd864387269ab0b28247054ea38b38234a7040ff",
++  "edit_sha256": "5d6c7f03bd7876be351e1df145cb888c90674c4c4321a4df173b3d40087ff451",
++  "mode": "text",
++  "before_raw": "cc3f41a2357d097da7d300c30f32b50bdf8f56e4053e884bbbeb636efe4aefd5",
++  "after_raw": "7feb060fe5487c32ec2e4075e043394ec5926e1968b27c71d440121658a82b55"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_59.qst",
++  "action": "quest 15420 level 1 to 96",
++  "source_sha256": "37aa2bfc23c44214913510bbcd2becb22c4f9cd9e464f6749c7013d8cba8b71c",
++  "edit_sha256": "295704c4e654b4efbc851e85fd6e8cc8087248f53eb85adbf36e6c8fea99fc86",
++  "mode": "text",
++  "before_raw": "a33a3dd8a7ab1838b04bf12570a99514234d6641668372cf123019bb4a26a45e",
++  "after_raw": "53e6d0c378ccf7919d538d5c1ba288a7ed60f803968b0eee977f6fd08fd8d712"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_60.qst",
++  "action": "quest 15421 level 1 to 96",
++  "source_sha256": "708bc7c3740e4026b94f8ea51c2fcb93bbdace2d3c8ce7e7bca4fd7222694593",
++  "edit_sha256": "10950c9ca08342eed3f0c770162168e406c57c968cf419d2ffd55bfdd1ad764f",
++  "mode": "text",
++  "before_raw": "c3644d00c33a8652b71b855ffc1c92144886bafe9d97ed5a4a7aa8b80ebb7a96",
++  "after_raw": "5403ea04269947c33ff0e83e27acd2d1e0c40bf431993ff3cc9942b5f4c2ba12"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1601.qst",
++  "action": "quest 15426 level 1 to 96",
++  "source_sha256": "d33b8c9bf3c61c6c43b463fc2bbcab36d852ce8a27d58c4293f5294e03fb320e",
++  "edit_sha256": "ec9d1c276f777135cc9c0265c69e6eb964285de3c9093d0921557a996514cc57",
++  "mode": "text",
++  "before_raw": "51b60a17acf73d0575235d8f56562d9fc6c28d9dca5c939ef2720dc5fa4e58d1",
++  "after_raw": "836bfefa6b4dd46ca49ac986d118f085f88973ef6f0d63cd3ea66cffd1535491"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1602.qst",
++  "action": "quest 15427 level 1 to 96",
++  "source_sha256": "9ca6f7cc5c8da65d8eddfae66c826e8c5a5ad2175fe48f1154ee7dbf6dadf7fa",
++  "edit_sha256": "ae44aeea7b45e6a94208030468c4a9ee5b30e35dce49c69fba657011d3f9747c",
++  "mode": "text",
++  "before_raw": "d84a5a9b678cbc292e77f5c6d7e34059587f1753e5949fee5b19140003206ab9",
++  "after_raw": "ee72eca6e159a55f67e08f36e1c1a370da016eb75ae6b09c01871318e91b3fdf"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1603.qst",
++  "action": "quest 15428 level 1 to 96",
++  "source_sha256": "ed79c87b0d8e3e8a39c3ae1523fe1cf9688c6d9975143815d018d835062d6021",
++  "edit_sha256": "439fe0a185a3673e5bde22821b6acf3b636e1ec492a9e7f1c9ae07bd1d7e5f22",
++  "mode": "text",
++  "before_raw": "662238a8edeb4ffb539cdc43ba6766e1b31838736b797f31879c15072a9fb5bc",
++  "after_raw": "65fa2d3447628d6bb62bf371d75549a17ee2c2a8b0dda4e54bae54e9b4ad30ed"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1701.qst",
++  "action": "quest 15429 level 1 to 96",
++  "source_sha256": "c5d79c975c59f54536445c17e99e286ce1600fe863252c9e9c3f8ee2ed574073",
++  "edit_sha256": "e166ae28f811819e704aaad41046e42cc390448de788b327f35cf142e4e5e287",
++  "mode": "text",
++  "before_raw": "308ab89de9133d2341ea9d76a16f2a71d17061131f96e706e3a67dbe8c9c7e0f",
++  "after_raw": "7a3db8a9741a83599b7d7a4b2b615da54711ae15a85d0a2dc4ec80c0af1d0713"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1702.qst",
++  "action": "quest 15430 level 1 to 96",
++  "source_sha256": "0e6f65eb944315be7fa31e61c58807f5f934324f15def2d08be2c7b21073135c",
++  "edit_sha256": "fbdda72c75c78dccde9dc2d58332434937ab54f9c593cdf14a5df96f377aaf3a",
++  "mode": "text",
++  "before_raw": "04c416387bac2e117b48f7bbb58877263e1e8e0c122c1aa1357da63c5e4ff4e4",
++  "after_raw": "12bf810b6870237a7bcc944b9d2d795353dfa80e27305c1f27c8c88e7e66e239"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1703.qst",
++  "action": "quest 15431 level 1 to 96",
++  "source_sha256": "1c06e6e3cfc91f29743f324ad6e110896e370cd7c6641f39cc71f63d5caa244a",
++  "edit_sha256": "8e47d9af0fa4104d80bd4bcfe5fd326582b129101b7c4975d044ca766301f4dc",
++  "mode": "text",
++  "before_raw": "425f1019d601c0db86450e4ad31dfa13f0f5af94556a7f7218980a739f650b49",
++  "after_raw": "8b61b3b0e4d48872c74c00bf1d1666e8e26f66eac5f871ef2c9698a2ba652c08"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1801.qst",
++  "action": "quest 15432 level 1 to 96",
++  "source_sha256": "aec6230a884ab9ca12d6fc7a9dc8c05dcbcbe2120b1d5fc452edd445cc2f75f7",
++  "edit_sha256": "4e7bd359a64ab0badd820d8ee9a2f678cd7ef11c85ce1c99001c83cfd1311d30",
++  "mode": "text",
++  "before_raw": "5a8051778adde924efe0b7c0a97d49a38c353eb9a60c98ca2426a35ea4542611",
++  "after_raw": "cce27b845142a34432328174f7dae07daec4fd1d5bbbf38a14ce8ff6b60d369e"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1802.qst",
++  "action": "quest 15433 level 1 to 96",
++  "source_sha256": "9373363d3f5135dedb56794ab44d29464e3626eeff931aee806d23c0a87353a1",
++  "edit_sha256": "cb0d218a8f63a55e8f49f41a3901f231db1fc05ea216555774e4b9a4b4779ed7",
++  "mode": "text",
++  "before_raw": "56906b1635dc4e059468f60b6e80a787a97f4085173f7d8a52cf52532433abc3",
++  "after_raw": "bfef6646aa1d93ed44e121e192098c8c879c0c7f982968249d98902dc37443ab"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1803.qst",
++  "action": "quest 15434 level 1 to 96",
++  "source_sha256": "2e5f99cf28c4c91a42eab781643ceb1f88cfd413093a14cf832f22bf61992a40",
++  "edit_sha256": "b735cabd7fccbffeb5214a6ab1d0f9038321d05bfdeb40a34bc0a095dfd8416b",
++  "mode": "text",
++  "before_raw": "9550ed00afd64e26c39aa7e0b2430a998cfa34a4c4d7b43bf136e5c4c3bd0d82",
++  "after_raw": "02df33ca22781849e6c588fe79a5920f83c1d33ec022416fbffc9b6ee3e2d332"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1901.qst",
++  "action": "quest 15435 level 1 to 96",
++  "source_sha256": "f15854c2a3f4cfbb042296e63def128e3846e9c8f19994ab2612447b003bcddb",
++  "edit_sha256": "d7507cfc81ff26ceb08c12fc4b86a1dc6a72cc42e48dbacc4f2b05549e89436c",
++  "mode": "text",
++  "before_raw": "8559cacfdbfa35ad46f300f7c0a3df1578c58c0318551c414c85f08b76c32989",
++  "after_raw": "d03acbfe67d3f2041651d051a249d5397d67d072e60580baf93652e0a87c7a47"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1902.qst",
++  "action": "quest 15436 level 1 to 96",
++  "source_sha256": "fc84ff927df69bce879323dcd744e2a85095bcb41d7678c817b12296c9d1dec6",
++  "edit_sha256": "8b7a133dc077145ccf6b6ad0b75331afd577eda2590e7cbd029edfbf85bef74b",
++  "mode": "text",
++  "before_raw": "20286a5cac1b6d287f8aa856cb3ca6f88355c528b33730e7d7ac435eb2d741af",
++  "after_raw": "2a2e3e49951cb00e3b56ffd6748f73f8f0294b2c52b29b8b48a21727facee0d1"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_1903.qst",
++  "action": "quest 15437 level 1 to 96",
++  "source_sha256": "c0001d5b983d4d626701c22d0812646cda5e4e7ef03050601ec984178192929d",
++  "edit_sha256": "501dfdebc9974263d268e28c0101b01dd239e823685d25f471910e126b5789d0",
++  "mode": "text",
++  "before_raw": "0824b04b9971051283e9736bdfeddf91bf2c1e1f5232e9e2c2837922688d929c",
++  "after_raw": "4df4a58057963708f4bff94cc3cba59386fc45d08cb4c9060a7af8a3b7c16973"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_2001.qst",
++  "action": "quest 15438 level 1 to 96",
++  "source_sha256": "cfa6aaae51899d632c6df36c829219d830ce1b42f1755da5eaafaf1935362e51",
++  "edit_sha256": "7a1e52c87da866694fcdaa936738770b84f585cf4fd66bbd54273da79568df3f",
++  "mode": "text",
++  "before_raw": "a0f551a72559e8719f33bbdf4aa372832f5fa5c45d717c3b35af67cfe43f6096",
++  "after_raw": "78ee2c92a5c70143310ed5ced61f3b8fee75501ef402ff0cfe6699bf4cee8888"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_2002.qst",
++  "action": "quest 15439 level 1 to 96",
++  "source_sha256": "fa986f253167993a00c62b57c90fa2a384d431dcc5f8efacfd73ce87a7064b3f",
++  "edit_sha256": "0be2303db97a234b20dba5e2cf95aa93e4d06088cf0af94b38b58460c190c4f0",
++  "mode": "text",
++  "before_raw": "edcbd2a18146eb76bc87455b1788a4a4af4ae6ff301c69ddccc9926bd3850500",
++  "after_raw": "d8f759c148b878c5a027cb92930a88b9ff5cf87c38c874b9aa8319e475895924"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/request/request_2003.qst",
++  "action": "quest 15440 level 1 to 96",
++  "source_sha256": "b4f20e7d19d761bc511cff58d2b4c1aa3dcae81f6431f55417b0435ae8d64827",
++  "edit_sha256": "138c44d05d12a78fb9536fd90073a68d7b3ad89cbf48185a684e38e0432198b9",
++  "mode": "text",
++  "before_raw": "8fe0ccf60e0aaaf56d443e4544ab0e546fdb3283565a88e35d327ffab37d41d0",
++  "after_raw": "dc484aeb0e96bda4a533e83934888830418c1e7daba4b90f07dd4f4dd6d85a6f"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_01.qst",
++  "action": "quest 15453 level 1 to 96",
++  "source_sha256": "8c3a8c28f34bc2fa0719ac8b23f8d612646c4738a12f7bd9cdec7d82398aa855",
++  "edit_sha256": "ad6104f3cca3486995f45707f31c71416cb5bc81235da44b2fecd72b449441f8",
++  "mode": "text",
++  "before_raw": "3ba8860e1fa21abe113b2ff3ce839ec28fa6dfecf80795f024f3cea342e8dfd0",
++  "after_raw": "bf5ea72cfbf2493fb511fd76cc640a2e979cda9cf7525c20ec4d328f656e2239"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_02.qst",
++  "action": "quest 15454 level 1 to 96",
++  "source_sha256": "1e06a9b631c45527a867f738b12741d8d62909f702bc79b305776311c64e59d7",
++  "edit_sha256": "d10af53a6be17ac2392377221735120df787d46a9af1b777dfe66f8cfa2bcb0f",
++  "mode": "text",
++  "before_raw": "df01f881949f0f30350c352719830a977b2199857faa0bf3a73d4771a4bfba01",
++  "after_raw": "2e1abfa3b5aaff6584e074fa3246a9e929b2d3008474feb659917f26d856d797"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_03.qst",
++  "action": "quest 15455 level 1 to 96",
++  "source_sha256": "8beb6fc98a9af152cfb21242e742afd564e3e8022967d0bd93538a489c455112",
++  "edit_sha256": "a23d03136f565ebf6e96be65a7dfbf41743d5a3c3f5809d08faa31c8e1383866",
++  "mode": "text",
++  "before_raw": "25f58cf17ae2a893b1ae02e57e765f5cfc82c132b571a384d20a812298da5716",
++  "after_raw": "499085866510ac735dd886985a467791843d9db863f3b6301f9855d32b125e29"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_04.qst",
++  "action": "quest 15456 level 1 to 96",
++  "source_sha256": "003ba800b13da8a5b039bf86090056e70d856035da37b7cbd914f2886cec37b0",
++  "edit_sha256": "af36cbfa135a426ac72b94903adf739d566044462551eb4dde420d91de1a222e",
++  "mode": "text",
++  "before_raw": "6c6cbd78dfbc06e3e8905b0c9e0b58b7e97adfecb43eb10c5e5c806d1d2f84dd",
++  "after_raw": "f712a95547ae95d14e1231b7e3334a9de17a140ed23c44cc3f00dda56e0df746"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_05.qst",
++  "action": "quest 15457 level 1 to 96",
++  "source_sha256": "8864a895dd4a00f6a77f71a48134288b9d7e2453d6c7d519561b504278bb9806",
++  "edit_sha256": "1db3dff22df701b5b5939b5e975d2180cc4843f5d71cd8dc044f21e594d77ee1",
++  "mode": "text",
++  "before_raw": "4e198b3da856333f5d556dd62621d3bcd2c9af29fd9d0db90603c36da77cbef2",
++  "after_raw": "c735d5698ea2ea8c8ae4aa866a93e412ce8f5883e284ea72d3d1edd265b2d0b2"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_06.qst",
++  "action": "quest 15458 level 1 to 96",
++  "source_sha256": "d75948b291ccfb2debe9ae7f45e2d25f435d5c96dcfa7ef07c07358cbd6df142",
++  "edit_sha256": "041ef3305761a550d39e7633fba0e3fff5291e4929dc56c646b6a36a59234da8",
++  "mode": "text",
++  "before_raw": "6044f9a5669023c081994f2a87024837ef5ef416e72b6bff52e13d71f3776031",
++  "after_raw": "805f56c623c17d9b95168b9b850f5f3f44becd36da1dffeb404ecb5f0e842b0e"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_07.qst",
++  "action": "quest 15459 level 1 to 96",
++  "source_sha256": "cd5bb8dba322c3789b519d1a7390c164e05514a1b457880f71c50c01c18517a3",
++  "edit_sha256": "d891498df741f8fcc2c0c5a351d21edd6289dfbc1612a3e6520edc3816f13bdb",
++  "mode": "text",
++  "before_raw": "1943bc6b7f73540ed8d63de49c910cf34e2158fa698c7d12694d9daa02634260",
++  "after_raw": "5ef1aaf9b327ea01699b1f47a03c3f91fa062e2673237a13144a8a99a63e1f2d"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_08.qst",
++  "action": "quest 15460 level 1 to 96",
++  "source_sha256": "92533632269b4497039e35f54fe721b07a69809e44873682ea024f31b6aac42e",
++  "edit_sha256": "a5527068ef9e683e15ad9a2ae6d860f45141692067eb30a445afc98733b6f959",
++  "mode": "text",
++  "before_raw": "8a4b40019812ff754d3230470969210c6f95e1c22bb5e0ead989430bffc43a0a",
++  "after_raw": "cdcd299d5b62691f54b6e5f11b473bea44aec951989fdf377e5f4ed3232afde0"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_09.qst",
++  "action": "quest 15461 level 1 to 96",
++  "source_sha256": "e2845074fec80c44faa9974e1f8df64c7da829dad2bf4a4d7e68d98276075ea1",
++  "edit_sha256": "ca70e35d3799685cf45c46f7f688f6b4a4c6d46d9b8ef9525f4a777d467d4a88",
++  "mode": "text",
++  "before_raw": "039677c295d681007bf286a50b2a1814555bc117543c71eab2cfc76429708403",
++  "after_raw": "da10f4c75ba6ecf8cf817604459efdbcb67ec380fe25f8668fa3258eb3d14a3a"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_10.qst",
++  "action": "quest 15462 level 1 to 96",
++  "source_sha256": "4f940c6e93432662cfa3b7f7f06ffbf790e24bb75a39eb967b9f84af3cf833c7",
++  "edit_sha256": "d71e074ea3af56d324d432a15da867bd37bacc7cf7f8ca0102a334f00997b4c6",
++  "mode": "text",
++  "before_raw": "b57bda33018b79a553ae65191ac77c6da1c146a6f1205ecf2667e0f11765cd2e",
++  "after_raw": "070ae04737c51f0b78882081b2c84c7ba5b9629d441a990d6c1d8930fb640074"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_11.qst",
++  "action": "quest 15463 level 1 to 96",
++  "source_sha256": "f6cd6366935e978d04ed7af739b41c51b224fbaaea5879013d9f34185842838a",
++  "edit_sha256": "9042b227a0744192dec2944f596f7b1cadc1747af72d55dda228e71f5cf77cab",
++  "mode": "text",
++  "before_raw": "6c4d0e9cad65079330a9f07fbd38444dc73b6a373dd16ed715f80553620b25c7",
++  "after_raw": "093086526a0d645d169ad37444c103565572a92f88991d4c5626d29ac83fd3f0"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_12.qst",
++  "action": "quest 15464 level 1 to 96",
++  "source_sha256": "8a2327835ca6c3740219181c6c785292ed2a869b1f930e47044fd73101f69c35",
++  "edit_sha256": "7d5a5cf4498aef02151d971bb424d726420164b7ee50dedc6597ca4de984f788",
++  "mode": "text",
++  "before_raw": "98bda47e05efaff215c668d2987422b87f94f31169059254a67b6032e0a04978",
++  "after_raw": "74d5d3951037e25e4c729687bd4b58812d99b6bc8a2a48588c00cb8105981ca1"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_13.qst",
++  "action": "quest 15465 level 1 to 96",
++  "source_sha256": "f9a422aa43346599c918e55cb31ea720419ca13cbc7155e8f606210ae63e9808",
++  "edit_sha256": "34baf0cc691d2b06be17eba7f391c37885ec399fc906f9ce86fa37c161294a9d",
++  "mode": "text",
++  "before_raw": "7d41b5a064b815feed006d33bb3992697f7705200f4dda65cdef8ada3a9f5ce3",
++  "after_raw": "d7121d4b5c7344735eb268fa3605a467c9a4eda07b2302188a1f69f1731ec898"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_14.qst",
++  "action": "quest 15466 level 1 to 96",
++  "source_sha256": "ad811e771f7274e1b7327de62ae433ce281e0ff25dedba9d8f658ca21b428549",
++  "edit_sha256": "8e8b05fd8d68cd8bbd73e346aa09a98b014d3890bc77e11cf42db71803740598",
++  "mode": "text",
++  "before_raw": "c80173fd16e9701be84de0c5e7b2c13d1e35359539f4c4108ac84571e4b6e9d3",
++  "after_raw": "dd5ee2b30538b224542c1aec13cdfd7935f60fe550152062f48c846c480440c3"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_15.qst",
++  "action": "quest 15467 level 1 to 96",
++  "source_sha256": "8a9dcae28d5d59dacddf7a1970f32dc17de305783b0e394891ea73fec1c516f4",
++  "edit_sha256": "c81d1969870aad59103602fc4265381cfc19c091ce2309e9c40902f72f1071f6",
++  "mode": "text",
++  "before_raw": "89bcd7d45886455f435760b7ae1dfd89bd4476a43c2b04d5984f5a5f4ef18c2f",
++  "after_raw": "23c7918d5fab3ce05ff5648336d2eb55531c70ce8c307713886ff36c1960ec91"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_16.qst",
++  "action": "quest 15468 level 1 to 96",
++  "source_sha256": "b45bd06cc7ff0573de1bc3a968b62978d50f0667c33040d34b8568e3281289bb",
++  "edit_sha256": "d72b6e79fc38564f07fc15e4b3cff28a41cd704ec93e8e731fed8eadcba739d4",
++  "mode": "text",
++  "before_raw": "35c78f2d8b2a02352fad4bf176a0187230f77914dd327a85fec0918bde04aa7e",
++  "after_raw": "31cce9ed638349fbdde399ebc8e848f5f262ad40daca44a19850323906da00a4"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_17.qst",
++  "action": "quest 15469 level 1 to 96",
++  "source_sha256": "0313026ac1455ce0df21e191ddbd3a4b0f8e21a749a3d4eda0b2980f7beb6772",
++  "edit_sha256": "2efb7ee00810eef341a00e5931ae994f163a5f63f189c527741c899a723d4e5e",
++  "mode": "text",
++  "before_raw": "2c8011e5919c8f1041c59b7e18bb1e7b749fe22d5eb412bfef00142165a2c637",
++  "after_raw": "5273f7eb0b55ade5437c6b30de3998af5abd0877354f0c363adb2abe02615477"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_18.qst",
++  "action": "quest 15470 level 1 to 96",
++  "source_sha256": "048acd0a006af2ac182371dd680c012b17414e2683e0f0b402db2559214974c2",
++  "edit_sha256": "f1cfd1784d9735a35fd64d63ac45bcb8c3c166fe3fb7ac1cbf71823a29a697eb",
++  "mode": "text",
++  "before_raw": "41de939209c150f8fdd193716f81503e9fc9660411dea5594d457b129f661cb5",
++  "after_raw": "29b6746f405259463e31fd96d141132de735370ea6e8e3a7d4a0676353285b62"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_19.qst",
++  "action": "quest 15471 level 1 to 96",
++  "source_sha256": "35eb7420a6c8263fa97331872192482741539f3efd3847631beba11365dbbaaa",
++  "edit_sha256": "679bb8a395e3c0d2600923a74fccd76acc81e9d9a6d5f71f8b9e12f1bd8baffd",
++  "mode": "text",
++  "before_raw": "f21434b0eb9561fa561a421ec220364d87390b7464295fd4ecb14c79f56aca87",
++  "after_raw": "701a6656a8dd9d95cb10f4ec57f50950b3350019119b524fbaec0712bf42cf07"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_20.qst",
++  "action": "quest 15472 level 1 to 96",
++  "source_sha256": "2696d35bd1a02e084cd6347460b9f41c29ffc67537e0b4c178b115b7b0e30578",
++  "edit_sha256": "762ca6d4d7769e1c623ce0a3fc315f0f4c8af1291b6ffed9f64e9ade95cde2ab",
++  "mode": "text",
++  "before_raw": "96d59a2a4b06bc1003519832c389e51a1ea2a6141734d827fad5acc355738224",
++  "after_raw": "1618663f2e88445f6c1844528eaf236b770397f2fdb640d1272b89c3740eb49d"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_21.qst",
++  "action": "quest 15473 level 1 to 96",
++  "source_sha256": "9234569decb198d365fa52ebbef4b8060e193d2fe37749d387834c97767e6717",
++  "edit_sha256": "53c90296fc0ff1a4cef91f03fcbb7b786f881f97f94dc812bd4d640613667339",
++  "mode": "text",
++  "before_raw": "ad0e5703dc5b40b780b9b4d18a87b688458ab63c8eb8f3a0ed7d88a2e927d5ea",
++  "after_raw": "9e928ede8a28f0cd7dc028b661f1fbef083a68c042f2eee9fd751ba68bf0690a"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_22.qst",
++  "action": "quest 15474 level 1 to 96",
++  "source_sha256": "cc52e778a213855b078aa9f266a1aa5a06ff78120d34fcb91192a1b1482e410d",
++  "edit_sha256": "02d4fdf1def913663c7faaff213b3d43f83c7656997462ed1cf241e0fcc0ba30",
++  "mode": "text",
++  "before_raw": "1deb4fdaf8a6b8b04efabb52f12bc31c601217bca9ff7808e597ba6d59f3388c",
++  "after_raw": "da24faba7db1032a8c2a77942bf5897308830bf7957b84dccd4a4361cde9a904"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_23.qst",
++  "action": "quest 15475 level 1 to 96",
++  "source_sha256": "7f0c375a2941f36d50c59fea59aa213faf8e3b97e86bb8472522172d35343e75",
++  "edit_sha256": "c9387d0376d8a34e66ab875d6db12e4ea9a7536ed3634d39f3f26f327b542c8d",
++  "mode": "text",
++  "before_raw": "149c28619675ae37ec0f2e7e4d745c73eea96d73ef49f8a90cc431656dd50639",
++  "after_raw": "682a3b5935cb0f75825e089eb73b614e9cc0c70d9e9552a2e387f0a56038b7e2"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_24.qst",
++  "action": "quest 15476 level 1 to 96",
++  "source_sha256": "281dd9ccacf407d726aa476ab6f67a56a6445c77a879fea0cd694ef9a861c0b6",
++  "edit_sha256": "d45442d8f31205cc782b4d055cbbfc6284980bad2a1453032dba09c865960d90",
++  "mode": "text",
++  "before_raw": "869218c3ad53684b2775f6a45e6ad474119c86aa9f2cd70b044c163830d6b153",
++  "after_raw": "0afc017e547b872ba4222c4c6f3a8ef3ec22cc15eb2d93afdb0c82bf6f5f14e1"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_25.qst",
++  "action": "quest 15477 level 1 to 96",
++  "source_sha256": "7bed6fd4714c6e5be815dbdfeb9be61515d6e791367c7e968b35899c5d00e5af",
++  "edit_sha256": "85e3eb54bbcd3299ab71092b0a2907b24a92ab251b404e27f2650173d57b24fd",
++  "mode": "text",
++  "before_raw": "14f818b4945fac6875d10a352c42dad147982b233c0e7a398ff5911d47d927e8",
++  "after_raw": "ff95a1e20b2664993d462bac9c19ff06452ccf0cf1fe306abd81c988268dec2d"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_26.qst",
++  "action": "quest 15478 level 1 to 96",
++  "source_sha256": "1d31e2f31866975510994bde808ad038046392b24fdf31ab5b713bbacdd60580",
++  "edit_sha256": "883a789268fa59fe402ae98ebaa933ab9b4fc663ac6f7801e48d38faedf5e1ba",
++  "mode": "text",
++  "before_raw": "2fffd565b80214ec8111e41bbef354ef1770c941514f214e0375a03ed80c9d60",
++  "after_raw": "af90a5384b2162ca03aa0bc4c3d9009f18dc03e8d0b3bcd893d8f37ff0619835"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_27.qst",
++  "action": "quest 15479 level 1 to 96",
++  "source_sha256": "16d932f722916714b0e3b9dc8a8edb354ad8886dc1d19ccf36538bf82aa93549",
++  "edit_sha256": "bfb2e4f4bc52b4243b2420b8869c9fdd17acdf6d69db1c3dcac965881d92653d",
++  "mode": "text",
++  "before_raw": "d1ca2a23763586cc0a1467151ad958e546c00e067749b9fe470af1884ff9dadc",
++  "after_raw": "9c0e3f68f793c8e907dd0d3038ae26c673d71a315fe3ad6f96e0aeac6b8bc3ea"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_28.qst",
++  "action": "quest 15480 level 1 to 96",
++  "source_sha256": "46d303c33a9538222a109d94d358ee88d94c4b5d4cb017aab7ba29e52d0708b0",
++  "edit_sha256": "cb2287a6476d540dca7fbe2aeb4420031188f192217867bd890206a04f1974e5",
++  "mode": "text",
++  "before_raw": "b7d70b7d890e80fe224c7f43237398e1627b7b55f0f1270a283647c3b1ecf209",
++  "after_raw": "a75e3b81f80458777d5a2461086dac4850668f4ecbc67e8f8f4ce2daba459648"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_29.qst",
++  "action": "quest 15481 level 1 to 96",
++  "source_sha256": "066aca426c51e8fbb86d5bc2ea41a4933d314c248972c16718c82948cae57b77",
++  "edit_sha256": "9ed97fee8f550fd9f7dc08949fe5ae5f2a2dc9dfb9d2c6ef33d0ab193aa03235",
++  "mode": "text",
++  "before_raw": "b35c50bf7ea63721951a00b04c10b30c428945866650cc3126cc0971b190bdd5",
++  "after_raw": "5220a2510a681b60eb5b218388cf6dbbe2ae0fc8ed78134756c8f08cd1dad4bb"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_30.qst",
++  "action": "quest 15482 level 1 to 96",
++  "source_sha256": "4112d1c2b534818967c61e3b1fbf187e685a784c187677365ad967251a7e6307",
++  "edit_sha256": "484520241a6c2362d3da5699b6fa748f18c3c4e0ce01c9cdc41e8379f4413fcf",
++  "mode": "text",
++  "before_raw": "3b49aa28fe4263bd194eb229b932252ad7c8bb808030782709fce06f4678fa83",
++  "after_raw": "cdf5ddcd0a7ab9a5bd99a384e4c8870696a4a43562b053e081a478c079149bd0"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_31.qst",
++  "action": "quest 15483 level 1 to 96",
++  "source_sha256": "7a2ccef2d06fac0440eaa8ce3d2819c597df59ee7122f5f13138bb25250a8bab",
++  "edit_sha256": "75a9427bd75a40ef7df6a915cec48cd278f809c6753cfb6cdf0db5dbb5c24a66",
++  "mode": "text",
++  "before_raw": "b306b1ab451b433650f69b60c50e983efe71ba02a09ff09b1668335142ca2e26",
++  "after_raw": "7b3e564847606c67bb1f1ba4ab5c10fdfac8cf57dc092d25f46ad0a532e0d50b"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_32.qst",
++  "action": "quest 15484 level 1 to 96",
++  "source_sha256": "58b1537b23312554be94ca4cd340c975e91189c198337c6b43cf22a3bd600e30",
++  "edit_sha256": "4858d8c481b7b955fe6982a70a56ca21f5efe359c2e628c046637ff1f26587f0",
++  "mode": "text",
++  "before_raw": "8ef45bf8de64b30b57bd358cdcc90c4039bf7a3cb49808f2fb1319ee667c7210",
++  "after_raw": "2f033b72c60d11b4d7499de4db3ddfe831415d209158de585add4452f2c12b34"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_33.qst",
++  "action": "quest 15485 level 1 to 96",
++  "source_sha256": "e1b73e6f44febd623e7a69969e37ef8fd97c15ebaa365a4d66db52110ce91f0a",
++  "edit_sha256": "a68111b20ead6d61ecd4a1378efbc95aaa22fe69d2d5e84d612b149bd52eb4ca",
++  "mode": "text",
++  "before_raw": "5a0910997f81b860c2dbba7e70eb480e7c7b8ea76510879d4f966ddaeaa8ffac",
++  "after_raw": "2e7908ee0f65361e8ed1ad52f1462cde103cff8b21ac21728eb1a121e30ca771"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_34.qst",
++  "action": "quest 15486 level 1 to 96",
++  "source_sha256": "1430a027bb300e2aa06f4f2bfd97c85a94c3feccb6024c1c9db768c9ff73183a",
++  "edit_sha256": "d9b72b9b5fb0b1e864313e6cbc4f3911af925aaf00fae787fe2c9e0df9903278",
++  "mode": "text",
++  "before_raw": "b1a22f2dfeca2ee4f4050eb37196009d40a44b95cc2f3ca6aa2d447595b76c2c",
++  "after_raw": "779ea2365d63da044e9cb6c84e03cacf42987207a7839c8edb05e429db6a6b25"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_35.qst",
++  "action": "quest 15487 level 1 to 96",
++  "source_sha256": "fa2d9805c4188f03845417b54add17f9a845013257f7ccfe81e35424f5ec9963",
++  "edit_sha256": "ca45721b25d8326b3bb49d558178f1746582683ca4a324bfef2c3d23d56c09f2",
++  "mode": "text",
++  "before_raw": "b297b090b6c88047e4a207f4877e74d8aadaed2c06715de0b69ffd370089d08d",
++  "after_raw": "4cdc84227bf24934c066c198ee0147cd93bd7fae4bbdf88ad656c4369e9ef089"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_36.qst",
++  "action": "quest 15488 level 1 to 96",
++  "source_sha256": "e390583e9b62d4c16e937b4d03f414b0fff639f5ad5c67165597a0e14b48122a",
++  "edit_sha256": "3ae08d20689aff50ce7bf70dcc253b9ee202d147927e87b9de9f845c7ede3d78",
++  "mode": "text",
++  "before_raw": "0da79c64bb76c257991d60201c463f54025327e97a8ebd125d8e4f8beb3cab3f",
++  "after_raw": "13d682e5a5d74334cefaa664f80c634babd8340814ae757be2753aeca617cc54"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_37.qst",
++  "action": "quest 15489 level 1 to 96",
++  "source_sha256": "f5e507424646a15e2d19aedb26b169cddcf0e6900ec041edd40bdb6a1a91a70f",
++  "edit_sha256": "c3f73f94313ce90f3c9b9afe61330616eedd06631b91c1bc6b873213932598c3",
++  "mode": "text",
++  "before_raw": "8af03562522f04a839645f794c7df070488235a03ac7755c617f99e9202d208e",
++  "after_raw": "a26a703e07ce6c3077e8c32f0840eb779e134ca778f1c7d9047634fa5e1d0e44"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_38.qst",
++  "action": "quest 15490 level 1 to 96",
++  "source_sha256": "41fb67b39acc4ead0730e26eb0888e5f968a3442349b37ecef3c34c03c176a63",
++  "edit_sha256": "8ccce47e1d825d549760ccec1797a175723cd829253a93b01298dba963ada83b",
++  "mode": "text",
++  "before_raw": "9f665777b3b5739afe5534fc45912f80cc362148396014285bd2576b447fa910",
++  "after_raw": "5a956c4d22be94831c40909134888a1bdbab900268dee083bc303e4a6cd4eb5e"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_39.qst",
++  "action": "quest 15491 level 1 to 96",
++  "source_sha256": "22d5393a7e317ad067ced98a4cf43f0b8e7cde9375f47f7377788706df8b9d82",
++  "edit_sha256": "379d31a2c2538221decc1d0ea246b600c0d71555f58792508c208e9e13e0804d",
++  "mode": "text",
++  "before_raw": "0f63fc13dbf839e07425264576585fd43d1ed4bca71007a3a668b5ca54a955de",
++  "after_raw": "947a53a6c2cc96cc91aa56d3619edbeba9867aaf551d3cc6b8356065a96d25d2"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_40.qst",
++  "action": "quest 15492 level 1 to 96",
++  "source_sha256": "96d5f745868618d91296c5ba34191ac35a46483c0752d6774260bda57bb6b972",
++  "edit_sha256": "1dbaeaf29ed9a80713e447cc9129920bee4c1c54a1b62b376282732830d9dd12",
++  "mode": "text",
++  "before_raw": "17c5afeeee1f2408fb1a11b588075d7bb8d328f282b1e26fec0e776deabbe2cf",
++  "after_raw": "57681bb3f185f118e18982a3ee6e1e71a2870b9340e4fb2321432eeb104e0db5"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_41.qst",
++  "action": "quest 15493 level 1 to 96",
++  "source_sha256": "a52b7dba8c0e22d2d6e7980e6e370caf6be34aa00325e5c1772363e887db0ac3",
++  "edit_sha256": "f4e69fa158a37da01bb42f8e63ebc49c9b0e8c71462a4ee34c0933f8ca8c0ea0",
++  "mode": "text",
++  "before_raw": "37dfab3d080d0ac8372bcd8021b63a1c2c42d21ac3cdac8ed992528a31f33048",
++  "after_raw": "6055a4aced9e7b9e02479f206a0eb5a83b0ba58d14afb2dee758da96ee4450f6"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_42.qst",
++  "action": "quest 15494 level 1 to 96",
++  "source_sha256": "c2e5eb50044f102f0fc5f5aeee5fd6ab787615ab16eac5fc2f6ad7fe56222710",
++  "edit_sha256": "43f75d07a1c51430266b39221165445bce6bb1944944ee21662df7b6787f955f",
++  "mode": "text",
++  "before_raw": "5f3a023b57f6cb0e97cf8952212ed0fd4914ac5fff24b42be15b4b07496ef0e6",
++  "after_raw": "88c8ea91b9232973b76f51f2eba0abbcbbdd88b2cca5893c2bc38419b1561ffc"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_43.qst",
++  "action": "quest 15495 level 1 to 96",
++  "source_sha256": "3dbcfabbe14a5811175e376ef3f239b74866eff63613425634662618ad895cfd",
++  "edit_sha256": "217106a1b282d2e8e40fcdb6813914a2496877d81bd8ad4b6aa20bf7142dfbe7",
++  "mode": "text",
++  "before_raw": "5f7b8e752e7b7ee217981b699b90c759901307ee73eccdbbe4fa921a8ad0fbfa",
++  "after_raw": "9a06116df75ef5f82535b834942481303b809b0c999cc038b421ce7d9174e979"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_44.qst",
++  "action": "quest 15496 level 1 to 96",
++  "source_sha256": "362e5d422981f2e8a20ff7364e38d408e479f402eafc4eb91cceae24227e4517",
++  "edit_sha256": "7dbb47e86b5c902803a753fd0990b53c2e14f1e91a82f2ac3e5ecf67b89883dc",
++  "mode": "text",
++  "before_raw": "697381d80aab91ca08be9651739c31c6e9313c8ba04d78ff456b6a5119850f39",
++  "after_raw": "dc02a1b62818f92bf298e7c82beead26caecd1f305ae4608335e76d6758fdaa8"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_45.qst",
++  "action": "quest 15497 level 1 to 96",
++  "source_sha256": "535f33df300338985b00440dc5ef177cf08363f0b91af1ded04bd497aee1f2b2",
++  "edit_sha256": "b697d39ce90b3abc0a2b8703a1b3e9ece4f4320c25c09f987175cc91fe8bfacb",
++  "mode": "text",
++  "before_raw": "a7260296c10fa8a7381f4c5ec700723936735d55376b180f4017f2ef9986eb87",
++  "after_raw": "63cca3df89d29e57e30cb8c6932db4fa1e0b24e28ab253f035783297449ddf2e"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_46.qst",
++  "action": "quest 15498 level 1 to 96",
++  "source_sha256": "db923f6aae488261a361defbce09b2a1deaa8b8bd3a15f4da194ba3b7a6d2966",
++  "edit_sha256": "285dc963f85140d46069b0e3064da770843baf4d2e336b0a00eca3bbcabc6512",
++  "mode": "text",
++  "before_raw": "e507fc881f72fbfe1af4b9b4a4d5966d6fbf536e11dfd17201d8c3dcad172492",
++  "after_raw": "5c8a4d68163290bdfdf6753709c9a3aa0c1fc18a498e4612bb9742a0602461ae"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_47.qst",
++  "action": "quest 15499 level 1 to 96",
++  "source_sha256": "324d3f10dfc2946f3977c5a389df696314fe605cc78ab175f7ce143bec675b75",
++  "edit_sha256": "65ef429441f934559867e7a88a5711f5e987a39abb875008ac876ad14f61c914",
++  "mode": "text",
++  "before_raw": "41cea5ecab4132d2e612a35a1f6dc81283fc1f88840f75d05bb408e857eb123f",
++  "after_raw": "16b1ba4d50218ee1d5ceb3fc0f6e94f7a90ad537be0d84de1998007f8689cd2c"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_48.qst",
++  "action": "quest 15500 level 1 to 96",
++  "source_sha256": "fee80c0c50d5b52defa02c6383820636181d9390918552f78e44abf2c3c15618",
++  "edit_sha256": "24a7ad81301dd9671ef0890aab9b9a62e173c4b8dd99fdc04ca805b50d802dd7",
++  "mode": "text",
++  "before_raw": "c036a0d18bc6e50d04b2ac9fd85b04cd2730c9ae2d73c77a2a488f23fdb61a2f",
++  "after_raw": "1151b48c010708f4c9667cc2f79175746a5e5a750fd677ebdc64273900fe8c1c"
++ },
++ {
++  "file": "n_quest/quest_renewal/mission/gent/gent_mission_01.qst",
++  "action": "quest 21262 level 94 to 96",
++  "source_sha256": "26e3af99b194c0358b5644d9ddf17e13326dc089c0790ccb98c450321c08adde",
++  "edit_sha256": "ba63332bc6383439ef18b6646936ea964460ec0e3f89a7e7790da751085d8de5",
++  "mode": "text",
++  "before_raw": "c7789fd868d783b5f18dbdd01d6f073367073598932a2185f4cfdcc2647f2c51",
++  "after_raw": "da2438d04a95c3afc8a212cfbc1d8fefa375ac6d8af10faf5eabf62b2b439f34"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_70.qst",
++  "action": "quest 26502 level 1 to 96",
++  "source_sha256": "3bf1f98bf2f4f8721337bde47338f64e4ce7b60ebeed37389e783d92d3de04ac",
++  "edit_sha256": "42f994c165deef18b9c40df9edeb8b641cb863f5547162b9624ba42ff596dfa0",
++  "mode": "text",
++  "before_raw": "b7c7155d8753f9b70fe3fb883955f2e35d68068c944f878cc6daaafef062d3a3",
++  "after_raw": "64d94df3568398ba22924e5cc5320477ab1f12404646d77bec8e37598716a1dd"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_71.qst",
++  "action": "quest 26503 level 1 to 96",
++  "source_sha256": "f6a70818280dbecff926a1efd0cde56194f681b4f86a40d6773e8478b734cf14",
++  "edit_sha256": "f293940be832f04e94f263b25a9c269c117e3b9f59f6232609903c314bbcb885",
++  "mode": "text",
++  "before_raw": "b2fe29b813e66cbfe358f1504de56ba723fc0d32f0a418780cb43fddb4b62976",
++  "after_raw": "0d8a83e788d989df3290bedbb64212a2d511fa540a5e82bb14b6f4ad68b037a7"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_72.qst",
++  "action": "quest 26504 level 1 to 96",
++  "source_sha256": "168dca503dc35e3300e5bdd0d25dd0e5dc48878b6aa313f29a35dea38c2a14db",
++  "edit_sha256": "462bdbe21741c20a1aba6f65ff92aedb4b2438ba6705fa8b9d215cd0053c878f",
++  "mode": "text",
++  "before_raw": "a501545346fc45331020c0859b8b91ebd7d724b4eb0e5825c7998c21a97eb578",
++  "after_raw": "76dc8d0b34b9ac6626cfdbe37358f37903404fc5f350d45f2f37535c57091a46"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_73.qst",
++  "action": "quest 26505 level 1 to 96",
++  "source_sha256": "26ddc040bcc0749d4f0f9d944f717eba1b0d0bf71b7e0e687595edff5694bff4",
++  "edit_sha256": "a1cf09d365a9ecc0d6374bef77550de40726b4e44a89ce4d08b92e4e1e031813",
++  "mode": "text",
++  "before_raw": "bafa8ad1e32d37edb1734ba27d9a7c2cfc815aaaaf6dd3e0edda080f79e83dfd",
++  "after_raw": "d26f71357854dd301514a69f3932304c3dea0e9139f1ddb3af2030c1a371cf05"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_74.qst",
++  "action": "quest 26506 level 1 to 96",
++  "source_sha256": "0e0e66b02e3dbcb5da8a3c464defe0884761fb69275bb88f963da8e793c2ca39",
++  "edit_sha256": "eeeb23eedad6526cb83d3cc3c6c539407e6d06e8e43bb9d2a292904e3eaabe57",
++  "mode": "text",
++  "before_raw": "5a7585ca69d27e8acf4debbb6caac4fc4aa7e2ff35e08f0b979a61b24b5828b9",
++  "after_raw": "9db4b6d6b9673e02495e24cd1fb9008efaec75d72263840210ae7d145fb5a382"
++ },
++ {
++  "file": "contents/2022/dungeonandlife/quest/npc/npc_75.qst",
++  "action": "quest 26507 level 1 to 96",
++  "source_sha256": "90ca1884fad339294e8f48ad21a4613ba14f4b48e444434afee478b864d87149",
++  "edit_sha256": "535123393ab240ce86485d80c3329b2503652b7e5effefff2022760f2de3e12b",
++  "mode": "text",
++  "before_raw": "a6f74c931a13fbafbb6080a1fcf5af72cac19bc6fdeb6f05fc98eba49b778262",
++  "after_raw": "b6fdb19e7e864aabc83a2e8df2c0f97830f65c1dc5aaf743ba508a4cdab65872"
++ },
++ {
++  "file": "dungeon/kcontents3/thepalaceofgent/thepalaceofgent.dgn",
++  "action": "dungeon 100000002 minimum required level 94 to 96",
++  "source_sha256": "d0bd74d318cd38fec585d4b00fe1f5d2567ce3c58a6f28493cd96b86d95a1730",
++  "edit_sha256": "88c49e86984dd75c19d31e1741f2f5c793d42fdd2c63f40e6851dd8d8c820bb8",
++  "mode": "text",
++  "before_raw": "4804ab6f422161a68ec06784b260ffb9858e993a0dd5c5645ef4e36c75486c2e",
++  "after_raw": "565ccfe7361966e62c5e7cd1ee210abb10bf4bd5ed68226738e334e1dc8ce8f0"
++ },
++ {
++  "file": "dungeon/kcontents3/towerofdespair/abaddon.dgn",
++  "action": "dungeon 100000005 minimum required level 95 to 96",
++  "source_sha256": "ff87b0ed57bc4a94c5f263fa021264567a26e3ead9f23049c3d1e7e4acbea429",
++  "edit_sha256": "9067b7e4747fa44e6d8f6c9957cbe2e0ffb36d1acf288e5cb8d7c62285dc4223",
++  "mode": "text",
++  "before_raw": "daf5fc9476fbb1a825afc8a352fd65e20455ee0b2671e1b1b79f77cdfd3a7390",
++  "after_raw": "0e2da6258005f019a848308606f4523535fbd6c956e8f72c4100fda39b3a5427"
++ },
++ {
++  "file": "dungeon/kcontents3/oculus/pilgrimsanctuary.dgn",
++  "action": "dungeon 100000006 minimum required level 95 to 96",
++  "source_sha256": "6843fab7c42a170cc21ef446cf4bc811e2272096f2df766f5e3458280093590c",
++  "edit_sha256": "fe6c2e57c6040466a972b75bd115349ad8404c2262babed18a9b5909c97703a5",
++  "mode": "text",
++  "before_raw": "39e1a1ac8a4a9a128c735578fbfe7d9a4c2102759b6566cdfce904ab7c949b9c",
++  "after_raw": "94d0813e0f4ffea224e7ab0424b37eae1859e935ffbe1779759b6b8d19a25634"
++ },
++ {
++  "file": "dungeon/kcontents3/oculus/thealtaroftruth.dgn",
++  "action": "dungeon 100000156 minimum required level 95 to 96",
++  "source_sha256": "dc299fb0e2b192bdcfec27f507cf96ab070b9a147921c0f7f66fb05f733f5ae1",
++  "edit_sha256": "8a9ed60bfab3a450273db9a56784ca53d1f72400f7040a4e3b73981b1bfcc6cb",
++  "mode": "text",
++  "before_raw": "f02602cd894eb51e719003d42c5d14f324d8dd1721509260614252dc3f50ab9d",
++  "after_raw": "74f062c83b812a663781f0f4902d50b4785325b6d6e42999bb00bca9964bbbcf"
++ },
++ {
++  "file": "dungeon/kcontents3/abaddon/firsttower.dgn",
++  "action": "dungeon 100000157 minimum required level 95 to 96",
++  "source_sha256": "3cf16c16b427d656200a93ae09d67a8d1c565004244ea089ce071c0b35890ede",
++  "edit_sha256": "1397ea606fb464364326917619e451111b4561b23f208519d9f33bca7b0d064a",
++  "mode": "text",
++  "before_raw": "329fed24b0ade3b434522440376b2f47943b55fa5725feea71c149dce03376b1",
++  "after_raw": "ce2b29e22031573201e0a3c7c808bd31479636d44c51c6ed65acb703d57e50b3"
++ },
++ {
++  "file": "dungeon/kcontents3/abaddon/secondtower.dgn",
++  "action": "dungeon 100000158 minimum required level 95 to 96",
++  "source_sha256": "f422e3d293ac600ad5c38d391d354d66190a3730e9eb7bb632d9e9c34cf415e7",
++  "edit_sha256": "cf6737aa22f00c072c52a7e8fa37a402b10e869a4be8c2872d304420c024a225",
++  "mode": "text",
++  "before_raw": "5d15dd54bd323cb498141267ff8fdaf650a291cb46e9f00c7617fbe923f1b8cf",
++  "after_raw": "e9de2038bdc2829257edc7468802026808ed2bccdbafc8c387dccf8acf0e8cb9"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/presant_snowmountain.dgn",
++  "action": "dungeon 100002990 minimum required level 17 to 96",
++  "source_sha256": "8d4e1d8847fb2df793fe30afc6fae0fb2f8d7620229713108513147ded42e5ed",
++  "edit_sha256": "a85798b642cb08373ef8325ff1a9dabbefef2a673bc961dbd37e33e34e657dd2",
++  "mode": "text",
++  "before_raw": "5129f43ff05b9cdcd71259abd49a28153ad0473f40b09f9db968c2b9e4cda126",
++  "after_raw": "44348f76ef660bf1f45cd51f855becbb338bd83b1b9189cd663012c105be497c"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/presant_icecave.dgn",
++  "action": "dungeon 100002991 minimum required level 17 to 96",
++  "source_sha256": "d4a7c4cdd8e4982ec7c5c21af827510e2208cea94c62c5c64c21e93f8e7d5963",
++  "edit_sha256": "a3a76033915ffa104528c59bf0c55b73032a0c319a3cadbba0a9b62d6e799744",
++  "mode": "text",
++  "before_raw": "20f136c9be4ff022b04e215cb398c0b17a252152cf0413149017819370116d05",
++  "after_raw": "04017ec4c64e0a8082526a208079ef48f88778ee7b7de814dcaf6b5d56dc1fa6"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/presant_epicroad.dgn",
++  "action": "dungeon 100002992 minimum required level 17 to 96",
++  "source_sha256": "17da02b974cbbe70ec7bdc65b7a87d54f7bd1f4ad8ea6af30cdedd813c2edfc3",
++  "edit_sha256": "707c7c837b62ad50fef792d3484510d31b7b2dcb9cb291edab860fa0e8085378",
++  "mode": "text",
++  "before_raw": "9815552adf1ad20bfca9bb45fcf94fba6cef7911ec8302c541030207631942b1",
++  "after_raw": "c10e48c29f921b6022c5f4bcca66f56d1a66822709920cf335df902cc5d61020"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/past_snowmountain.dgn",
++  "action": "dungeon 100002993 minimum required level 17 to 96",
++  "source_sha256": "564fae20504f3dafcfdf36878de1f9285e8d16663a97eb92ce792bf595ff5583",
++  "edit_sha256": "eb69cba768e59a6ee549514d9a37f7bc564531c234071cd79bc7dc23cf54bbd1",
++  "mode": "text",
++  "before_raw": "a7346249c2f27c9b79884482b7db32852ef7466e3ea9e613464084e1d556919d",
++  "after_raw": "d5a704edeeaabd19e33a0fc24a94be97e7c2397f8d76d56ac9f0bcc2ba1e8be2"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/past_icecave.dgn",
++  "action": "dungeon 100002994 minimum required level 17 to 96",
++  "source_sha256": "24aff2037e38f5b3011c844e931eaa396fd0417433bf2bbd30a065f6c472ff9f",
++  "edit_sha256": "46a69b97053b98c49eb38f4b38176efd659478decb6fbd778022b5ae98d33a21",
++  "mode": "text",
++  "before_raw": "4694835d6a55d99653847e74fadb03dadd3adad0dbc6aba07ae1f8c71bb493ee",
++  "after_raw": "6c24ba66a8e549d96176205a51a57b15995f8520579aebbcba391ad315708967"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/past_epicroad.dgn",
++  "action": "dungeon 100002995 minimum required level 17 to 96",
++  "source_sha256": "efdfef76c25040b0695c33f6773747a3e7ec64d1c384ab1a084825c53c149f77",
++  "edit_sha256": "942a48234722db6a752a603ad038cc14b17b4dfe0e6b7e6ec763617fc5dd8d94",
++  "mode": "text",
++  "before_raw": "a7842af5a26d056455bceef11178872e064c4265b15764a6b49d5cfdd2fbd4fe",
++  "after_raw": "95c4232c5b08cd7cef5e4fbd67b890dbf8174b189ee43af60c904e0ff4ee3437"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/future_snowmountain.dgn",
++  "action": "dungeon 100002996 minimum required level 17 to 96",
++  "source_sha256": "edff677cb8939085d8dd063e21e419accd3d5bad52985dfe1f3ef72033354140",
++  "edit_sha256": "2da7c6aa6827d930d3fc05d2e38606674e47d0130929ec9f8fed4ce5d0d78920",
++  "mode": "text",
++  "before_raw": "aeb9ee76ddb4c4f40c49f9a73518074a7ad800fba5ff81184d97d5c35dbb241d",
++  "after_raw": "c8fa51063a421588923698362a389ed2624f96a3e85958783b825f8bba2720ef"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/future_icecave.dgn",
++  "action": "dungeon 100002997 minimum required level 17 to 96",
++  "source_sha256": "bb5ea01463306a3b3ad0feb286d6a04c4202da3375876bc38a4ff761c4f8f094",
++  "edit_sha256": "41153cb8d53f3413256a221344bb512bc97f297e9dafd0b828f989549c775248",
++  "mode": "text",
++  "before_raw": "644f138df3430e26aaa348516c46db44051fa2a9b54bb73e4bc55b79b7509e9e",
++  "after_raw": "b8025117808dc339bf5d5f59a6764ff16b8873f6b9391f06859c9db3565675c9"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/farming/future_epicroad.dgn",
++  "action": "dungeon 100002998 minimum required level 17 to 96",
++  "source_sha256": "6a9eb5f420b7d4b9d91659281fefd942f6df117a67a9773abef71510a29f2f37",
++  "edit_sha256": "ac9812347b1550f5af98b73918f419f4002efe82bed7115052612b2864aa3222",
++  "mode": "text",
++  "before_raw": "07610c5c2b2839eaaee8bf0cfcacd3e2095dc440cc4b3573e76393490d137490",
++  "after_raw": "d085f9e251a4b16ec8d7b5d6b10c85421ee229943618f466f231bc39a72f9b24"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_01.dgn",
++  "action": "dungeon 100002999 minimum required level 17 to 96",
++  "source_sha256": "adcb199be3f4cb7528e821802e62c17ee38933afa4316f933062312cdcbc57d2",
++  "edit_sha256": "5798a4d75f3ee4c582bd4c315d77af32bd524d81e3bd4d695a477a50238638cf",
++  "mode": "text",
++  "before_raw": "aef29bd41145b2c5c25f26562c62cecd0696d8d1d3e412730a126a6348d1d27c",
++  "after_raw": "b1b8cdc790dc3a92fdba9ce329ecdda2954751a1eeb6fc5442b988de9ef6d4c0"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_02.dgn",
++  "action": "dungeon 100003000 minimum required level 17 to 96",
++  "source_sha256": "3a07532e56225f7abec91e148cac6affbebbddd556e8986e502715c11f20ebd8",
++  "edit_sha256": "9ea941556ab16baa6f06134608340a7f6e9a50952bb34de989d9ab1ff330885a",
++  "mode": "text",
++  "before_raw": "2e7ccc0b32519c219e9c1099ad63e1cc3eff288d39312993cdf07e80aec3f94c",
++  "after_raw": "a2af65b3fc80964ab759097491be70e905b0de61356226a995237d1b7c3a4e34"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_03.dgn",
++  "action": "dungeon 100003001 minimum required level 17 to 96",
++  "source_sha256": "ccf7b089786bded3c6a9fd9b857143d7ec526bbd79955d5e41443aab70666cb6",
++  "edit_sha256": "6b56f00edb4cf6b6bf1c0cee5fc3be3f63de8fc66c6ae66d508f9c8566941ed7",
++  "mode": "text",
++  "before_raw": "50fc97b6447ec005423d4ec0d5fef12486854700def3049b802858d3072a0e4e",
++  "after_raw": "765b24f68363013e60c3cf6f8ab15a3270a24718a01a98e6df72ac75b8f646ea"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_04.dgn",
++  "action": "dungeon 100003002 minimum required level 17 to 96",
++  "source_sha256": "eb8a0c2fd6b585fc0e31fcf0131ca7a4388172b0235bd51dbbbe275c4fcd0705",
++  "edit_sha256": "cba3d5f42a669ce7b5ebdf5c9c7c25ce3cf7ac627a7d91eda86fc2da03fbdb59",
++  "mode": "text",
++  "before_raw": "a4ecaf8f0e7f937a0ea93caf56a49ec64ba17db686271e3dba26212c2cb93b62",
++  "after_raw": "5d6bd329c0f89f8ae26ceb36d0fb8fb38428c3e7c2a0cf59a10eac60658db13c"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_05.dgn",
++  "action": "dungeon 100003003 minimum required level 17 to 96",
++  "source_sha256": "dcadc93a879ec7f621bdfa8d0cbc5379ed01d0512c6c6d7a142d9b47ff3a0bfa",
++  "edit_sha256": "a8c8ac04c8a38efec051a8ad9144457bc339afa7fcc658b267998bc5db79e2b1",
++  "mode": "text",
++  "before_raw": "515dccee80b2dc6def82166586e05bf27827b904798ca8175a67feab5237ae9a",
++  "after_raw": "2d0dc27bbef4a410bf319863844d311d41b52ace4682413eb6448eecf739be4c"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_06.dgn",
++  "action": "dungeon 100003004 minimum required level 17 to 96",
++  "source_sha256": "6fd212bbb0d79272205f0f34d765a6e77208899d9bbb3294b7cd4bf44a16cc12",
++  "edit_sha256": "8bd5836e3b01c176e331010bc8c845079e22cdff79e4cd1ff7eefe9256d71868",
++  "mode": "text",
++  "before_raw": "207dc4416637b18667ae1791d065ab64e4d6cf14ce3be97455fea5f2014e406b",
++  "after_raw": "59dfe0881057d5a44a0be19891b01641cbaec012c7df8435c08e3c9f01e71a1a"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_07.dgn",
++  "action": "dungeon 100003005 minimum required level 17 to 96",
++  "source_sha256": "08361e7b917481d7820bbc15dc481e31302b99bda6d0842cd1209e7170d1c799",
++  "edit_sha256": "0791dadc3f1eb653aba4852a93ccfbe8a4b0e48391e3718b7325db707ea705e4",
++  "mode": "text",
++  "before_raw": "c7f70bd2fe9ee8c43c7bc9669b5416e0438905cb0e2a8402b8bc35dfdcafc2b9",
++  "after_raw": "afeee98f59d3e95060d28c684e5fd02c4c3a7f27bd720fc6cd4a2d3b04c69ece"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_08.dgn",
++  "action": "dungeon 100003006 minimum required level 17 to 96",
++  "source_sha256": "488cdbb13ea678df80f274814e845e14207dcfa077284d5d718ea000e6522d72",
++  "edit_sha256": "67a4ab27c2cd72f6aa3e94a931a827ce643affd1e312ebd654511821d891ac7f",
++  "mode": "text",
++  "before_raw": "140408894646b85de8db2c67077390404e0581200565bce7b4978264ca3abdd6",
++  "after_raw": "ee50c7f0f9064bec90881b1fedd10d4d48c031ce425ebd1fe0c7150a74c0a633"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/presant_snowmountain_storyfail.dgn",
++  "action": "dungeon 100003007 minimum required level 17 to 96",
++  "source_sha256": "8d4e1d8847fb2df793fe30afc6fae0fb2f8d7620229713108513147ded42e5ed",
++  "edit_sha256": "a85798b642cb08373ef8325ff1a9dabbefef2a673bc961dbd37e33e34e657dd2",
++  "mode": "text",
++  "before_raw": "5129f43ff05b9cdcd71259abd49a28153ad0473f40b09f9db968c2b9e4cda126",
++  "after_raw": "44348f76ef660bf1f45cd51f855becbb338bd83b1b9189cd663012c105be497c"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/presant_icecave_storyfail.dgn",
++  "action": "dungeon 100003008 minimum required level 17 to 96",
++  "source_sha256": "d4a7c4cdd8e4982ec7c5c21af827510e2208cea94c62c5c64c21e93f8e7d5963",
++  "edit_sha256": "a3a76033915ffa104528c59bf0c55b73032a0c319a3cadbba0a9b62d6e799744",
++  "mode": "text",
++  "before_raw": "20f136c9be4ff022b04e215cb398c0b17a252152cf0413149017819370116d05",
++  "after_raw": "04017ec4c64e0a8082526a208079ef48f88778ee7b7de814dcaf6b5d56dc1fa6"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/presant_epicroad_storyfail.dgn",
++  "action": "dungeon 100003009 minimum required level 17 to 96",
++  "source_sha256": "17da02b974cbbe70ec7bdc65b7a87d54f7bd1f4ad8ea6af30cdedd813c2edfc3",
++  "edit_sha256": "707c7c837b62ad50fef792d3484510d31b7b2dcb9cb291edab860fa0e8085378",
++  "mode": "text",
++  "before_raw": "9815552adf1ad20bfca9bb45fcf94fba6cef7911ec8302c541030207631942b1",
++  "after_raw": "c10e48c29f921b6022c5f4bcca66f56d1a66822709920cf335df902cc5d61020"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/past_snowmountain_storyfail.dgn",
++  "action": "dungeon 100003010 minimum required level 17 to 96",
++  "source_sha256": "564fae20504f3dafcfdf36878de1f9285e8d16663a97eb92ce792bf595ff5583",
++  "edit_sha256": "eb69cba768e59a6ee549514d9a37f7bc564531c234071cd79bc7dc23cf54bbd1",
++  "mode": "text",
++  "before_raw": "a7346249c2f27c9b79884482b7db32852ef7466e3ea9e613464084e1d556919d",
++  "after_raw": "d5a704edeeaabd19e33a0fc24a94be97e7c2397f8d76d56ac9f0bcc2ba1e8be2"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/past_icecave_storyfail.dgn",
++  "action": "dungeon 100003011 minimum required level 17 to 96",
++  "source_sha256": "24aff2037e38f5b3011c844e931eaa396fd0417433bf2bbd30a065f6c472ff9f",
++  "edit_sha256": "46a69b97053b98c49eb38f4b38176efd659478decb6fbd778022b5ae98d33a21",
++  "mode": "text",
++  "before_raw": "4694835d6a55d99653847e74fadb03dadd3adad0dbc6aba07ae1f8c71bb493ee",
++  "after_raw": "6c24ba66a8e549d96176205a51a57b15995f8520579aebbcba391ad315708967"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/past_epicroad_storyfail.dgn",
++  "action": "dungeon 100003012 minimum required level 17 to 96",
++  "source_sha256": "efdfef76c25040b0695c33f6773747a3e7ec64d1c384ab1a084825c53c149f77",
++  "edit_sha256": "942a48234722db6a752a603ad038cc14b17b4dfe0e6b7e6ec763617fc5dd8d94",
++  "mode": "text",
++  "before_raw": "a7842af5a26d056455bceef11178872e064c4265b15764a6b49d5cfdd2fbd4fe",
++  "after_raw": "95c4232c5b08cd7cef5e4fbd67b890dbf8174b189ee43af60c904e0ff4ee3437"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/future_snowmountain_storyfail.dgn",
++  "action": "dungeon 100003013 minimum required level 17 to 96",
++  "source_sha256": "edff677cb8939085d8dd063e21e419accd3d5bad52985dfe1f3ef72033354140",
++  "edit_sha256": "2da7c6aa6827d930d3fc05d2e38606674e47d0130929ec9f8fed4ce5d0d78920",
++  "mode": "text",
++  "before_raw": "aeb9ee76ddb4c4f40c49f9a73518074a7ad800fba5ff81184d97d5c35dbb241d",
++  "after_raw": "c8fa51063a421588923698362a389ed2624f96a3e85958783b825f8bba2720ef"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/future_icecave_storyfail.dgn",
++  "action": "dungeon 100003014 minimum required level 17 to 96",
++  "source_sha256": "bb5ea01463306a3b3ad0feb286d6a04c4202da3375876bc38a4ff761c4f8f094",
++  "edit_sha256": "41153cb8d53f3413256a221344bb512bc97f297e9dafd0b828f989549c775248",
++  "mode": "text",
++  "before_raw": "644f138df3430e26aaa348516c46db44051fa2a9b54bb73e4bc55b79b7509e9e",
++  "after_raw": "b8025117808dc339bf5d5f59a6764ff16b8873f6b9391f06859c9db3565675c9"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/future_epicroad_storyfail.dgn",
++  "action": "dungeon 100003015 minimum required level 17 to 96",
++  "source_sha256": "6a9eb5f420b7d4b9d91659281fefd942f6df117a67a9773abef71510a29f2f37",
++  "edit_sha256": "ac9812347b1550f5af98b73918f419f4002efe82bed7115052612b2864aa3222",
++  "mode": "text",
++  "before_raw": "07610c5c2b2839eaaee8bf0cfcacd3e2095dc440cc4b3573e76393490d137490",
++  "after_raw": "d085f9e251a4b16ec8d7b5d6b10c85421ee229943618f466f231bc39a72f9b24"
++ },
++ {
++  "file": "dungeon/levelacc/blackchurch/landofmemory.dgn",
++  "action": "dungeon 100003018 minimum required level 95 to 96",
++  "source_sha256": "b70eadb8a68697c303d3586e88a7c9cf3c293b6d0023341dcbf9515b3f7928f1",
++  "edit_sha256": "a6b1db2f460922b9dca7c03dee5d39ac83a7e963b133344348aaea352e63edec",
++  "mode": "text",
++  "before_raw": "c5031a44c9d293b19fb86754ec97b6e930af502f454ca6d951008f2fef37c839",
++  "after_raw": "f919bb880e37d1d568010b3f1cb5a0f65c8586be2ab694bf62f533a508624f3c"
++ },
++ {
++  "file": "live/event/kor/2022/0113_spacetime/dungeon/story/spacetime_story_cookie.dgn",
++  "action": "dungeon 100003040 minimum required level 17 to 96",
++  "source_sha256": "48be0d4fdb82b153b238fca05f7e2b1b0f2ad0f11d356f1668a7e36c5d7dc02a",
++  "edit_sha256": "b34ba6270a5848030c16177cd9fec2c28255674ad6b66f4bbb1696e57b7bdc48",
++  "mode": "text",
++  "before_raw": "e7fb21bd4c438719ed31c3716f5b066460ca5f7cd480549623d621a3b887885e",
++  "after_raw": "4825e70795e0f899acb9f8962150ba5885fdebec3563812a7f72abfb891b713d"
++ },
++ {
++  "file": "contents/2022/elvenmere/dungeon/elvenmere.dgn",
++  "action": "dungeon 100003126 minimum required level 17 to 96",
++  "source_sha256": "88e851ab2775701d6284a08fc8f535fdab6558da613ceb93cac8ad27400572cf",
++  "edit_sha256": "8da6437f5fa7ae13bae220225dcd0926f00a51fbb32eeb0cb8addb8c9b4625a3",
++  "mode": "text",
++  "before_raw": "ddd781a45df17abd74eb4de85000d8139c39de8268120fd3da1c0432c55f59b2",
++  "after_raw": "bc34f82a06cf1184a5c5abeb2af90b24ecc5af666b928d8df057e34bbf47f59b"
++ },
++ {
++  "file": "dungeon/kcontents3/blackchurch/landofmemory.dgn",
++  "action": "dungeon 291100426 minimum required level 94 to 96",
++  "source_sha256": "04594092e1b544cd4f23bdd7b8bfc84588e051a167cd71b98adb0c8c92d0324c",
++  "edit_sha256": "75bfccbe48b85fe8e68c226d2e8c1f7697a316dfd165ab656b605ed4409a55f2",
++  "mode": "text",
++  "before_raw": "a75ce8ec2a4353d807e18feca1bdd8cdeaaf25d52040e62e2ed60d9419fabf79",
++  "after_raw": "c76513dfe56a11e7b79873ae6f177ee7e1fa7880c818619c211f786658d83ba9"
++ },
++ {
++  "file": "dungeon/kcontents3/blackchurch/bottomlessmine.dgn",
++  "action": "dungeon 291100427 minimum required level 94 to 96",
++  "source_sha256": "28508be4baea15fb88250b5a353e39a42125b372d5f521c9e73bf41b82667b40",
++  "edit_sha256": "d301d52f64b34d99a09dd98df27fef4dec1466952d52f04066bbf9ee3e9b7678",
++  "mode": "text",
++  "before_raw": "47a8e5fe7a885639759b00af3408f49970efd6456ef9d392675aa81b89a422fd",
++  "after_raw": "4281c8707bd441852325575a3bcadd54726b8286215247674e25ace46d7e5853"
++ },
++ {
++  "file": "dungeon/kcontents3/blackchurch/basementofpain.dgn",
++  "action": "dungeon 291100428 minimum required level 94 to 96",
++  "source_sha256": "b9c86cf7f0a876c90c6fd082062067bd335cc0b65439b6b32cb3a38c9338cf1e",
++  "edit_sha256": "2860573de7e5562b4156fe81f80427642da97c6b3c7227a7f6e7e362c031be98",
++  "mode": "text",
++  "before_raw": "c77adf5c69745a1c8e67e6815b396d89a3868f9ab3ee9c0cea23172876850eb6",
++  "after_raw": "16c657670099827bc376aa0a06566c8c09f011283ae3157e6a2242942346f085"
++ },
++ {
++  "file": "dungeon/kcontents3/blackchurch/blackshrine.dgn",
++  "action": "dungeon 291100429 minimum required level 94 to 96",
++  "source_sha256": "cc1288d7c8fd372499206cd801e030ec0260993a4a67d36d6d12396bcca757ba",
++  "edit_sha256": "10bd7a839671302cefdceeb05a824fbc3498fbe68af9d9d19b00233a3b58d1e2",
++  "mode": "text",
++  "before_raw": "a29a192416766c3b4f88dad7b04402c6a9926a2d605c346904682df3f05f4e08",
++  "after_raw": "c6614b67593e99fcf33d440938acb7c67b89f4b4f86baaa25842351868ed226a"
++ },
++ {
++  "file": "dungeon/kcontents3/oculus/deepgranflores.dgn",
++  "action": "dungeon 291100431 minimum required level 95 to 96",
++  "source_sha256": "8d47982f6507208dcfac2c7a4a8f2344483e9c646e144db3aafb1c931d7276f1",
++  "edit_sha256": "9c2324a207cd457d974afea78319833e62b13977fb1bc63528eff981f2960bbc",
++  "mode": "text",
++  "before_raw": "ec83a7dee3febc29a9fc717c69bb507a8787e5c50bf24f79c2eb9b1c72e443e4",
++  "after_raw": "fa71b2d2a85a6f34acb6d222c2f4caef6a0dbb0bec8d7f7445f928d6002e92e3"
++ },
++ {
++  "file": "dungeon/kcontents3/oculus/caveentrance.dgn",
++  "action": "dungeon 291100432 minimum required level 95 to 96",
++  "source_sha256": "83a5f24e1e694e9f0fbf179649aa03a3ab23e76f8f6503cae8564c3b3bf62b8f",
++  "edit_sha256": "925df5686f02baef955dbc498e260657ef830d4b8dfadbbaf1629e6aefa2850f",
++  "mode": "text",
++  "before_raw": "c26c7e55919584999bc15ac47f3dc412ea7ccfb45706980e90d3424642a52643",
++  "after_raw": "518fe47ce29c85347fe72110592655180f33fb31ec7abfdecc3e102da71ef6a8"
++ },
++ {
++  "file": "dungeon/kcontents3/oculus/abyssalskycastle.dgn",
++  "action": "dungeon 291100433 minimum required level 95 to 96",
++  "source_sha256": "16ce9e0373f3f180d03ee042307bad2f4f9bf6d9bd7db8a711333c50fbda17ea",
++  "edit_sha256": "2c8fed85ea60b8b99e55fa3610e7dc05cfb7ad0edf1784ea380ee756c03ceeb1",
++  "mode": "text",
++  "before_raw": "a850f950c6c830f337ec66241ab824cef10c369068899e98185730dd3a84a623",
++  "after_raw": "46ec744193b9ebc6f3beb3649f85bd6bb87801d1d4d74e0d90dbca6bcc27ddfd"
++ },
++ {
++  "file": "dungeon/kcontents3/oculus/theoculus.dgn",
++  "action": "dungeon 291100434 minimum required level 95 to 96",
++  "source_sha256": "baae88e205091c6375102252e45f42726a04cfa429273b5fd4bc56207f83ff00",
++  "edit_sha256": "266049b083030cf4e1421aefb9cedaa27569a0a92de7bdb25608bba2cd46b62b",
++  "mode": "text",
++  "before_raw": "874aed55dc8bc9da2e18a40a6e1842962cb999e6587cf957270da85049c21838",
++  "after_raw": "69e48c14ea436ebcb443f42b4d429f3fbf84c64a519742873acede2df344e8ea"
++ },
++ {
++  "file": "dungeon/gcontents/200618_miangdevilpalace/chn_miangdevilpalace_story_quest_400000186.dgn",
++  "action": "dungeon 400000186 minimum required level 95 to 96",
++  "source_sha256": "c42cae18b4aa71d7a5e3139f1fd3f76843d85ec48e9058203b62564609375e15",
++  "edit_sha256": "3ac4e28cab7a91c0c1879954eb0fca37129536b41f8fe1b667209996bfc06bbf",
++  "mode": "text",
++  "before_raw": "d26b7f4fee0380cc2dc69247b69ae2d3ff0386228f1d0f3bea9de25cdd13fc69",
++  "after_raw": "438d11c98d71a56dfb86f0c1514135561d211d9eb7ace8a8144a321a63e828ee"
++ },
++ {
++  "file": "live/event/chn/2023/0420_dnf_x_gg/dungeon/guilty_gear_pvp_00.dgn",
++  "action": "dungeon 400002153 minimum required level 17 to 96",
++  "source_sha256": "4905ddd98b67c21d9af97d07081c91791e295929258771b7573ff510b36d473f",
++  "edit_sha256": "b96ec0578a04f20f6e282dd47cfd8d75f74d0de58b505d0687bdf975e49ba4e0",
++  "mode": "text",
++  "before_raw": "1f4140806286d924a848a352dcae629bfdc7b35a651e780434ccaf9e906e619b",
++  "after_raw": "c1703b2983a93a065edf79dea85769e7a961dbe2a1f4e86ca61f5d8035fb9534"
++ },
++ {
++  "file": "live/event/chn/2023/0420_dnf_x_gg/dungeon/guilty_gear_pvp_01.dgn",
++  "action": "dungeon 400002154 minimum required level 17 to 96",
++  "source_sha256": "6754c99cef201b4bffb867b34c391158c4152ddb78368f61af67afb6c5cec826",
++  "edit_sha256": "8096da76da64fd4eeb41b5e193da6c340f9c69003866d2819fbc9a1452cbc93b",
++  "mode": "text",
++  "before_raw": "d7193e7b27a2132607728c41a655801d94cf44e09cb308f9c359b8015d5f6a06",
++  "after_raw": "6f404a4be5b2112013955804987c21658ffaa52b96084632dcaf31eb7f6985cf"
++ },
++ {
++  "file": "live/event/chn/2023/0420_dnf_x_gg/dungeon/guilty_gear_pvp_02.dgn",
++  "action": "dungeon 400002155 minimum required level 17 to 96",
++  "source_sha256": "602aba8e62033d103566a0e27ca393c1254401584ffa257fd4c69a76979da787",
++  "edit_sha256": "c1e69a939353898e5c029c1314d6d782c22be0e075bfd27db8c0c61306a978a4",
++  "mode": "text",
++  "before_raw": "f549d2ae1230f3ad8e4022e113f793393d69d116787808127c81699c29866b32",
++  "after_raw": "a1d2bf831d992ac6905fef93e17b4bbf9d414897d7cd061fc0e200e33962b3d2"
++ },
++ {
++  "file": "live/event/chn/2023/0420_dnf_x_gg/dungeon/guilty_gear_pvp_05.dgn",
++  "action": "dungeon 400002158 minimum required level 17 to 96",
++  "source_sha256": "855ccb390fcf8ab92bca04c3e5c891bbd29da369c6c3bfb4e82edf2c7b5255ee",
++  "edit_sha256": "b3d0b36ccec30138e550c3a72ffcdac206ba41c2ed85432826741fafe6474579",
++  "mode": "text",
++  "before_raw": "c66c11de09e7f2cb3f8ccb22819f81995340aa9b25f26ece8164d2c0dfa8c87e",
++  "after_raw": "304f757064b84728aeed28ff86cc8588bbec481fbc323c9852dbf95d723f770e"
++ }
++]

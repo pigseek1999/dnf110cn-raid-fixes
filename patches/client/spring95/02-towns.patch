@@ -1,0 +1,97 @@
+diff --git a/02-towns.json b/02-towns.json
+new file mode 100644
+--- /dev/null
++++ b/02-towns.json
+@@ -0,0 +1,92 @@
++[
++ {
++  "file": "town/chesttown.twn",
++  "action": "town 80 min level max(old,96)",
++  "source_sha256": "145fdbbcf827b2a03cd7e16a3feaca7cd8cf69f7303d559fa57a94197f3b53b9",
++  "edit_sha256": "79374c99f048b398a3eaf5bbff1cfe42b87016d57112b647f2005b679862a58d",
++  "mode": "text",
++  "before_raw": "7ce2146e790718b98c379cda6d805156335b8fc0b26476986f53eac3372cc670",
++  "after_raw": "a6837ae2cef631086234873fb15378d24fc9d44f5c0414939abcab62eca6b13e"
++ },
++ {
++  "file": "town/episode_room_for_memory.twn",
++  "action": "town 82 min level max(old,96)",
++  "source_sha256": "e9b8984bf5df87fc9231b8f77da4191ee22332ceb00ab2be22b66c0b525959d8",
++  "edit_sha256": "00d316b72da6c7218376b2a933126409971b8214019a201ca741123299c8177f",
++  "mode": "text",
++  "before_raw": "95c1c48ccd9ee94a8deb6bfcbd0a4edb8af2bb60dbeac1e1b69c6fcea8fe6c49",
++  "after_raw": "02ddd7f55195c6e2ed1dab402fb60e5eb2907e6b6252025aac2d94182c693108"
++ },
++ {
++  "file": "town/2021_aradranger_town.twn",
++  "action": "town 95 min level max(old,96)",
++  "source_sha256": "01a3dd8ec2818d89188af547a34de4d8c082b9457ff30f5b2e6a4a915dc513da",
++  "edit_sha256": "da9ffd37ce4d357357c4b7a2521f0c61db1b5e8b199566cfbe81fb9ef1e392ba",
++  "mode": "text",
++  "before_raw": "9f2e3968120f670df7de8f282164842e1807ee70d95277add74c4e8d5a99eb31",
++  "after_raw": "221367dd0dd4d440f56ac7dfcb03006927e17f9ad9dc7583ba93cc6d83325c9e"
++ },
++ {
++  "file": "town/bookofgenesis.twn",
++  "action": "town 134 min level max(old,96)",
++  "source_sha256": "2d89b0a11d8bff11d0bc7af1b1c264475c43153f4a33f319b22d07244bc36937",
++  "edit_sha256": "9a18735063d5ffa4ff8e74c8da6b54130915c3654f55bae6e9c9aa788dcb2a8c",
++  "mode": "text",
++  "before_raw": "20d3d40666aaed851e23376abb20709e6bc263918dffc3d2adf7a8bbca2f600d",
++  "after_raw": "9d9a8329591bf88d5437e6909d8616b7ad3922a5bc52c9bd315596cce0515feb"
++ },
++ {
++  "file": "town/dungeonandlifetown.twn",
++  "action": "town 136 min level max(old,96)",
++  "source_sha256": "f8200eca06326d684f4cdc2cede426bc1b5e89be62bee9d9d530d7a3ce1f3970",
++  "edit_sha256": "8784c39f7da6c84703da91f96eef96b8e681810b58417197c06c57b74c0c1050",
++  "mode": "text",
++  "before_raw": "9fe4530259f0b64d621e276da18f7b92079ac8bf69ec42c07b2726feaf942bc5",
++  "after_raw": "d21a9859b6296961c2c242ee1614cdb21931dca2f012d074a08271d76a86dc8b"
++ },
++ {
++  "file": "town/noblessecode.twn",
++  "action": "town 141 min level max(old,96)",
++  "source_sha256": "52140698336e79a2f0465472c86c16598fce514dfca235a0ddf81cf59d3a253b",
++  "edit_sha256": "b3bc7db2ee6c121f10dfb8721b8d26461ece63c7f87fabddc5ec39f7062edd5e",
++  "mode": "text",
++  "before_raw": "34a403a904383cb8ef2c725a4f8645b31e4064b68d30f981256c73aa2c2d4086",
++  "after_raw": "975b51a25ac9581ab1e03389de86649a2622c7b434fe1861cf045010654e7850"
++ },
++ {
++  "file": "town/dungeonandlife_landmark.twn",
++  "action": "town 150 min level max(old,96)",
++  "source_sha256": "38cb97bcdc6b528b65a56af11217deb93e01640afc258d6b4b6f640a9e287213",
++  "edit_sha256": "57ef1bf2c4bd45fee3e07c4e956789c44864d608f66b9da683f8d7eb3d688f92",
++  "mode": "text",
++  "before_raw": "fa13c6a575fb6fbd6f58a46cc5af118b03ff32f5c3dcde090ad528df42f61db5",
++  "after_raw": "db6cf648a0c0c6a41a33bacc2fcfc74a4a87bfeccf79a1ded0a98401f288432d"
++ },
++ {
++  "file": "town/chn_15th_summer_event.twn",
++  "action": "town 179 min level max(old,96)",
++  "source_sha256": "7273647747234c1188056d5081975a4c563e5c86238d956e35a4898dff4f252e",
++  "edit_sha256": "97f4c088a6606cb737d815346d2b1f0fe2d91e1495962101f57ae01b9d9810a3",
++  "mode": "text",
++  "before_raw": "26b8eec02bed410cbafe5833b4eb37ef4bbe464322646aef63e07192070e276e",
++  "after_raw": "28e19d7532a19f92458f3d6f5b59c9f5fe9ef02e13378e08f498aa3794a56f29"
++ },
++ {
++  "file": "etc/seriaroom/seriaroomwarpinfo.etc",
++  "action": "omit closed towns and five unindexed destinations",
++  "source_sha256": "5ea0ff143b10e67a102d04de536999739de61df56cc53d86185c8ba087e76777",
++  "edit_sha256": "088b00416f38d5c7ed8f5812e7c0c6757c6558b2e904cb5d64a1d5c13e03c04b",
++  "mode": "text",
++  "before_raw": "1b1ce4911e598847608ad3ad974d96726cce4e538e03e2a9b01dba0be9e29f1a",
++  "after_raw": "29b470f8b7226fc57fc5aa96c54256d80f67336dd5d4b7b2269980af2d54b47a"
++ },
++ {
++  "file": "etc/airshipportalinfo.etc",
++  "action": "omit portal regions with open level above 95, retain original slot identity",
++  "source_sha256": "cc7761aed5cbb96a78f2198f2da8e63c5b6865ee985c6820dfb7c40f680920ca",
++  "edit_sha256": "cc756ed630bd1d94a25d9151fdc9779e483642007ceab57afc5c8706a5b50142",
++  "mode": "text",
++  "before_raw": "375f4e1efbcc2b0280ae11739eebfc4f3ccfc808ef5bdee6c14549a871997162",
++  "after_raw": "84c8306ec5f50f5eefa5e7c6070c1271db7c71aa25446be6c9479d9c95093d43"
++ }
++]

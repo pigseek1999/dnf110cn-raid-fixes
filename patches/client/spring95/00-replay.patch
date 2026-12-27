@@ -1,0 +1,154 @@
+diff --git a/replay.py b/replay.py
+new file mode 100644
+--- /dev/null
++++ b/replay.py
+@@ -0,0 +1,149 @@
++"""Rebuild the cumulative changes.tsv from same-version CLI exports. Never writes an archive."""
++from pathlib import Path
++import hashlib,re,json,sys
++if not __debug__:raise RuntimeError("Run without -O")
++ori=Path(sys.argv[1])
++out=Path('edited')
++limit=int(sys.argv[2]) if len(sys.argv)>2 else 5
++if not 1<=limit<=5:raise ValueError(limit)
++blocks={i:json.loads(next(Path('.').glob(f'{i:02d}-*.json')).read_text(encoding='utf8')) for i in range(1,limit+1)}
++spec={r['file']:r for items in blocks.values() for r in items}
++def sha(b):return hashlib.sha256(b).hexdigest()
++if not ori.is_dir():
++ Path('paths.txt').write_text('\n'.join(p for p,r in spec.items() if r['mode']=='text')+'\n',encoding='utf8')
++ print("Export paths.txt as script files. For step 4+ also extract string/quest.chn.str as string/quest.chn.str.raw.")
++ raise SystemExit(0)
++lookup={}
++skills=[];shops=[];towns=[];quests=[];qs=[];ds=[]
++for p,r in spec.items():
++ f=ori/(p+('.raw' if r['mode']=='raw' else ''))
++ b=f.read_bytes() if r['mode']=='raw' else f.read_text(encoding='utf8').encode()
++ if sha(b)!=r['source_sha256']:raise ValueError('input drift '+p)
++ a=r['action'].split()
++ if a[0]=='job':skills.append([a[1],a[3],None,None,a[6],p])
++ if a[0] in ('shop','town','quest','dungeon'):
++  i=int(a[1]);{'shop':shops,'town':towns,'quest':qs,'dungeon':ds}[a[0]].append(i)
++  lookup[('itemshop' if a[0]=='shop' else a[0],i)]=p
++ if a[0].startswith('Q'):
++  i=int(a[0][1:]);quests.append(i);lookup['quest',i]=p
++def path(k,i):return lookup[k,i]
++def get(p):
++ return (ori/p).read_bytes().decode('utf-16-le') if p.endswith('.raw') else (ori/p).read_text(encoding='utf8')
++
++def change(p,t,reason):
++ if get(p)==t:return
++ r=spec[p.removesuffix('.raw')]
++ raw=p.endswith('.raw')
++ if not raw:t=t.replace('\r\n','\n')
++ b=t.encode('utf-16-le' if raw else 'utf8')
++ if sha(b)!=r['edit_sha256']:raise ValueError('unexpected output '+p)
++ (out/p).parent.mkdir(parents=True,exist_ok=True)
++ (out/p).write_bytes(b)
++ mods[p]=r
++def flush(step):
++ if set(r['file'] for r in mods.values())!=set(r['file'] for i in range(1,int(step[:2])+1) for r in blocks[i]):raise ValueError(step)
++ Path('changes.tsv').write_text(''.join(f"{r['file']}\t{(out/p).resolve()}\t{r['mode']}\n" for p,r in mods.items()),encoding='utf8')
++ print(step,len(mods))
++ if int(step[:2])==limit:raise SystemExit(0)
++mods={}
++for r in skills:
++ if not r[0].isdigit():continue
++ p=r[-1];s=get(p);needle=f'[required level]\n\t{r[4]}\n'
++ assert s.count(needle)==1
++ change(p,s.replace(needle,'[required level]\n\t95\n'),f'job {r[0]} skill {r[1]} required level {r[4]} to 95')
++assert len(mods)==134
++flush('01-skills')
++narea=0
++for i in towns:
++ p=path('town',i)
++ def area(m):
++  global narea
++  a=m[0]
++  if i==40 and m[1]!='8':return a
++  narea+=1
++  if '[need level]' not in a:return a.replace('[/area]','[need level]\n\t96\n[/area]')
++  return re.sub(r'(\[need level\]\n\t)(\d+)',lambda v:v[1]+str(max(96,int(v[2]))),a)
++ t=re.sub(r'\[area\]\n\t(\d+)\n.*?\[/area\]',area,get(p),flags=re.S)
++ change(p,t,f'town {i} min level max(old,96)'+(' area 8 only' if i==40 else ''))
++p='etc/seriaroom/seriaroomwarpinfo.etc'
++def warp(m):return '' if int(m[1]) in [47, 65, 79, 80, 81, 82, 83, 85, 92, 93, 94, 95, 97, 98, 125, 126, 129, 134, 136, 137, 139, 140, 141, 143, 144, 146, 150, 152, 156, 157, 160, 161, 162, 166, 168, 169, 170, 174, 175, 176, 177, 178, 179, 182, 183, 187, 189, 196, 130, 131, 132, 133, 142] or (m[1],m[2])==('40','8') else m[0]
++s=get(p);t=re.sub(r'\[warp town\]\n\t(\d+)\t(\d+)[^\n]*\n',warp,s);print('warp',s.count('[warp town]'),t.count('[warp town]'),narea)
++change(p,t,'omit closed towns and five unindexed destinations')
++p='etc/airshipportalinfo.etc'
++s=get(p)
++def route(m):
++ a=m[0];v=re.search(r'\[open level condition\]\s+(\d+)',a)
++ return '' if v and int(v[1])>95 else a
++t=re.sub(r'\[portal region\]\n.*?\[/portal region\]\n',route,s,flags=re.S)
++print('air',s.count('[portal region]'),t.count('[portal region]'))
++change(p,t,'omit portal regions with open level above 95, retain original slot identity')
++# Native channel guards are kept, avoiding use of default unlocked conditions.
++flush('02-towns')
++
++for i in shops:
++ p=path('itemshop',i)
++ keep={1106,1107,1108,1112,1113,1114,3033,3034,3035,3036,2680313,2680314,2680328,2680329} if i==15 else {3137,3141,3146,3150,3155,3160} if i==100000694 else set()
++ def tab(m):
++  a=[x for x in m[1].split() if int(x) in keep]
++  return '[item list]\n'+('\t'+'\t'.join(a)+'\n' if a else '')+'[/item list]'
++ s=get(p)
++ t=re.sub(r'\[item list\](.*?)\[/item list\]',tab,s,flags=re.S)
++ assert set(map(int,re.findall(r'\d+',' '.join(re.findall(r'\[item list\](.*?)\[/item list\]',t,re.S)))))==keep
++ change(p,t,f'shop {i} restrict item list to '+(','.join(map(str,sorted(keep))) or 'empty'))
++p='etc/(r)cerashop.etc'
++s=get(p)
++a=s.split('[avatar]')[1].split('[/avatar]')[0].split()
++assert len(a)%6==0
++rows=[a[i:i+6] for i in range(0,len(a),6)]
++perma=[r for r in rows if r[2]=='3' and r[3] in ('0','1') and r[4:]==['0','-1']]
++print('avatar',len(rows),len(perma))
++assert len(perma)>1000
++keys=re.findall(r'^\[([^/\n].*?)\]',s,re.M)
++def category(m):
++ k=m[1]
++ if k=='avatar':b='\t'+'\t'.join(sumrows)+'\n'
++ elif k=='shop button list and sequence':b='\tavatar\n\texit\n'
++ elif k=='category event tag':b='\t0\t0\n'
++ elif k in ('gift disallowance','not stackable buy','buy restrict item','buy only cera','buy only cera point','return user buy restrict code'):return m[0]
++ else:b=''
++ return '['+k+']\n'+b+'[/'+k+']'
++sumrows=[x for r in perma for x in r]
++t=re.sub(r'^\[([^/\n].*?)\]\n.*?^\[/\1\]',category,s,flags=re.S|re.M)
++assert '[package]\n[/package]' in t and 'https:' not in t
++change(p,t,'keep permanent avatar models 3/0,1/0/-1 including skin, retain purchase limits, buttons avatar and exit, clear non-avatar sales and promotions')
++flush('03-stores')
++
++f='string/quest.chn.str.raw';text=get(f)
++messages=[
++('你已经见过超时空的裂隙了。这张卷轴，或许能帮你找到下一步。','达到95级并完成二次觉醒，完成超时空之战入场任务或超时空漩涡引导后，找赛丽亚领取卷轴。','请收下这张卷轴。准备好以后，再来找我吧。'),
++('准备好了吗？请把卷轴交给我。','把领悟者卷轴交给赛丽亚。','卷轴上的字迹浮现了。'),
++('真正的考验藏在哈林的裂缝中。','与赛丽亚交谈，了解试炼。','去黎明裂缝吧。记住你战斗时的感受。'),
++('穿过黎明裂缝，直面最后的敌人吧。','前往哈林的黎明裂缝，击败领主并通关一次。','裂缝安静了下来。回去找赛丽亚吧。'),
++('我能感受到你的变化。','返回赛丽亚的房间，与赛丽亚交谈，完成三次觉醒。','欢迎回来，冒险家。愿这份新力量陪伴你之后的旅程。')]
++for i,q in enumerate(quests):
++ p=path('quest',q);s=get(p)
++ t=s.replace('[level]\n\t100\t10000','[level]\n\t95\t10000').replace('[episode town use]\n','')
++ for npc in [100000263,100000385,100000338,100000337]:t=t.replace(str(npc),'2')
++ if i==0:
++  t=t.replace('\t12301\n','\t8682\n[/pre required quest]\n[pre required quest]\n\t8672\n')
++  t=t.replace('[dungeon info]\n\t100000175\t-1\n[/dungeon info]\n','')
++ if q==6422:t=t.replace('100000442','41207').replace('100000194','530')
++ assert '[level]\n\t95\t10000' in t and all(x not in t for x in ('100000175','12301','100000442','100000194'))
++ change(p,t,f'Q{q} level 95 NPC 2, remove episode town dependency'+(' require Q8682 or Q8672, omit old dungeon' if i==0 else ' dungeon 530 map 41207' if i==3 else ''))
++ for typ,msg in zip(('depend','condition','solve'),messages[i]):
++  key=re.search(r'<11::('+typ+'_[^>]+)>',s)[1]
++  text,n=re.subn(r'(?im)^('+re.escape(key)+r'>)[^\r\n]*',lambda m:m[1]+msg,text)
++  assert n==1,(n,key)
++change(f,text,'15 lines: align quest hand-in and directions for Q12313/6420-6423')
++flush('04-awakening')
++
++
++for k,keys,tag in [('quest',qs,'level'),('dungeon',ds,'minimum required level')]:
++ for i in keys:
++  p=path(k,i);s=get(p)
++  m=re.search(r'^\['+tag+r'\]\n\t(\d+)(?:\t(\d+))?',s,re.M)
++  assert m and int(m[1])<=95 and (not m[2] or int(m[2])>=96),(p,m[0] if m else '-')
++  t=s[:m.start(1)]+'96'+s[m.end(1):]
++  change(p,t,f'{k} {i} {tag} {m[1]} to 96')
++flush('05-late-entries')
++

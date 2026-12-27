@@ -20,3 +20,7 @@
 ## spring95-r1 · 2026-12-27 · candidate
 
 [95级成长与入口限制第一批](versions/spring95-r1/README.md) · [记录](records/2026-12-27/21-spring95-r1.md)
+
+## spring95-r2 · 2026-12-27 · candidate
+
+[95双端清理与五步客户端补丁](versions/spring95-r2/README.md) · [记录](records/2026-12-27/22-spring95-r2.md)

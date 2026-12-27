@@ -1,0 +1,160 @@
+diff --git a/03-stores.json b/03-stores.json
+new file mode 100644
+--- /dev/null
++++ b/03-stores.json
+@@ -0,0 +1,155 @@
++[
++ {
++  "file": "itemshop/(r)equipmentshop7.shp",
++  "action": "shop 15 restrict item list to 1106,1107,1108,1112,1113,1114,3033,3034,3035,3036,2680313,2680314,2680328,2680329",
++  "source_sha256": "1d985795910d193e3a94cbf116d6533532046abac16bad810a078b447f8fdfbe",
++  "edit_sha256": "f3d4484bf1f723c8aae8d0b6d8dcc2d191826617b2c4539863d6b0bd72e64054",
++  "mode": "text",
++  "before_raw": "c84e6060ee80b6a42ed47b499d328a846632a6db04fff6e3a136812b30b468f3",
++  "after_raw": "ed6891d0341585ccd294707a379e27dfb65d208c2c5bd040079bfd2d5c10806f"
++ },
++ {
++  "file": "itemshop/event_emilia.shp",
++  "action": "shop 100000034 restrict item list to empty",
++  "source_sha256": "a0d96784405b4a9eab64dcf84b78e90208bfd4197999e97d48dbad545e60750f",
++  "edit_sha256": "3904413c5da229f2ff9ecbe179476c0dbb1030c88ec1f09910d201ce355b77b7",
++  "mode": "text",
++  "before_raw": "eb15515822fcbed04d7146b87d6ec60516d88ab0ea831cb2923ae94b03ddbb97",
++  "after_raw": "be1cd056bb02d42b7cb550375a526447dea170e67914a74b1c8d9d5e798200ac"
++ },
++ {
++  "file": "itemshop/event_npc_19kop.shp",
++  "action": "shop 100000044 restrict item list to empty",
++  "source_sha256": "4faffcb65b07212fa57cc617888db206315e90c4b099265424b8cee5f92f31c4",
++  "edit_sha256": "07fd4f84da254eaf91f469f288dca1cabe0f7d6b51dd6fc268bacff013548736",
++  "mode": "text",
++  "before_raw": "5455e5c4d3a7fd345c550c13f9c3204b2d1c9d02f9b0e642b6d5028722d6c396",
++  "after_raw": "ac423a28da01435e16e52cf3998fc40b7d583a551fb65b738e55efb39ce719c2"
++ },
++ {
++  "file": "itemshop/100000690_security.shp",
++  "action": "shop 100000690 restrict item list to empty",
++  "source_sha256": "b56a6d76b2be211d92d1a66e5ab092f9378366fe2dd9a005d7f9a3d6535c6f9f",
++  "edit_sha256": "9af8c61a48716fcc4d9d6c27ad4d4206c9bb63adb555a739b4f53019f492daaf",
++  "mode": "text",
++  "before_raw": "e3ac0d395022ad0aaeba3b16cdf350cf3fac8c7462767b492a283e904d7bea62",
++  "after_raw": "ccf4aa9b542d469d99b0d083034691dafa262cbcc6b0dca91e1a32fe17192a90"
++ },
++ {
++  "file": "itemshop/100001774_enchant_book.shp",
++  "action": "shop 100000694 restrict item list to 3137,3141,3146,3150,3155,3160",
++  "source_sha256": "eeba37c09dff80e16cfe3e6428dfaf49b5db07943c7a03880c9425edaa3e6780",
++  "edit_sha256": "365ea8ad377505bcd47d63566652e152d296d75f0f8d805e109aa9d07dcfabfd",
++  "mode": "text",
++  "before_raw": "ae22f4fe1b3bbd3ade891b52f75b9c68a8ebfd1079da8167ae9309e9e7023063",
++  "after_raw": "250036397bd0e18ddff625760208f1f91b386337caf393b79abde5ce38c93e39"
++ },
++ {
++  "file": "itemshop/100000788_event_jin_normalchannel.shp",
++  "action": "shop 100000788 restrict item list to empty",
++  "source_sha256": "8539a0c0ecf5afa40f1d8cd8f2d8c5ad5c18f0b6a5022a13aa52f54237e9a5f6",
++  "edit_sha256": "4bae4708f6ee31ff099d7cb5bcb57880ba0d9419a6d0bf5744259cb9a45faa96",
++  "mode": "text",
++  "before_raw": "d2a0372bff2c26083d52bfa609d472f2a930a06fd9c639315ff7df47d544a3df",
++  "after_raw": "ae0f20a125e999e833b9f8fb84d7549cc9c95f36b15e96ba82e45a935238c544"
++ },
++ {
++  "file": "itemshop/chn_weekdengeon_cat_seria.shp",
++  "action": "shop 400000093 restrict item list to empty",
++  "source_sha256": "5b0e8e52bfd83fa021e718160f65d949f8f72c04859934f88675af63f7501448",
++  "edit_sha256": "5e701515e3a253cac894080f6cb155a44ff34b27e4eeeb7481a71e9e56daf4d5",
++  "mode": "text",
++  "before_raw": "9c3ad2bf976dc590dbb141c160b7639273c96a51b4bc386fb6f81a30c759fc43",
++  "after_raw": "138f1e43f37d4ae66647bf62ad84305a649f7ace84982b8bb0674682dbce7e13"
++ },
++ {
++  "file": "itemshop/chn_weekdengeon_bastet_seria.shp",
++  "action": "shop 400000094 restrict item list to empty",
++  "source_sha256": "fa04ecc19795356ace70f7b91068f8957bbf67466103364cd4d1861eae1bb060",
++  "edit_sha256": "f1ac3f4b0e55ee0ae6caa27bd86525a215d55e8604fa7ed0536c3357bb4984c4",
++  "mode": "text",
++  "before_raw": "0d14ca7a8b0e36dcde1b32ad1f7a2cc36d020a11d0eeae40e475e9922845bdcf",
++  "after_raw": "45612a9a7406a8b1af0bf7e986dd2e769f181020cf2c133472251af30712562a"
++ },
++ {
++  "file": "itemshop/chn_godnf.shp",
++  "action": "shop 400000248 restrict item list to empty",
++  "source_sha256": "3e52308b7da8db7d9ff7653e79caa21b2b2381ceb38c48b47087eb27d2e842fa",
++  "edit_sha256": "f7afe76659ba64a77e4bb555929f960535b734afa1dd534beae34ed3000c4971",
++  "mode": "text",
++  "before_raw": "cbce56f3410af52cd1307990afa8189f0a0d2d892f50df7c896ed2d85594513c",
++  "after_raw": "2135372c57c7275f20c4180e09c2466625293d196210db5565c062cd9089138e"
++ },
++ {
++  "file": "itemshop/chn_godnf_2.shp",
++  "action": "shop 400001475 restrict item list to empty",
++  "source_sha256": "77c58c3ae512b23f3587bfbf3bad415b9dbdea7069cfe57f65e2a10177031877",
++  "edit_sha256": "6b1b6352a602c24fa3261189d470f9c40c2c6a2163bebaafc0a9f5234fbd5f86",
++  "mode": "text",
++  "before_raw": "6028f6c12329b0320b42587512acc377384c242b96b78b85be2282a32e033a27",
++  "after_raw": "84ce384fb70e998cf611de5e0a91f0842684fe419eab191e2ff9574510d1bef5"
++ },
++ {
++  "file": "itemshop/400001481.shp",
++  "action": "shop 400001481 restrict item list to empty",
++  "source_sha256": "3bbbff004f3e591f6d357e044d941b1ff42dbd8449e244c53bf67580d1c133ff",
++  "edit_sha256": "da8e8168f399921326d5414e4d7df06f22473ae170114e045757749a934a743d",
++  "mode": "text",
++  "before_raw": "66ef7b0bc83ef4430a006498f56e774073500626dc6c229d636aa53951d2abc7",
++  "after_raw": "45a5271315a2a0dad806bf7a1de4a1f1480cfc0bb3f406326df9c159b3162bcf"
++ },
++ {
++  "file": "itemshop/400001482.shp",
++  "action": "shop 400001482 restrict item list to empty",
++  "source_sha256": "98beac5daef522b63166391bcd47a44c41d0fbd93de5ed6c37a9e69675e64783",
++  "edit_sha256": "94a37614262a3175fe8a7484f065db6a23541a36165a3f37d9cdb2b29b0cf1fa",
++  "mode": "text",
++  "before_raw": "5a622a4a1b47e2bf96b42373421a5c0287aeb9cefb1b05a300bafba07dc14e56",
++  "after_raw": "95bced0a68cad4c2567797e6619fcea49b020d30b4fd397a309ec99f075c9b62"
++ },
++ {
++  "file": "live/event/chn/2023/1221_findingsnacks/itemshop/400001493_bread_seria_special.shp",
++  "action": "shop 400001493 restrict item list to empty",
++  "source_sha256": "1a526822d64ec7133ab606e8e09068ca436cfd92f8cec2e03fa3de6da763e5c6",
++  "edit_sha256": "51b3e77c0632a30c172881c36d2cf0f0bd1bf0ecc7a2933b3126cdb887d74dde",
++  "mode": "text",
++  "before_raw": "381489d91f8277c1dcf5c95ed3290c071e20a5a08cc1594d59c079e06eea0a9f",
++  "after_raw": "0f80ebfea1c99d5a8e6bfaa3b5b0ffcfee53723c6e45c5e8d5daeacfd60473f2"
++ },
++ {
++  "file": "live/event/chn/2023/1221_findingsnacks/itemshop/400001494_bread_seria_shop.shp",
++  "action": "shop 400001494 restrict item list to empty",
++  "source_sha256": "3fa5a2a7a341035731b392bfb2186e637c3f219cc75032c9d68572ed1e73ac48",
++  "edit_sha256": "54d4fd09c1d9da9272e02874c7395211f5d6f153e34782f84a80eacde19157c2",
++  "mode": "text",
++  "before_raw": "43734724406390556c128fa0f0a9eefc87bed846dd544056e619f12840463f04",
++  "after_raw": "17dd3dd2b06fc5ca88b9d05c42809df49509951b1e6d186f5d24e4155236a317"
++ },
++ {
++  "file": "live/event/chn/2024/0111_chinesenewyear/itemshop/240111_chinesenewyearshop.shp",
++  "action": "shop 400001497 restrict item list to empty",
++  "source_sha256": "5156487386c060d63469438396482de2fe71f337ad47b416fcb5c82757fe6d5e",
++  "edit_sha256": "da6fae223479c63e4fb42c7d7b0fee4a0758a2a1753fc870c39fee3cc77a5fa0",
++  "mode": "text",
++  "before_raw": "c93d74407c35c734b7d4dbef7b544f954c1b28057efaf935ccb65eccc475ac4b",
++  "after_raw": "7605be7f996bfdd060bc55df0b9e5eccf7d1b3ab67710d607391d10895ca5073"
++ },
++ {
++  "file": "itemshop/chn_2024_newyear_shop.shp",
++  "action": "shop 400001499 restrict item list to empty",
++  "source_sha256": "262629e81dd4b17ee04c54cbf3c08615b8fafc90037da7ae396458451571f800",
++  "edit_sha256": "dab97f3b0dd02f29b2fd038d9e7d16ee1241c0e3c2be3e7f76f2a308e2a8a20c",
++  "mode": "text",
++  "before_raw": "3ac30a167f13c3ea2cf98dafa1e51912214c9d2f73d02b94938b40b403a2f7b1",
++  "after_raw": "5306ef7d732d5e0fe0230fb74dce80904a3426e750774c7e6fc967efa94a531f"
++ },
++ {
++  "file": "etc/(r)cerashop.etc",
++  "action": "keep permanent avatar models 3/0,1/0/-1 including skin, retain purchase limits, buttons avatar and exit, clear non-avatar sales and promotions",
++  "source_sha256": "e762a77293d1ccb7af9c3397a3fcc68eece72a6875208ff8282a8056c4df4a91",
++  "edit_sha256": "db837ed5ff51e08e5935eea4ea56367a3b29120a730089c9afe295f44c569689",
++  "mode": "text",
++  "before_raw": "9aa06603f98109e8f20325aeddb242eaf5bd3654816ae99c81a12145eaaef02c",
++  "after_raw": "82d50b9d598fdfd864dcaf7fff30efa53eded5161d8c5ebcc376c10d9d2c1bba"
++ }
++]

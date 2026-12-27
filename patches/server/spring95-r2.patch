@@ -1,0 +1,202 @@
+diff --git a/src/Serve100.Game/LocalDungeon.cs b/src/Serve100.Game/LocalDungeon.cs
+index 5fa87be..fd7289b 100644
+--- a/src/Serve100.Game/LocalDungeon.cs
++++ b/src/Serve100.Game/LocalDungeon.cs
+@@ -1555,5 +1555,5 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                     return Result(LocalDungeonStatus.Rejected,run,reason:"Requested difficulty differs from the frozen PVF dungeon");
+                 definition=difficultyDefinition;
+-                if(Spring95.Enabled && (definition.MinimumLevel>Spring95.Cap || definition.Id==LocalWisdomRules.Dungeon
++                if(Spring95.Enabled && (definition.MinimumLevel>Spring95.Cap || Spring95.ClosedDungeon(definition.Id) || definition.Id==LocalWisdomRules.Dungeon
+                     || definition.Abaddon || run.Gate==LocalStormLaneRules.Client110Gate))
+                     return Result(LocalDungeonStatus.Rejected,run,reason:"Dungeon unavailable for this season");
+diff --git a/src/Serve100.Game/LocalQuests.cs b/src/Serve100.Game/LocalQuests.cs
+index 451b36d..8a72b7d 100644
+--- a/src/Serve100.Game/LocalQuests.cs
++++ b/src/Serve100.Game/LocalQuests.cs
+@@ -165,5 +165,5 @@ public static partial class LocalQuestsRules
+         if(q.Kind==LocalQuestKind.Question&&!LocalQuestQuestions.Supported(q))return "Question has no frozen NPC choice owner";
+         if(IsCleared(q.Id))return "Quest is already cleared";
+-        if(Spring95.Enabled && q.MinimumLevel>Spring95.Cap)return "Quest is unavailable this season";
++        if(Spring95.ClosedQuest(q.Id) || Spring95.Enabled && q.MinimumLevel>Spring95.Cap)return "Quest is unavailable this season";
+         if(c.Level<q.MinimumLevel || c.Level>q.MaximumLevel || q.Job>=0&&q.Job!=c.Job
+             || q.Grow>=0&&q.Grow!=(c.Gameplay.Progression.GrowType&15))return "Quest level or character branch does not match";
+diff --git a/src/Serve100.Game/Spring95.cs b/src/Serve100.Game/Spring95.cs
+index 13dbeb6..85c8652 100644
+--- a/src/Serve100.Game/Spring95.cs
++++ b/src/Serve100.Game/Spring95.cs
+@@ -11,4 +11,13 @@ public static class Spring95
+             || town == 40 && area == 8);
+ 
++    public static bool ClosedQuest(ushort id) => Enabled && id is >= 6069 and <= 6071 or >= 12123 and <= 12126 or >= 12128 and <= 12132 or >= 12134 and <= 12135 or >= 12137 and <= 12145 or >= 13741 and <= 13742 or >= 15353 and <= 15401 or >= 15410 and <= 15421 or >= 15426 and <= 15440 or >= 15453 and <= 15500 or 21262 or >= 26502 and <= 26507;
++
++    public static bool ClosedDungeon(uint id) => Enabled && id is 100000002 or >= 100000005 and <= 100000006 or >= 100000156 and <= 100000158 or >= 100002990 and <= 100003015 or 100003018 or 100003040 or 100003126 or >= 291100426 and <= 291100429 or >= 291100431 and <= 291100434 or 400000186 or >= 400002153 and <= 400002155 or 400002158
++        or 100002627 or >= 100002985 and <= 100002988 or >= 100003149 and <= 100003165
++        or >= 100003180 and <= 100003223 or 100003312 or 100003315 or 100003318
++        or >= 100003321 and <= 100003325 or >= 100003392 and <= 100003395
++        or 100003420 or >= 100003431 and <= 100003434 or 400001392
++        or >= 400001974 and <= 400002014 or 400002065;
++
+     public static bool AllowsNpc(uint npc, uint shop, uint item)
+     {
+@@ -18,5 +27,5 @@ public static class Spring95
+             or 3033 or 3034 or 3035 or 3036 or 2680313 or 2680314 or 2680328 or 2680329;
+         if (shop == 100000694) return item is 3137 or 3141 or 3146 or 3150 or 3155 or 3160;
+-        return shop is not (400000093 or 400000094 or 400000248 or 400001482 or 400001494 or 400001497 or 400001499
++        return shop is not (100000690 or 400000093 or 400000094 or 400000248 or 400001482 or 400001494 or 400001497 or 400001499
+             or 400001475 or 400001481 or 400001493 or 100000034 or 100000044 or 100000788);
+     }
+diff --git a/src/Serve100.Host/Client110ChnWeeklyMissionModule.cs b/src/Serve100.Host/Client110ChnWeeklyMissionModule.cs
+index 5029354..3c4592d 100644
+--- a/src/Serve100.Host/Client110ChnWeeklyMissionModule.cs
++++ b/src/Serve100.Host/Client110ChnWeeklyMissionModule.cs
+@@ -12,4 +12,5 @@ public sealed record Client110ChnWeeklyMissionSupport(Client110ChnWeeklyMissionC
+         try
+         {
++            if(Spring95.Enabled)return new(Client110ChnWeeklyMissionCatalogData.Empty);
+             return new(Client110ChnWeeklyMissionCatalog.Load(pvf, templates) with { HardSirocoEnabled = hardSirocoEnabled });
+         }
+diff --git a/src/Serve100.Host/Client110WeeklyDungeonModule.cs b/src/Serve100.Host/Client110WeeklyDungeonModule.cs
+index c7e9b7b..b8fc1fb 100644
+--- a/src/Serve100.Host/Client110WeeklyDungeonModule.cs
++++ b/src/Serve100.Host/Client110WeeklyDungeonModule.cs
+@@ -94,10 +94,15 @@ public static class Client110WeeklyDungeonModule
+         int[] rewardUsed = new int[Client110WeeklyDungeonPackets.SlotCount];
+ 
+-        if (character.Level >= 100)
++        if (Spring95.Enabled)
++        {
++            if(character.Level>=Spring95.Cap)
++                foreach(int t in new[]{0,1,4,6,7,8})canEnter[t]=1;
++        }
++        else if (character.Level >= 100)
+         {
+             foreach (int t in Level100Types)
+                 canEnter[t] = 1;
+         }
+-        if (character.Level >= 110)
++        if (!Spring95.Enabled && character.Level >= 110)
+         {
+             foreach (int t in Level110Types)
+diff --git a/src/Serve100.Host/LocalChannelCatalog.cs b/src/Serve100.Host/LocalChannelCatalog.cs
+index c5b76d1..24bb804 100644
+--- a/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -179,6 +179,9 @@ public sealed class LocalChannelCatalog
+         {
+             // 110CN 桥接模式：8 地区 + 交易-拍卖行 + 2 决斗 + 洞察(63) + 云上(69)/流放(72)/黑鸦(73) + 100 级团本(23/32/45/50/67/68/76/78) + 110CN 专属(9)，满编共 32 个频道。
+-            foreach(var town in Client110TownChannels)
++            foreach(var sourceTown in Client110TownChannels)
+             {
++                if(Spring95.Enabled && sourceTown.Id is HigherSeonId or WahrheitId or DeLosEmpireId)continue;
++                var town=Spring95.Enabled && sourceTown.Id==TownId
++                    ? sourceTown with {Name="阿拉德",CategoryTag="[elven_guard]"} : sourceTown;
+                 entries110List.Add(new(town.Id,town.Type,town.Name));
+                 published110.Add(PublishClient110TownRow(rows[TownId].Text,town));
+@@ -189,5 +192,5 @@ public sealed class LocalChannelCatalog
+                 published110.Add(PublishRow(rows[duel.Id].Text,duel,client110:true));
+             }
+-            if(includeOculus)
++            if(includeOculus && !Spring95.Enabled)
+             {
+                 string oculusSource110=rows.TryGetValue(OculusId,out var existing110)?existing110.Text:rows[TownId].Text;
+@@ -197,4 +200,5 @@ public sealed class LocalChannelCatalog
+             foreach(var channel in PublishedLobbies(includeSpecialLobbies,includeRaids,includeClient110:true))
+             {
++                if(Spring95.Enabled && channel.Id is not (AntonId or LukeId or FiendwarId or PreyId or WulingId or 54 or 66))continue;
+                 string displayName=channel.Id==WeiyangId?"云上长安":channel.Name;
+                 entries110List.Add(new(channel.Id,channel.Type,displayName));
+diff --git a/src/Serve100.Infrastructure/Resources/LocalClient110EpicDropCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalClient110EpicDropCatalog.cs
+index 0372612..181b6d1 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalClient110EpicDropCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalClient110EpicDropCatalog.cs
+@@ -399,5 +399,5 @@ public sealed class LocalClient110EpicDropCatalog
+         if (run.RunId == Guid.Empty
+             || run.Definition is not { DisableDrops: false } definition
+-            || !EligibleDungeon(definition)
++            || Spring95.Enabled || !EligibleDungeon(definition)
+             || !monster.BlocksRoom
+             || monster.Dummy
+diff --git a/src/Serve100.Infrastructure/Resources/LocalDungeonCardRewardCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalDungeonCardRewardCatalog.cs
+index 283a18c..a8959e3 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonCardRewardCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonCardRewardCatalog.cs
+@@ -460,5 +460,5 @@ public sealed partial class LocalDungeonCardRewardCatalog : ILocalDungeonCardRew
+         // acquired item's minimum level remains its wear restriction, not a
+         // second chance filter. Missing resource rows cannot invent a window.
+-        var pool=snapshot.Equipment.Where(row=>MatchesCardType(row,itemType)&&row.Rarity==rarity&&row.Grade>=Math.Max(1,run.RewardLevel-window.Down)
++        var pool=snapshot.Equipment.Where(row=>(!Spring95.Enabled||row.MinimumLevel<=Spring95.Cap)&&MatchesCardType(row,itemType)&&row.Rarity==rarity&&row.Grade>=Math.Max(1,run.RewardLevel-window.Down)
+             &&row.Grade<Math.Min(201,run.RewardLevel+window.Up)).ToArray();
+         ulong total=0;foreach(var row in pool)total=checked(total+row.CreationWeight);
+diff --git a/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
+index 9e71638..c1abde3 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
+@@ -213,5 +213,5 @@ public sealed partial class LocalDungeonCatalog(PvfResourceProvider resources,IL
+     public LocalDungeonDefinition? GetForCharacter(int gate,uint id,LocalCharacter character,uint questHint,ImmutableArray<ushort> eligibleQuests,byte difficulty,uint seed,ushort challengeStage)
+     {
+-        if(Spring95.Enabled && (BakalRaidGates.Contains(gate)
++        if(Spring95.Enabled && (Spring95.ClosedDungeon(id) || BakalRaidGates.Contains(gate)
+             || Current().LegionPreBakal.TryGetValue(gate,out var legion95) && legion95.ContainsKey(id)
+             || Current().AdvancedDungeons.TryGetValue(gate,out var advanced95) && advanced95.ContainsKey(id)
+diff --git a/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
+index 900f63f..d7ff270 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
+@@ -763,4 +763,5 @@ public sealed partial class LocalDungeonDropCatalog : ILocalDungeonDropCatalog,I
+                 for(int channel=1;channel<=4;channel++)
+                     pools[(level,r,channel)]=byRarityAndChannel[r,channel]?.Where(row=>row.Grade>=minimumGrade && row.Grade<maximumGrade
++                        && (!Spring95.Enabled||row.MinimumLevel<=Spring95.Cap)
+                         && (nativeMode||row.MinimumLevel<=level+2)
+                         && (nativeMode||level>=21 || !Level21EquipmentIds.Contains(row.Id))
+@@ -921,5 +922,8 @@ public sealed partial class LocalDungeonDropCatalog : ILocalDungeonDropCatalog,I
+     }
+     private ImmutableArray<LocalDungeonDropReward> Roll(LocalDungeonState run,ushort actor,LocalDungeonMonster monster,LuckDraw? luck,uint firstMultiplier=1,bool arbitratorPity=false)
+-        =>LocalClient110GoldRewards.GoldRewards(run,LocalStormLaneRules.GoldRewards(run,RollCore(run,actor,monster,luck,firstMultiplier,arbitratorPity)));
++        {
++        var rewards=LocalClient110GoldRewards.GoldRewards(run,LocalStormLaneRules.GoldRewards(run,RollCore(run,actor,monster,luck,firstMultiplier,arbitratorPity)));
++        return Spring95.Enabled ? rewards.Where(x=>x.Template is not {MinimumLevel:>Spring95.Cap}).ToImmutableArray() : rewards;
++    }
+     private ImmutableArray<LocalDungeonDropReward> RollCore(LocalDungeonState run,ushort actor,LocalDungeonMonster monster,LuckDraw? luck,uint firstMultiplier,bool arbitratorPity)
+     {
+diff --git a/src/Serve100.Infrastructure/Resources/LocalDungeonPaidCardRewardCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalDungeonPaidCardRewardCatalog.cs
+index c494105..33f0769 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonPaidCardRewardCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonPaidCardRewardCatalog.cs
+@@ -331,5 +331,5 @@ public sealed class LocalDungeonPaidCardRewardCatalog : ILocalDungeonPaidCardRew
+             for(int r=0;r<8;r++)
+             {
+-                var pool=rows.Where(row=>row.CreationWeight>0&&row.Rarity==r&&row.Grade>=Math.Max(1,level-window.Down)
++                var pool=rows.Where(row=>(!Spring95.Enabled||row.MinimumLevel<=Spring95.Cap)&&row.CreationWeight>0&&row.Rarity==r&&row.Grade>=Math.Max(1,level-window.Down)
+                     &&row.Grade<Math.Min(201,level+window.Up)).ToImmutableArray();
+                 pools[((byte)level,r)]=pool.Where(row=>row.Equipment).ToImmutableArray();
+diff --git a/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs
+index 6254f85..53d50e6 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs
+@@ -88,5 +88,5 @@ public sealed partial class LocalQuestCatalog(PvfResourceProvider resources,int
+         // The full directory depends only on this provider's immutable resources.
+         // Explicit subsets still read just their own rows and title rewards.
+-        string cacheKey=resources.BudgetPolicy.IsClient110?"character-eligibility-siroco-phase-110v17":"character-eligibility-siroco-phase";
++        string cacheKey=resources.BudgetPolicy.IsClient110?(Spring95.Enabled?"spring95-quests-v2":"character-eligibility-siroco-phase-110v17"):"character-eligibility-siroco-phase";
+         var prepared=selected is null
+             ?resources.Cached("quest-catalog",cacheKey,()=>new CachedRows(PrepareRows(index,null))).Value
+@@ -121,4 +121,19 @@ public sealed partial class LocalQuestCatalog(PvfResourceProvider resources,int
+             {
+                 var quest=Parse(id,text,retainUnsupportedEligibility:true,isClient110:isClient110);
++                // Project only verified 110 definitions. Keep scroll, skill effects, materials and award.
++                if(isClient110 && Spring95.Enabled && id is 12313 or 6420 or 6421 or 6422 or 6423)
++                {
++                    if(quest.MinimumLevel!=100 || quest.UnsupportedReason!=null)
++                        throw new InvalidDataException("Unexpected awakening quest input");
++                    quest=quest with {MinimumLevel=Spring95.Cap};
++                    quest=id switch
++                    {
++                        12313=>quest with {Data=[2],Required=[[8682],[8672]],DestinationDungeons=[],DestinationRequirements=[]},
++                        6420=>quest with {Data=quest.Data.SetItem(quest.Data.Length-1,2)},
++                        6421 or 6423=>quest with {Data=[2]},
++                        6422=>quest with {Data=[41207],DestinationDungeons=[530],DestinationRequirements=[new(530,-1)]},
++                        _=>quest
++                    };
++                }
+                 if(quest.CreatureRequirement is {} creature)
+                     quest=quest with {CreatureRequirement=creature with {Templates=creatureTemplates.Value.GetValueOrDefault(creature.Species)
