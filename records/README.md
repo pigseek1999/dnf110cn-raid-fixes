@@ -19,3 +19,4 @@
 - 2026-12-26 [卢克单入口试验](2026-12-26/03-entry-v1.md) · [版本 entry-v1](../versions/entry-v1/README.md)
 - 2026-12-26 [综合修复基线](2026-12-26/02-base.md) · [版本 pvf-base](../versions/pvf-base/README.md)
 - 2026-12-26 [安徒恩索引修复](2026-12-26/01-anton.md) · [版本 anton-index](../versions/anton-index/README.md)
+- 2026-12-27 [卢克 G 引导建队测试](2026-12-27/11-luke-g.md)
