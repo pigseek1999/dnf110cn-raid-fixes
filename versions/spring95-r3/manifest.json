@@ -34,5 +34,8 @@
   "artifacts": {
     "patches/server/spring95-r3.patch": "9dc19938e0fd3aebbbd52b2121f32c805efe01c90de5309f8953d45402ea745b"
   },
-  "tag": "spring95-r3"
+  "tag": "spring95-r3",
+  "supplemental_records": [
+    "records/2026-12-27/24-spring95-r3-switch.md"
+  ]
 }

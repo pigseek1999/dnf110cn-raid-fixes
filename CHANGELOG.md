@@ -28,3 +28,5 @@
 ## spring95-r3 · 2026-12-27 · candidate
 
 [95版活动刷新修正与R2全包核验](versions/spring95-r3/README.md) · [记录](records/2026-12-27/23-spring95-r3.md)
+
+现用服已切换至 R3，客户端沿用 R2。[实装与回退](records/2026-12-27/24-spring95-r3-switch.md)。尚待游戏内验收。
