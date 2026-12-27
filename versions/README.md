@@ -15,3 +15,5 @@
 |2026-12-26|[entry-v1](entry-v1/README.md)|历史|卢克单入口试验|[查看记录](../records/2026-12-26/03-entry-v1.md)|
 |2026-12-26|[pvf-base](pvf-base/README.md)|历史|综合修复基线|[查看记录](../records/2026-12-26/02-base.md)|
 |2026-12-26|[anton-index](anton-index/README.md)|历史|安徒恩索引修复|[查看记录](../records/2026-12-26/01-anton.md)|
+
+- 2026-12-27 [spring95-base](spring95-base/README.md) · historical · [95改动前的安徒恩5300实装基线](../records/2026-12-27/20-spring95-base.md)

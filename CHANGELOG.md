@@ -12,3 +12,7 @@
 
 - 补入两条频道准入条件和服务端等级差异，保留超时空漩涡配置。
 - [版本说明](versions/raid-v3/README.md) · [当次记录](records/2026-12-26/05-entry-v3.md)
+
+## spring95-base · 2026-12-27 · historical
+
+[95改动前的安徒恩5300实装基线](versions/spring95-base/README.md) · [记录](records/2026-12-27/20-spring95-base.md)
