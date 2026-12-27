@@ -17,3 +17,5 @@
 |2026-12-26|[anton-index](anton-index/README.md)|历史|安徒恩索引修复|[查看记录](../records/2026-12-26/01-anton.md)|
 
 - 2026-12-27 [spring95-base](spring95-base/README.md) · historical · [95改动前的安徒恩5300实装基线](../records/2026-12-27/20-spring95-base.md)
+
+- 2026-12-27 [spring95-r1](spring95-r1/README.md) · candidate · [95级成长与入口限制第一批](../records/2026-12-27/21-spring95-r1.md)

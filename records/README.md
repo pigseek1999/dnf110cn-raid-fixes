@@ -29,3 +29,4 @@
 - 2026-12-27 [春节 V5 历年时装商城和选关奖励预览](2026-12-27/18-95-spring-v5.md)
 - 2026-12-27 [95 道具审查 01、城镇入口与技能门槛](2026-12-27/19-95-source-audit.md)
 - 2026-12-27 [95改动前的安徒恩5300实装基线](2026-12-27/20-spring95-base.md) · [spring95-base](../versions/spring95-base/README.md)
+- 2026-12-27 [95级成长与入口限制第一批](2026-12-27/21-spring95-r1.md) · [spring95-r1](../versions/spring95-r1/README.md)

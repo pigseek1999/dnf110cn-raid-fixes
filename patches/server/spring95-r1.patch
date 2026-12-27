@@ -1,0 +1,515 @@
+diff --git a/Data/110CN/festival_catalog_110.json b/Data/110CN/festival_catalog_110.json
+index 647f805..0d33e18 100644
+--- a/Data/110CN/festival_catalog_110.json
++++ b/Data/110CN/festival_catalog_110.json
+@@ -8,5 +8,5 @@
+       "code": "festival_midsummer_lottery_110",
+       "name": "110CN 节日/仲夏派对抽奖活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -14,5 +14,5 @@
+       "code": "festival_dusky_island_110",
+       "name": "抵御毁灭之幽暗",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -20,5 +20,5 @@
+       "code": "spring_package_and_multibuy",
+       "name": "新春礼包与多买多送花篮活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -26,5 +26,5 @@
+       "code": "spring_collect_box_2021",
+       "name": "新春收集箱活动开关",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -32,5 +32,5 @@
+       "code": "festival_fatigue_and_growth",
+       "name": "新春疲劳与装备养成狂欢活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -38,5 +38,5 @@
+       "code": "festival_mileage_shop",
+       "name": "积分商城与节日积分道具开关",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -44,5 +44,5 @@
+       "code": "festival_town_npcs",
+       "name": "城镇节日活动 NPC 可见开关",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -50,5 +50,5 @@
+       "code": "danjin_notebook_randombox_110",
+       "name": "土罐的笔记本与经典袖珍罐",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -56,5 +56,5 @@
+       "code": "autumn_2023_card_lottery",
+       "name": "2023金秋瑞兔送福寻兔翻牌活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -62,5 +62,5 @@
+       "code": "seon_2024_daily_attendance",
+       "name": "神界见面礼每日签到活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -68,5 +68,5 @@
+       "code": "seon_2024_honey_time",
+       "name": "累积在线得好礼(HoneyTime)活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -74,5 +74,5 @@
+       "code": "weekly_total_attendance",
+       "name": "每周签到奔跑活动(TotalAttendance)",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -80,5 +80,5 @@
+       "code": "battle_pass_calendar_entry",
+       "name": "阿拉德萌动小兽通行券活动日历入口",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -86,5 +86,5 @@
+       "code": "exchange_payment_item_110",
+       "name": "节日礼包道具材料兑换活动",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -92,5 +92,5 @@
+       "code": "return_user_adventure_110",
+       "name": "回归助力 冒险重燃活动中心入口",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -98,5 +98,5 @@
+       "code": "danjin_notebook_calendar_entry",
+       "name": "土罐的经典袖珍罐活动中心入口",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -104,5 +104,5 @@
+       "code": "mileage_shop_calendar_entry",
+       "name": "积分商城活动中心入口",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -110,5 +110,5 @@
+       "code": "growth_support_levelup_368",
+       "name": "利剑出鞘！成长支援活动(1~110级指定与礼盒)",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -116,5 +116,5 @@
+       "code": "growth_support_song_of_blade_851",
+       "name": "利剑出鞘！110级成长任务(april_specup)",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -122,5 +122,5 @@
+       "code": "growth_support_roadmap_shop_518",
+       "name": "利剑出鞘！成长路线图硬币商店(april_specup_roadmap)",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -128,5 +128,5 @@
+       "code": "spring_2024_dumpling_house",
+       "name": "新春福气饺子馆",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -134,5 +134,5 @@
+       "code": "daphne_weekly_emblems",
+       "name": "达芙妮的每周商店",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -200,5 +200,5 @@
+       "code": "seria-special-shop",
+       "name": "赛丽亚的特别商店",
+-      "enabled": true
++      "enabled": false
+     },
+     {
+@@ -206,5 +206,5 @@
+       "code": "decisions_unto_destiny_2",
+       "name": "命运的抉择Ⅱ",
+-      "enabled": true
++      "enabled": false
+     }
+   ],
+diff --git a/src/Serve100.Game/LocalAdventureChallenges.cs b/src/Serve100.Game/LocalAdventureChallenges.cs
+index 325d28b..999c233 100644
+--- a/src/Serve100.Game/LocalAdventureChallenges.cs
++++ b/src/Serve100.Game/LocalAdventureChallenges.cs
+@@ -14,5 +14,5 @@ public sealed record LocalAdventureChallenge(ushort Id,ushort Category,byte Type
+ public sealed partial record LocalAccountSnapshot
+ {
+-    public int MaxLevelCharacterCount=>Characters.Count(character=>character.Level>=LocalProgressionRules.MaximumLevel);
++    public int MaxLevelCharacterCount=>Characters.Count(character=>character.Level>=(Spring95.Enabled ? Spring95.Cap : LocalProgressionRules.MaximumLevel));
+ }
+ 
+diff --git a/src/Serve100.Game/LocalCashCart.cs b/src/Serve100.Game/LocalCashCart.cs
+index 2b9f507..6a7fa2d 100644
+--- a/src/Serve100.Game/LocalCashCart.cs
++++ b/src/Serve100.Game/LocalCashCart.cs
+@@ -212,5 +212,5 @@ public static class LocalCashCartRules
+             LocalCashAvatarRules.RequireOffer(avatarOffer);
+             cashDebit=checked(cashDebit+avatarOffer.Cera);
+-            if(avatarOffer.Cera>0&&catalog.PurchaseMileage(avatarOffer.Commodity,avatarOffer.Cera) is >0 and var award)
++            if(!Spring95.Enabled&&avatarOffer.Cera>0&&catalog.PurchaseMileage(avatarOffer.Commodity,avatarOffer.Cera) is >0 and var award)
+                 mileage=LocalMileageRules.AddPurchase(mileage,award,catalog.MileagePurchaseLimit);
+         }
+diff --git a/src/Serve100.Game/LocalDungeon.cs b/src/Serve100.Game/LocalDungeon.cs
+index 1c203a7..5fa87be 100644
+--- a/src/Serve100.Game/LocalDungeon.cs
++++ b/src/Serve100.Game/LocalDungeon.cs
+@@ -1555,4 +1555,7 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                     return Result(LocalDungeonStatus.Rejected,run,reason:"Requested difficulty differs from the frozen PVF dungeon");
+                 definition=difficultyDefinition;
++                if(Spring95.Enabled && (definition.MinimumLevel>Spring95.Cap || definition.Id==LocalWisdomRules.Dungeon
++                    || definition.Abaddon || run.Gate==LocalStormLaneRules.Client110Gate))
++                    return Result(LocalDungeonStatus.Rejected,run,reason:"Dungeon unavailable for this season");
+                 if(definition.HarlemHell is not null)
+                     definition=LocalHarlemHellRules.ApplyEntry(definition,enter.HellMode,seed);
+diff --git a/src/Serve100.Game/LocalOculusLobbyRules.cs b/src/Serve100.Game/LocalOculusLobbyRules.cs
+index 8cd2677..3ec1bb2 100644
+--- a/src/Serve100.Game/LocalOculusLobbyRules.cs
++++ b/src/Serve100.Game/LocalOculusLobbyRules.cs
+@@ -7,7 +7,7 @@ public static class LocalOculusLobbyRules
+     public const ushort RequiredQuestId=12167;
+ 
+-    public static bool Eligible(LocalCharacter character,bool relaxedClient110=false)=>relaxedClient110
++    public static bool Eligible(LocalCharacter character,bool relaxedClient110=false)=>!Spring95.Enabled && (relaxedClient110
+         ? character.Gameplay.Initialized&&!LocalTutorialRules.Pending(character)&&character.Level>=1
+-        : character.Level==MinimumLevel&&character.Gameplay.Initialized&&character.Gameplay.Quests.Cleared.ContainsKey(RequiredQuestId);
++        : character.Level==MinimumLevel&&character.Gameplay.Initialized&&character.Gameplay.Quests.Cleared.ContainsKey(RequiredQuestId));
+ 
+     public static LocalTownPoint? RecruitPoint(ILocalOculusCatalog? catalog)
+diff --git a/src/Serve100.Game/LocalProgression.cs b/src/Serve100.Game/LocalProgression.cs
+index a40479e..3e38887 100644
+--- a/src/Serve100.Game/LocalProgression.cs
++++ b/src/Serve100.Game/LocalProgression.cs
+@@ -64,5 +64,8 @@ public static class LocalProgressionRules
+         LocalProgressionState before,uint amount,ILocalProgressionCatalog catalog)
+     {
+-        byte maxLevel=catalog.EffectiveMaxLevel;
++        byte maxLevel=Spring95.Enabled ? Math.Min(Spring95.Cap,catalog.EffectiveMaxLevel) : catalog.EffectiveMaxLevel;
++        // Legacy characters and their saved SP, TP and XP stay intact.
++        if(Spring95.Enabled && level>=Spring95.Cap && level<=110 && job<=catalog.EffectiveMaxJob
++            && before.GrowType<=0x3f && (before.GrowType&15)<=5) return new(level,stats,before);
+         if(job>catalog.EffectiveMaxJob || level==0 || level>maxLevel || before.GrowType>0x3f || (before.GrowType&15)>5)
+             throw new InvalidDataException("Unsupported character progression inputs");
+@@ -79,4 +82,6 @@ public static class LocalProgressionRules
+         }
+         if(sp>ushort.MaxValue || tp>ushort.MaxValue)throw new InvalidDataException("Level-up SP/TP exceeds native U16");
++        if(Spring95.Enabled && nextLevel==Spring95.Cap && level<nextLevel)
++            experience=(ulong)catalog.ThresholdForNext(Spring95.Cap-1);
+         var nextStats=nextLevel==level ? stats : catalog.Growth(job,nextLevel,before.GrowType,stats);
+         return new(nextLevel,nextStats,before with {Experience=experience,Sp=(ushort)sp,Tp=(ushort)tp,
+diff --git a/src/Serve100.Game/LocalQuests.cs b/src/Serve100.Game/LocalQuests.cs
+index a538115..451b36d 100644
+--- a/src/Serve100.Game/LocalQuests.cs
++++ b/src/Serve100.Game/LocalQuests.cs
+@@ -165,4 +165,5 @@ public static partial class LocalQuestsRules
+         if(q.Kind==LocalQuestKind.Question&&!LocalQuestQuestions.Supported(q))return "Question has no frozen NPC choice owner";
+         if(IsCleared(q.Id))return "Quest is already cleared";
++        if(Spring95.Enabled && q.MinimumLevel>Spring95.Cap)return "Quest is unavailable this season";
+         if(c.Level<q.MinimumLevel || c.Level>q.MaximumLevel || q.Job>=0&&q.Job!=c.Job
+             || q.Grow>=0&&q.Grow!=(c.Gameplay.Progression.GrowType&15))return "Quest level or character branch does not match";
+diff --git a/src/Serve100.Game/LocalRaids.cs b/src/Serve100.Game/LocalRaids.cs
+index ca33fea..5a29483 100644
+--- a/src/Serve100.Game/LocalRaids.cs
++++ b/src/Serve100.Game/LocalRaids.cs
+@@ -84,4 +84,5 @@ public static class LocalRaidLobbyRules
+     }
+     public static bool Eligible(LocalCharacter character,LocalRaidLobbyDefinition rules,bool relaxedClient110=false)=>character.Gameplay.Initialized
++        && (!Spring95.Enabled || rules.RaidType is not (6 or 7))
+         &&(rules.RaidType==0 || relaxedClient110
+             ? !LocalTutorialRules.Pending(character)&&character.Level>=1
+diff --git a/src/Serve100.Game/LocalSkills.cs b/src/Serve100.Game/LocalSkills.cs
+index 19b1d18..a1edc87 100644
+--- a/src/Serve100.Game/LocalSkills.cs
++++ b/src/Serve100.Game/LocalSkills.cs
+@@ -17,4 +17,5 @@ public sealed record LocalSkillDefinition(ushort Id,bool Active,int RequiredLeve
+     public bool ExpertSkill { get; init; }
+     public bool FixedLevel { get; init; }
++    public bool SpringFirstRank { get; init; }
+     public bool Purchasable=>!ExpertSkill&&(OrdinarySp || UsesTp);
+     public int TpCost(int rank)=>rank>0 && UsesTp ? TpCosts[Math.Min(rank-1,TpCosts.Length-1)]
+@@ -39,4 +40,6 @@ public sealed record LocalSkillDefinition(ushort Id,bool Active,int RequiredLeve
+         int secondary=stage==0 || SecondMaximum.IsEmpty?0:SecondMaximum[grow*3+stage-1];
+         int max=Math.Min(maximum,Math.Max(primary,secondary));
++        // Keep the original bonus for other skills. A shifted first rank must not leak to level 90.
++        if(SpringFirstRank && level<Spring95.Cap)return 0;
+         int learningLevel=level+(skillMaster&&!GuildSkill?5:0);
+         return learningLevel<RequiredLevel ? 0 : Math.Min(byte.MaxValue,Math.Min(max,Interval==0 ? max : 1+(learningLevel-RequiredLevel)/Interval));
+diff --git a/src/Serve100.Game/LocalSpecialChannelRules.cs b/src/Serve100.Game/LocalSpecialChannelRules.cs
+index f05ccdb..5aaa38e 100644
+--- a/src/Serve100.Game/LocalSpecialChannelRules.cs
++++ b/src/Serve100.Game/LocalSpecialChannelRules.cs
+@@ -122,4 +122,5 @@ public static class LocalSpecialChannelRules
+     public static bool Eligible(LocalSpecialChannel channel,LocalCharacter character,bool relaxedClient110=false)
+     {
++        if(Spring95.Enabled && (channel.MinimumLevel>Spring95.Cap || Spring95.ClosedTown(channel.Town,0)))return false;
+         if(!character.Gameplay.Initialized||LocalTutorialRules.Pending(character))return false;
+         if(channel.Id==23||IsClient110(channel.Id)||relaxedClient110)return character.Level>=1;
+diff --git a/src/Serve100.Game/Spring95.cs b/src/Serve100.Game/Spring95.cs
+new file mode 100644
+index 0000000..13dbeb6
+--- /dev/null
++++ b/src/Serve100.Game/Spring95.cs
+@@ -0,0 +1,23 @@
++namespace Serve100.Game;
++
++// One mode for the process lifetime. Host binds it before loading any catalogs.
++public static class Spring95
++{
++    public const byte Cap = 95;
++    public static bool Enabled { get; } = AppContext.TryGetSwitch("Serve100.Spring95", out bool enabled) && enabled;
++
++    public static bool ClosedTown(ushort town, ushort area) => Enabled
++        && (town is 47 or 65 or 79 or 80 or 81 or 82 or 83 or 85 or 92 or 93 or 94 or 95 or 97 or 98 or 125 or 126 or 129 or 134 or 136 or 137 or 139 or 140 or 141 or 143 or 144 or 146 or 150 or 152 or 156 or 157 or 160 or 161 or 162 or 166 or 168 or 169 or 170 or 174 or 175 or 176 or 177 or 178 or 179 or 182 or 183 or 187 or 189 or 196
++            || town == 40 && area == 8);
++
++    public static bool AllowsNpc(uint npc, uint shop, uint item)
++    {
++        if (!Enabled) return true;
++        if (npc == 2 && shop == uint.MaxValue) return false;
++        if (shop == 15) return item is 1106 or 1107 or 1108 or 1112 or 1113 or 1114
++            or 3033 or 3034 or 3035 or 3036 or 2680313 or 2680314 or 2680328 or 2680329;
++        if (shop == 100000694) return item is 3137 or 3141 or 3146 or 3150 or 3155 or 3160;
++        return shop is not (400000093 or 400000094 or 400000248 or 400001482 or 400001494 or 400001497 or 400001499
++            or 400001475 or 400001481 or 400001493 or 100000034 or 100000044 or 100000788);
++    }
++}
+diff --git a/src/Serve100.Host/Client110FestivalItemsModule.cs b/src/Serve100.Host/Client110FestivalItemsModule.cs
+index d89e611..282b7f3 100644
+--- a/src/Serve100.Host/Client110FestivalItemsModule.cs
++++ b/src/Serve100.Host/Client110FestivalItemsModule.cs
+@@ -225,5 +225,5 @@ public static partial class Client110FestivalItemsModule
+ 
+         var now = clock();
+-        uint? battlePassEndsAt = ResolveActiveBattlePassEndsAt(battlePass, now);
++        uint? battlePassEndsAt = Spring95.Enabled ? null : ResolveActiveBattlePassEndsAt(battlePass, now);
+         var assets = context.Session.Snapshot.Get<LocalAssetsSnapshot>();
+         var currentAssets = assets is not null && assets.Owner == account.OwnerGuid && assets.Epoch == account.Epoch
+@@ -240,5 +240,7 @@ public static partial class Client110FestivalItemsModule
+         // Include all verified 110CN open_event flags so EventManager::isOpenEvent unlocks
+         // all raid/legion/special channels 24x7 without open-day time restrictions.
+-        var endgameEvents = Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds;
++        ushort[] endgameEvents = Spring95.Enabled
++            ? [181,281,282,2449,414,2519]
++            : Client110FestivalItemsPackets.AlwaysOpenEndgameEventIds;
+         var combinedEventIds = new List<ushort>(activeEventIds.Length + endgameEvents.Length + 1);
+         var seenEventIds = new HashSet<ushort>();
+@@ -268,4 +270,5 @@ public static partial class Client110FestivalItemsModule
+             await SendNoticeAsync(context, 2339, packet.Sequence, Client110DuskyEventModule.Notice(character.Gameplay.Dusky2666), token);
+ 
++        if(Spring95.Enabled)return;
+         var collectBoxBodies = BuildCollectBoxProjectionPackets(account, character, catalog, collectBoxes, now);
+         for (int i = 0; i < collectBoxBodies.Count; i++)
+@@ -348,4 +351,12 @@ public static partial class Client110FestivalItemsModule
+                 ? null
+                 : LocalItemRules.All(priorAssets).SingleOrDefault(r => r.Location == 0 && r.Slot == box.Slot);
++            if(Spring95.Enabled && sourceItem is not null &&
++                (catalog.IsSpringPackageAllowed(sourceItem.Template.TemplateId)
++                    || LegacyNativeCashPackages.Contains(sourceItem.Template.TemplateId)))
++            {
++                await SendAckAsync(context, Client110FestivalItemsPackets.CashPackageOpenOpcode, packet.Sequence,
++                    Client110FestivalItemsPackets.Rejected3B(4), token);
++                return new("Client110CashPackageRejected", "Package reserved for a later season");
++            }
+             bool springWhitelistHit = sourceItem is not null && catalog.IsSpringPackageAllowed(sourceItem.Template.TemplateId);
+             bool nativeCatalogPackageHit = sourceItem is not null && HasResolvedPackage(commerce, sourceItem.Template.TemplateId);
+diff --git a/src/Serve100.Host/Program.cs b/src/Serve100.Host/Program.cs
+index f7a001d..3387802 100644
+--- a/src/Serve100.Host/Program.cs
++++ b/src/Serve100.Host/Program.cs
+@@ -16,4 +16,5 @@ public static partial class Program
+     public static async Task<int> Main(string[] args)
+     {
++        AppContext.SetSwitch("Serve100.Spring95",File.Exists(Path.Combine(AppContext.BaseDirectory,"spring95.enabled")));
+         var bootstrapClock=System.Diagnostics.Stopwatch.StartNew();
+         RuntimeLogging? runtimeLog=null;
+diff --git a/src/Serve100.Infrastructure/Resources/LocalAdventureEconomyResources.cs b/src/Serve100.Infrastructure/Resources/LocalAdventureEconomyResources.cs
+index 16be123..81c05ba 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalAdventureEconomyResources.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalAdventureEconomyResources.cs
+@@ -20,5 +20,5 @@ public static class LocalAdventureEconomyResources
+         {
+             AccountRubies=accountRubies.ToImmutableHashSet(),
+-            CharacterMaxLevel=pvf.BudgetPolicy.IsClient110?(byte)110:catalog.CharacterMaxLevel
++            CharacterMaxLevel=Spring95.Enabled ? Spring95.Cap : pvf.BudgetPolicy.IsClient110?(byte)110:catalog.CharacterMaxLevel
+         };
+     }
+diff --git a/src/Serve100.Infrastructure/Resources/LocalCashAvatarCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalCashAvatarCatalog.cs
+index be5fb83..a4129f0 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalCashAvatarCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCashAvatarCatalog.cs
+@@ -301,4 +301,6 @@ public sealed partial class LocalCashAvatarCatalog : ILocalCashAvatarCatalog
+     public LocalCashAvatarOffer Resolve(LocalCharacter character,uint commodity,byte avatarFlag,byte abilityId,byte purchaseModel)
+     {
++        if(Spring95.Enabled && purchaseModel!=LocalCashAvatarRules.PermanentModel)
++            throw new InvalidDataException("Only permanent avatars are available this season");
+         if(!_prepared)throw new InvalidOperationException("Cash avatar catalog must be prepared before requests");
+         if(!_products.TryGetValue(commodity,out var product) || purchaseModel!=product.Model
+diff --git a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.cs
+index 4531ce5..89d03be 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.cs
+@@ -504,4 +504,6 @@ public sealed partial class LocalCommerceCatalog : ILocalCommerceCatalog
+     public LocalNpcOffer ResolveNpc(LocalCharacter character,uint npc,uint shop,uint template)
+     {
++        if(!Spring95.AllowsNpc(npc,shop,template))
++            throw new InvalidDataException("NPC product unavailable for this season");
+         Ready();
+         if (_resources.BudgetPolicy.IsClient110 && Client110SeriaStore.Matches(npc, shop))
+@@ -674,5 +676,7 @@ public sealed partial class LocalCommerceCatalog : ILocalCommerceCatalog
+     }
+     public LocalCashOffer ResolveCash(LocalCharacter character,uint commodity)
+-    {Ready();return _cash.GetValueOrDefault(commodity)??throw new InvalidDataException($"Cash product {commodity} is unavailable in the prepared catalog");}
++    {Ready();
++        if(Spring95.Enabled)throw new InvalidDataException("Only wardrobe purchases are available this season");
++        return _cash.GetValueOrDefault(commodity)??throw new InvalidDataException($"Cash product {commodity} is unavailable in the prepared catalog");}
+     public LocalCashOffer ResolveCash(LocalCharacter character,uint commodity,uint couponTemplate)
+     {
+diff --git a/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
+index e81f86f..9e71638 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
+@@ -213,4 +213,8 @@ public sealed partial class LocalDungeonCatalog(PvfResourceProvider resources,IL
+     public LocalDungeonDefinition? GetForCharacter(int gate,uint id,LocalCharacter character,uint questHint,ImmutableArray<ushort> eligibleQuests,byte difficulty,uint seed,ushort challengeStage)
+     {
++        if(Spring95.Enabled && (BakalRaidGates.Contains(gate)
++            || Current().LegionPreBakal.TryGetValue(gate,out var legion95) && legion95.ContainsKey(id)
++            || Current().AdvancedDungeons.TryGetValue(gate,out var advanced95) && advanced95.ContainsKey(id)
++            || gate==NightmareCloisterGate || id==LocalWisdomRules.Dungeon))return null;
+         if(gate==LocalGuildDungeonRules.Gate)return challengeStage==0?guildDungeons?.Get(id,character,difficulty,seed):null;
+         if(gate==LocalTutorialRules.Gate)return difficulty==0&&challengeStage==0&&LocalTutorialRules.Match(character,tutorials) is {} opening&&opening.Dungeon.Id==id?opening.Dungeon:null;
+diff --git a/src/Serve100.Infrastructure/Resources/LocalProgressionCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalProgressionCatalog.cs
+index 8b61e69..f850ac1 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalProgressionCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalProgressionCatalog.cs
+@@ -13,5 +13,6 @@ public sealed class LocalProgressionCatalog(PvfResourceProvider resources) : ILo
+     private ImmutableDictionary<byte,ushort>? _tp;
+     private readonly Dictionary<byte,LocalGrowthTable> _growth=[];
+-    public int EffectiveMaxLevel => Math.Max((int)LocalProgressionRules.MaximumLevel, (int)resources.BudgetPolicy.MaxLevel);
++    private int ResourceMaxLevel => Math.Max((int)LocalProgressionRules.MaximumLevel, (int)resources.BudgetPolicy.MaxLevel);
++    public int EffectiveMaxLevel => Spring95.Enabled ? Spring95.Cap : ResourceMaxLevel;
+     byte ILocalProgressionCatalog.EffectiveMaxLevel => (byte)Math.Min(EffectiveMaxLevel, byte.MaxValue);
+     byte ILocalProgressionCatalog.EffectiveMaxJob => resources.BudgetPolicy.MaxJobId;
+@@ -35,5 +36,5 @@ public sealed class LocalProgressionCatalog(PvfResourceProvider resources) : ILo
+     {
+         if(!_thresholds.IsDefault)return;
+-        int effectiveMaxLevel=EffectiveMaxLevel;
++        int effectiveMaxLevel=ResourceMaxLevel;
+         int scriptBudget=resources.BudgetPolicy.MaxScriptBytes;
+         var thresholds=ValidateThresholds(resources.ReadExperienceThresholds(scriptBudget),effectiveMaxLevel);
+@@ -83,5 +84,5 @@ public sealed class LocalProgressionCatalog(PvfResourceProvider resources) : ILo
+             if(level is >0 and <50)return 0;
+             if(_tp.TryGetValue(level,out ushort points))return points;
+-            if(level>LocalProgressionRules.MaximumLevel && level<=EffectiveMaxLevel)return 0;
++            if(level>LocalProgressionRules.MaximumLevel && level<=ResourceMaxLevel)return 0;
+             throw new InvalidDataException("PVF TP award is absent for level");
+         }
+diff --git a/src/Serve100.Infrastructure/Resources/LocalSkillCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalSkillCatalog.cs
+index 777e492..a707542 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalSkillCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalSkillCatalog.cs
+@@ -45,5 +45,5 @@ public sealed class LocalSkillCatalog(PvfResourceProvider resources) : ILocalSki
+                     string path=row.Value;
+                     string key=string.Create(System.Globalization.CultureInfo.InvariantCulture,$"{job}|{id}|{freeLevel}|{advancement}|{isClient110}|{path}");
+-                    var parsed=resources.Cached("skill-definition-v4",key,()=>
++                    var parsed=resources.Cached(Spring95.Enabled?"spring95-skill-definition-v1":"skill-definition-v4",key,()=>
+                     {
+                         try
+@@ -343,4 +343,6 @@ public sealed class LocalSkillCatalog(PvfResourceProvider resources) : ILocalSki
+                 QuestDiscount=ParseQuestDiscount(text),ThirdAwakeningRequirements=ParseThirdAwakeningRequirements(text),
+                 CommandRegistrationOrder=commandRegistrationOrder??PvfResourceProvider.ClassifySkillCommandText(text)};
++        if(isClient110 && Spring95.Enabled && result.RequiredLevel is 99 or 100)
++            result=result with {RequiredLevel=Spring95.Cap,SpringFirstRank=true};
+         LocalSkillsRules.ValidateDefinition(result);return result;
+     }
+diff --git a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.Episode.cs b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.Episode.cs
+index 9b119bb..dd9387e 100644
+--- a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.Episode.cs
++++ b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.Episode.cs
+@@ -90,4 +90,5 @@ internal sealed partial class TownRouteCatalog
+     public bool AllowsNpcWarp(LocalCharacter character,LocalTownPoint from,LocalTownPoint to,uint targetNpcId)
+     {
++        if(Spring95.ClosedTown(to.Town,to.Area))return false;
+         var snapshot=Current();
+         if(targetNpcId is 500000035 or 500000036 && snapshot.DumplingHouse is {} venue)
+diff --git a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.RoomReturn.cs b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.RoomReturn.cs
+index 1ab0f54..73c68e8 100644
+--- a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.RoomReturn.cs
++++ b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.RoomReturn.cs
+@@ -93,4 +93,7 @@ internal sealed partial class TownRouteCatalog
+     {
+         var snapshot = Current();
++        if(Spring95.ClosedTown(character.Town,character.Area) ||
++           character.RoomReturnPoint is {} oldPoint && Spring95.ClosedTown(oldPoint.Town,oldPoint.Area))
++            return DefaultExit(snapshot,character.Level,character,RelaxedClient110QuestGates);
+         var origin = LocalTownRules.Point(character);
+         var saved = character.RoomReturnPoint;
+diff --git a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs
+index 0f5671e..80ba410 100644
+--- a/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/TownRouteCatalog.cs
+@@ -669,4 +669,5 @@ internal sealed partial class TownRouteCatalog : ILocalTownRoutes
+     public LocalTownPoint? ChannelEntry(ushort town,LocalCharacter character)
+     {
++        if(Spring95.ClosedTown(town,0))return null;
+         var snapshot=Current();var key=new AreaKey(town,0);
+         return snapshot.Areas.TryGetValue(key,out var area)&&area.Gate is {} gate
+@@ -711,4 +712,5 @@ internal sealed partial class TownRouteCatalog : ILocalTownRoutes
+     public bool AllowsSeriaWarp(LocalCharacter character, LocalTownPoint from, LocalTownPoint to, byte kind)
+     {
++        if(Spring95.ClosedTown(to.Town,to.Area))return false;
+         var snapshot = Current();
+         var source = new AreaKey(from.Town, from.Area);
+@@ -724,4 +726,5 @@ internal sealed partial class TownRouteCatalog : ILocalTownRoutes
+     public bool AllowsClient110SeonWarpGate(LocalCharacter character, LocalTownPoint from, LocalTownPoint to)
+     {
++        if(Spring95.Enabled)return false;
+         if (from is not { Town: 168, Area: 1, Direction: <= 7 }
+             || to is not { Town: 78, Area: 0, X: 940, Y: 310, Direction: 5 })
+@@ -813,4 +816,5 @@ internal sealed partial class TownRouteCatalog : ILocalTownRoutes
+         bool relaxedQuestGates = false, LocalSceneTransition? previous = null)
+     {
++        if(Spring95.ClosedTown(to.Town,to.Area))return null;
+         var source = new AreaKey(from.Town, from.Area); var target = new AreaKey(to.Town, to.Area);
+         bool sourceOk = Position(snapshot, source, level, from.X, from.Y, character, relaxedQuestGates)

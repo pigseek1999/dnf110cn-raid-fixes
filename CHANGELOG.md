@@ -16,3 +16,7 @@
 ## spring95-base · 2026-12-27 · historical
 
 [95改动前的安徒恩5300实装基线](versions/spring95-base/README.md) · [记录](records/2026-12-27/20-spring95-base.md)
+
+## spring95-r1 · 2026-12-27 · candidate
+
+[95级成长与入口限制第一批](versions/spring95-r1/README.md) · [记录](records/2026-12-27/21-spring95-r1.md)
