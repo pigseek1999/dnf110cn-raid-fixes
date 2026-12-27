@@ -1,0 +1,533 @@
+diff --git a/Program.cs b/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/Program.cs
+@@ -0,0 +1,166 @@
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++using System.Collections.Immutable;
++using System.Text;
++AppContext.SetSwitch("Serve100.Spring95",true);
++Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
++int checks=0;
++void Test(bool ok,string name){if(!ok)throw new Exception(name);checks++;}
++Test(Spring95.Enabled,"profile");
++Test(Spring95.ClosedTown(80,0)&&Spring95.ClosedTown(40,8)&&!Spring95.ClosedTown(40,1)&&!Spring95.ClosedTown(19,2)&&!Spring95.ClosedTown(67,0),"town");
++Test(!Spring95.AllowsNpc(2,uint.MaxValue,490033278)&&Spring95.AllowsNpc(2,15,1106)&&!Spring95.AllowsNpc(2,15,490708135)&&!Spring95.AllowsNpc(100001774,100000694,10327283)&&Spring95.AllowsNpc(100001774,100000694,3137),"room");
++var fc=Client110FestivalCatalog.LoadFromDirectory(args[2]);
++Test(fc.SeriaProducts.IsEmpty&&fc.GetActiveEventIds().IsEmpty,"festival");
++using var p=new PvfResourceProvider(args[0],args[1],budgetPolicy:ResourceBudgetPolicy.Client110);
++byte[] jobs=Enumerable.Range(0,17).Select(x=>(byte)x).ToArray();
++var c=new LocalProgressionCatalog(p);
++c.Prepare(jobs);
++Test(c.EffectiveMaxLevel==95,"cap");
++var stats=new LocalCharacterStats(ImmutableDictionary<string,long>.Empty);
++var initial=LocalProgressionState.Empty;
++foreach(byte job in jobs){
++ var a=LocalProgressionRules.AddExperience(job,94,stats,initial with {Experience=(ulong)c.ThresholdForNext(94)-1},1,c);
++ Test(a.Level==95&&a.Progression.Sp==c.SkillPointsAtLevel(95)&&a.Progression.Tp==c.TraitPointsAtLevel(95),"95 "+job);
++ var b=LocalProgressionRules.AddExperience(job,95,a.Stats,a.Progression,uint.MaxValue,c);
++ Test(b.Level==95&&b.Progression==a.Progression,"limit "+job);
++ var d=LocalProgressionRules.AddExperience(job,110,stats,initial,10000,c);
++ Test(d.Level==110&&d.Progression==initial,"legacy "+job);
++ var big=LocalProgressionRules.AddExperience(job,93,stats,initial with {Experience=(ulong)c.ThresholdForNext(93)-1},uint.MaxValue,c);
++ Test(big.Level==95&&big.Progression.Experience==(ulong)c.ThresholdForNext(94),"overflow "+job);
++}
++Console.WriteLine("progression ok "+checks);
++var skills=new LocalSkillCatalog(p);Console.WriteLine("prepared "+skills.Prepare(jobs));
++int missing=0,valid=0,unlearnable=0;
++foreach(var pair in File.ReadLines("skills95.csv").Skip(1)){
++ var v=pair.Split(',');if(!byte.TryParse(v[0],out var job))continue;
++ ushort id=ushort.Parse(v[1]);var def=skills.Get(job,id);
++ if(def==null){missing++;Console.WriteLine($"missing {job}/{id}");continue;}
++ Test(def.RequiredLevel==95&&def.SpringFirstRank,$"req {job}/{id}");
++ bool reachable=false;
++ for(int i=0;i<6;i++)for(int j=0;j<=3;j++){
++ byte branch=(byte)(i+j*16);
++ Test(def.Cap(94,branch,true)==0,"contract");
++ if(def.Cap(95,branch,false)>0)reachable=true;
++ }
++ if(!reachable){unlearnable++;Console.WriteLine($"no branch {job}/{id}");}
++ valid++;
++}
++Console.WriteLine($"skill entries {valid} missing {missing} no cap {unlearnable} checks {checks}");
++Test(missing+unlearnable==0&&valid==134,"skill completeness");
++Console.WriteLine("PASS "+checks);
++var ch=new LocalCharacter(3,0,"sample",0,95,1,1,stats,38,1,450,210,5,0,new string('0',64))
++ {Gameplay=LocalGameplayProfile.Empty with {Initialized=true,Progression=initial with {GrowType=0x21}}};
++foreach(var id in new[]{67,69,71,72,73,74,75,76,80,81,82,83,84,87,88,91})
++ Test(!LocalSpecialChannelRules.Eligible(LocalSpecialChannelRules.Find(id)!,ch,true),"deny channel "+id);
++foreach(var id in new[]{23,32,45,50,52,54,66})
++ Test(LocalSpecialChannelRules.Eligible(LocalSpecialChannelRules.Find(id)!,ch,true),"allow channel "+id);
++Test(!LocalOculusLobbyRules.Eligible(ch,true),"oculus");
++var towns=new LocalTownRoutes(p);
++Console.WriteLine("towns "+towns.Prepare());
++foreach(var id in new ushort[]{47,80,81,85,97,125,126,168,178})
++ Test(towns.ChannelEntry(id,ch)==null,"deny "+id);
++var before=ch with {Town=80,Area=0,X=1242,Y=220};
++var exit=towns.LoginRoomReturnPoint(before);Console.WriteLine($"old exit {exit}");
++Test(exit is not null&&!Spring95.ClosedTown(exit.Town,exit.Area),"safe exit");
++var cq=new LocalQuestCatalog(p);
++ushort[] probe={8669,8670,8671,8682,8683,12313,6420,6421,6422,6423,6413};
++Console.WriteLine("quests "+cq.Prepare(probe));
++foreach(var q in probe){
++ var a=cq.Get(q);Console.WriteLine($"Q{q} Lv{a?.MinimumLevel} {a?.Kind} unsupported={a?.UnsupportedReason} elig={a?.HasUnsupportedEligibility} req={string.Join('|',a!.Required.Select(x=>string.Join(',',x)))} stage={a?.AwakeningAward?.Stage}");
++}
++if(args.Length>3){
++var beforeTags=new Dictionary<string,string>();
++foreach(var name in new[]{"town","map","dungeon"})beforeTags[name]=p.ReadText("list/"+name+".lst",p.BudgetPolicy.MaxScriptBytes);
++using var historic=new PvfResourceProvider(args[3],args[1],budgetPolicy:ResourceBudgetPolicy.Client110);
++foreach(var entry in beforeTags){
++ Dictionary<string,string> ReadList(string input)=>System.Text.RegularExpressions.Regex.Matches(input,@"(\d+)\s+`([^`]+)`").GroupBy(m=>m.Groups[1].Value).ToDictionary(g=>g.Key,g=>g.Last().Groups[2].Value);
++ var b=ReadList(historic.ReadText("list/"+entry.Key+".lst",p.BudgetPolicy.MaxScriptBytes));var now=ReadList(entry.Value);
++ var delta=b.Keys.Union(now.Keys).Where(k=>b.GetValueOrDefault(k)!=now.GetValueOrDefault(k)).ToArray();
++ Console.WriteLine($"{entry.Key}: {delta.Length} changed: {string.Join(',',delta.Take(15))}");
++}
++}
++Console.WriteLine("PASS final "+checks);
++
++
++var allq=new LocalQuestCatalog(p);Console.WriteLine("full quests "+allq.Prepare());
++var maps=new LocalDungeonCatalog(p,allq);
++var defs=maps.PreparedDefinitions();
++Console.WriteLine("maps "+defs.Length+" retained "+string.Join(',',defs.Where(x=>x.MinimumLevel<=95&&x.Id>100000000).Select(x=>x.Id).Distinct().Take(65)));
++Console.WriteLine("normal "+defs.Any(x=>x.Id==400000016));
++Console.WriteLine("sample "+string.Join(',',defs.Where(x=>x.MinimumLevel>=85&&x.MinimumLevel<=95).Select(x=>x.Id).Distinct().Take(50)));
++
++foreach(ushort n in new ushort[]{12313,6420,6421,6422,6423}){
++ var q=allq.Get(n)!;
++ Console.WriteLine($"Q{n}: {q.MinimumLevel}, data={string.Join(',',q.Data)}, dest={string.Join(',',q.DestinationDungeons)}, materials={q.Materials.Length}, reward={q.Rewards.Length}");
++ Test(q.MinimumLevel==95&&q.UnsupportedReason==null&&!q.HasUnsupportedEligibility,"valid "+n);
++}
++Test(defs.Any(x=>x.Id==530&&x.MinimumLevel<=95),"Dawn");
++foreach(var job in jobs)foreach(ushort start in new ushort[]{8672,8682}){
++ var a=ch with {Job=job,Gameplay=ch.Gameplay with {Progression=ch.Gameplay.Progression with {GrowType=(byte)(job is 9 or 10?32:33)}}};
++ Test(LocalQuestsRules.AcceptanceIssue(a,allq.Get(12313)!,allq)!=null,"gate");
++ a=a with {Gameplay=a.Gameplay with {Quests=a.Gameplay.Quests with {Cleared=a.Gameplay.Quests.Cleared.SetItem(start,1)}}};
++ foreach(ushort n in new ushort[]{12313,6420,6421,6422,6423}){
++  var q=allq.Get(n)!;
++  var issue=LocalQuestsRules.AcceptanceIssue(a,q,allq);Test(issue==null,$"accept {n} {job} {start}: {issue}");
++  Test(LocalQuestsRules.AcceptanceIssue(a with {Level=94},q,allq)!=null,"early "+n);
++  if(n==6423)Test(LocalQuestAdvancement.RewardGrowType(a,q)>>4==3,"award");
++  a=a with {Gameplay=a.Gameplay with {Quests=a.Gameplay.Quests with {Cleared=a.Gameplay.Quests.Cleared.SetItem(n,1)}}};
++ }
++}
++Console.WriteLine("PASS FULL "+checks);
++var channels=Serve100.Host.LocalChannelCatalog.Read(Path.Combine(Path.GetDirectoryName(args[1])!,"channel_info.etc"),true,true,true,true);
++Console.WriteLine("Published "+string.Join(',',channels.Entries.Select(x=>x.Id)));
++foreach(int id in new[]{19,23,32,45,50,52,36,11,12,13,14}) Test(channels.Entries.Any(x=>x.Id==id),"missing "+id);
++foreach(int id in new[]{15,16,17,63,67,68,69,72,73,76,78,80,81,82,83,84,87,88,91}) Test(!channels.Entries.Any(x=>x.Id==id),"advertised "+id);
++Test(channels.Directory(i=>i+10000,client110Bridge:true).Length>0,"wire directory");
++foreach(int id in new[]{12313,6420,6421,6422,6423,8681,8682,8672,6352,12122,13595,6170})Test(!Spring95.ClosedQuest((ushort)id),"protected quest "+id);
++foreach(int id in new[]{315,316,530,5054,5300,5349,5430,8523,9595,291100320,291100420,291100425,291100435,100002677,100003243})Test(!Spring95.ClosedDungeon((uint)id),"protected dungeon "+id);
++foreach(var row in File.ReadLines("guards95.txt")){
++ var v=row.Split(' ');
++ if(v[0]=="q")Test(Spring95.ClosedQuest(ushort.Parse(v[1])),"quest "+v[1]);
++ else Test(Spring95.ClosedDungeon(uint.Parse(v[1])),"dungeon "+v[1]);
++}
++Console.WriteLine("PASS R2 "+checks);
++var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
++var type=typeof(Serve100.Host.Client110FestivalItemsModule);
++var visible=(ushort[])type.GetProperty("VisibleEndgameEvents",flags)!.GetValue(null)!;
++ushort[] allowed=[181,281,282,2449,414,2519];
++Test(visible.SequenceEqual(allowed),"visibility");
++Test(Serve100.Protocol.Client110FestivalItemsPackets.EventVisibility108(visible).Length>0,"events encoded");
++var merger=type.Assembly.GetType("Serve100.Host.Client110LegionPreBakalModule")!.GetMethod("MergeOpenEventIds",flags)!;
++var merged=(ImmutableArray<ushort>)merger.Invoke(null,[new ushort[]{776,640,462,482,826}])!;
++Test(merged.SequenceEqual(allowed),"no late events on refresh");
++Test(type.GetMethod("ResolveActiveBattlePassEndsAt",flags)!.Invoke(null,[null,DateTimeOffset.UtcNow])==null,"no pass");
++Console.WriteLine("PASS R3 "+checks);
++int count=0;
++foreach(var job in jobs){
++ var prog=initial;
++ var st=stats;
++ for(byte lv=1;lv<=94;lv++){
++  var xp=checked((uint)((ulong)c.ThresholdForNext(lv)-prog.Experience));
++  var result=LocalProgressionRules.AddExperience(job,lv,st,prog,xp,c);
++  Test(result.Level==lv+1,$"step {lv} job {job}");
++  prog=result.Progression;
++  st=result.Stats;
++  count++;
++ }
++ Test(prog.Experience==(ulong)c.ThresholdForNext(94),"max XP");
++}
++Console.WriteLine("steps "+count);
++int accessible=0;
++foreach(var pair in File.ReadLines("skills95.csv").Skip(1)){
++ var v=pair.Split(',');if(!byte.TryParse(v[0],out var job))continue;
++ ushort id=ushort.Parse(v[1]);var def=skills.Get(job,id)!;
++ bool ok=false;
++ foreach(int branch in job is 9 or 10 ? new[]{0} : new[]{1,2,3,4,5}){
++  foreach(int stage in new[]{2,3}){
++   byte grow=(byte)(branch+stage*16);
++   var profile=ch.Gameplay with {Progression=initial with {GrowType=grow},
++    Quests=ch.Gameplay.Quests with {Cleared=ch.Gameplay.Quests.Cleared.SetItem(6413,1).SetItem(12313,1)}};
++   if(def.Cap(95,grow,false)>0&&def.Available(profile))ok=true;
++  }
++ }
++ if(ok)accessible++;else Console.WriteLine("unreachable "+job+"/"+id);
++}
++Test(accessible==134,"all awakening eligible "+accessible);
++Console.WriteLine($"PASS chain {checks} access={accessible}");
+diff --git a/Probe.csproj b/Probe.csproj
+new file mode 100644
+--- /dev/null
++++ b/Probe.csproj
+@@ -0,0 +1,8 @@
++<Project Sdk="Microsoft.NET.Sdk">
++<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Lib>../spring95/artifacts/bin/Serve100.Host/release</Lib></PropertyGroup>
++<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" />
++<Reference Include="Serve100.Game"><HintPath>$(Lib)/Serve100.Game.dll</HintPath></Reference>
++<Reference Include="Serve100.Infrastructure"><HintPath>$(Lib)/Serve100.Infrastructure.dll</HintPath></Reference>
++<Reference Include="Serve100.Protocol"><HintPath>$(Lib)/Serve100.Protocol.dll</HintPath></Reference>
++<Reference Include="Serve100.Host"><HintPath>$(Lib)/Serve100.Host.dll</HintPath></Reference>
++<Reference Include="MySqlConnector"><HintPath>$(Lib)/MySqlConnector.dll</HintPath></Reference></ItemGroup></Project>
+diff --git a/skills95.csv b/skills95.csv
+new file mode 100644
+--- /dev/null
++++ b/skills95.csv
+@@ -0,0 +1,135 @@
++job,skill
++16,268
++16,269
++16,68
++16,33
++7,279
++7,261
++7,262
++7,263
++7,264
++7,274
++7,271
++7,278
++5,310
++5,311
++5,312
++5,313
++5,346
++5,349
++5,355
++5,352
++8,156
++8,291
++8,292
++8,293
++8,294
++8,295
++8,153
++8,147
++8,150
++8,159
++14,274
++14,275
++14,276
++14,277
++14,118
++14,121
++14,112
++14,115
++11,152
++11,264
++11,265
++11,266
++11,267
++11,302
++11,151
++11,150
++11,149
++11,300
++10,411
++10,282
++10,410
++13,271
++13,272
++13,273
++13,274
++13,132
++13,123
++13,129
++13,126
++9,267
++9,271
++1,124
++1,240
++1,241
++1,242
++1,243
++1,121
++1,117
++1,127
++15,112
++15,109
++15,268
++15,269
++15,270
++15,271
++15,103
++15,106
++2,322
++2,323
++2,324
++2,325
++2,386
++2,338
++2,384
++2,291
++2,335
++2,341
++12,285
++12,286
++12,287
++12,288
++12,298
++12,295
++12,304
++12,301
++3,401
++3,379
++3,380
++3,381
++3,382
++3,383
++3,391
++3,394
++3,398
++3,404
++3,397
++4,83
++4,278
++4,279
++4,280
++4,281
++4,293
++4,289
++4,299
++4,296
++0,114
++0,324
++0,325
++0,326
++0,327
++0,328
++0,345
++0,343
++0,344
++0,160
++0,338
++6,275
++6,253
++6,254
++6,255
++6,256
++6,266
++6,272
++6,269
+diff --git a/guards95.txt b/guards95.txt
+new file mode 100644
+--- /dev/null
++++ b/guards95.txt
+@@ -0,0 +1,204 @@
++q 6069
++q 6070
++q 6071
++q 12123
++q 12124
++q 12125
++q 12126
++q 12128
++q 12129
++q 12130
++q 12131
++q 12132
++q 12134
++q 12135
++q 12137
++q 12138
++q 12139
++q 12140
++q 12141
++q 12142
++q 12143
++q 12144
++q 12145
++q 13741
++q 13742
++q 15353
++q 15354
++q 15355
++q 15356
++q 15357
++q 15358
++q 15359
++q 15360
++q 15361
++q 15362
++q 15363
++q 15364
++q 15365
++q 15366
++q 15367
++q 15368
++q 15369
++q 15370
++q 15371
++q 15372
++q 15373
++q 15374
++q 15375
++q 15376
++q 15377
++q 15378
++q 15379
++q 15380
++q 15381
++q 15382
++q 15383
++q 15384
++q 15385
++q 15386
++q 15387
++q 15388
++q 15389
++q 15390
++q 15391
++q 15392
++q 15393
++q 15394
++q 15395
++q 15396
++q 15397
++q 15398
++q 15399
++q 15400
++q 15401
++q 15410
++q 15411
++q 15412
++q 15413
++q 15414
++q 15415
++q 15416
++q 15417
++q 15418
++q 15419
++q 15420
++q 15421
++q 15426
++q 15427
++q 15428
++q 15429
++q 15430
++q 15431
++q 15432
++q 15433
++q 15434
++q 15435
++q 15436
++q 15437
++q 15438
++q 15439
++q 15440
++q 15453
++q 15454
++q 15455
++q 15456
++q 15457
++q 15458
++q 15459
++q 15460
++q 15461
++q 15462
++q 15463
++q 15464
++q 15465
++q 15466
++q 15467
++q 15468
++q 15469
++q 15470
++q 15471
++q 15472
++q 15473
++q 15474
++q 15475
++q 15476
++q 15477
++q 15478
++q 15479
++q 15480
++q 15481
++q 15482
++q 15483
++q 15484
++q 15485
++q 15486
++q 15487
++q 15488
++q 15489
++q 15490
++q 15491
++q 15492
++q 15493
++q 15494
++q 15495
++q 15496
++q 15497
++q 15498
++q 15499
++q 15500
++q 21262
++q 26502
++q 26503
++q 26504
++q 26505
++q 26506
++q 26507
++d 100000002
++d 100000005
++d 100000006
++d 100000156
++d 100000157
++d 100000158
++d 100002990
++d 100002991
++d 100002992
++d 100002993
++d 100002994
++d 100002995
++d 100002996
++d 100002997
++d 100002998
++d 100002999
++d 100003000
++d 100003001
++d 100003002
++d 100003003
++d 100003004
++d 100003005
++d 100003006
++d 100003007
++d 100003008
++d 100003009
++d 100003010
++d 100003011
++d 100003012
++d 100003013
++d 100003014
++d 100003015
++d 100003018
++d 100003040
++d 100003126
++d 291100426
++d 291100427
++d 291100428
++d 291100429
++d 291100431
++d 291100432
++d 291100433
++d 291100434
++d 400000186
++d 400002153
++d 400002154
++d 400002155
++d 400002158
