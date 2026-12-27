@@ -17,3 +17,4 @@
 - [06-war.patch](../../patches/client/spring95/06-war.patch)
 - [spring95-test-r4.patch](../../patches/server/spring95-test-r4.patch)
 - [spring95-simulation.patch](../../patches/server/spring95-simulation.patch)
+- [现服切换、检查修正与回退](../../records/2026-12-27/28-spring95-r4-switch.md)

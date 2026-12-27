@@ -117,5 +117,8 @@
     "patches/server/spring95-test-r4.patch": "6389024ae053c3ff6ff47b989c789b86c50ecc3ba69729989e0723adad2accba",
     "patches/server/spring95-simulation.patch": "c84822bb7b16ab22430e46d3f9674c07985c20a45f6c7b0c0c67927e0b96744b"
   },
-  "tag": "spring95-r4"
+  "tag": "spring95-r4",
+  "supplemental_records": [
+    "records/2026-12-27/28-spring95-r4-switch.md"
+  ]
 }
