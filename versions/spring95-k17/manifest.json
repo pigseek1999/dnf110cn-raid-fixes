@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "spring95-k17",
+  "date": "2026-12-28",
+  "status": "candidate",
+  "title": "弓箭手 128 款分色礼包与原路径贴图修复",
+  "record": "records/2026-12-28/01-spring95-k17.md",
+  "parent": null,
+  "tag": null,
+  "client": {
+    "sha256": "1cdf239e03f5eb05a1c700ab5d56dcf6898687660c31a38065ac3c285b722a63",
+    "bytes": 473374258,
+    "files": {
+      "ImagePacks2/sprite_character_archer_equipment_avatar_belt.NPK": "fe9a649e50761175c6c78d323ab1f0683622263b69abca0856d04fde79ddce36",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_cap.NPK": "d4561fa26d9491943bd80341be199ff1172f9717dd2582dca6c11acc33f41979",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_coat.NPK": "cfcd1adcd84fa1c60bf1bfd8b25a083539d74c6a8d36e3daefe4b416ae110c19",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_face.NPK": "b95e03e8e0a4fd0620cdf543c3cadf5e0f53b48a6b9c61998bb9356ab292ff54",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_hair.NPK": "d43fbce9b07721dabda8582276bdb6a7c4edbfe8f034ebaaa75992cd3f03fc9a",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_neck.NPK": "a881ff7085615338ed9f56c29be27e71d2ead92c4e51dae93aabf26afef21476",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_pants.NPK": "3436bc197651f739dfdb5a9df4e48963720b987c184a6189236ba8aae4bea64a",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_shoes.NPK": "d0ed9fad7a99504b4b1eec024363d56d5b5935ec093c10fd592f11f29007f6e3",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_skin.NPK": "be93e3e7e21d87cd5b03f0cdb845de51cc46f399784164d429786403707cae7f",
+      "ImagePacks2/sprite_item_avatar_archer.NPK": "bc0d6ab503130c052b5265ac07b5444c79f19acfdfe91b9d188dc76f3d5993d7",
+      "ImagePacks2/sprite_item_stackable.NPK": "774e7aa7d0991a3ea07e686ba5d94d79171a2d3d58ca7693280e0be800ebb75c",
+      "Script.pvf": "1cdf239e03f5eb05a1c700ab5d56dcf6898687660c31a38065ac3c285b722a63"
+    }
+  },
+  "server": {
+    "baseline": "spring95-r16-archer-colors-items01",
+    "deployment": "unchanged"
+  },
+  "artifacts": {},
+  "release_asset": {
+    "name": "k17-rollback.zip",
+    "sha256": "db4ae3310be1b5fe0c5f586b5e374634b69b79b0bedd3988ec7e76a169bb2c76",
+    "bytes": 705061570
+  },
+  "baseline_pvf_sha256": "1cba633260dfb2227400be90e4f3c58612c029a2300bdf651c35fbc1320ead1d"
+}

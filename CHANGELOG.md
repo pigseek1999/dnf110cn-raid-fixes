@@ -42,3 +42,7 @@
 ## spring95-r6 · 2026-12-27 · candidate
 
 [攻坚商店、频道与两种传送入口实机修订](versions/spring95-r6/README.md) · [记录](records/2026-12-27/30-spring95-r6.md)
+
+- 2026-12-28 [spring95-k17](versions/spring95-k17/README.md) · [弓箭手 128 款分色礼包与原路径贴图修复](records/2026-12-28/01-spring95-k17.md)
+
+- 2026-12-28 [spring95-k17.1](versions/spring95-k17.1/README.md) · [恢复商城道具页并移除两个 Esc 入口](records/2026-12-28/02-spring95-k17.1.md)

@@ -29,3 +29,7 @@
 - 2026-12-27 [spring95-r5](spring95-r5/README.md) · candidate · [旧角色传送落点、四座攻坚货架与战令通知](../records/2026-12-27/29-spring95-r5.md)
 
 - 2026-12-27 [spring95-r6](spring95-r6/README.md) · candidate · [攻坚商店、频道与两种传送入口实机修订](../records/2026-12-27/30-spring95-r6.md)
+
+- 2026-12-28 [spring95-k17](spring95-k17/README.md) · candidate · [弓箭手 128 款分色礼包与原路径贴图修复](../records/2026-12-28/01-spring95-k17.md)
+
+- 2026-12-28 [spring95-k17.1](spring95-k17.1/README.md) · candidate · [恢复商城道具页并移除两个 Esc 入口](../records/2026-12-28/02-spring95-k17.1.md)

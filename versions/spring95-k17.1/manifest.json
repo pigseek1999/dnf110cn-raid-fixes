@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "spring95-k17.1",
+  "date": "2026-12-28",
+  "status": "candidate",
+  "title": "恢复商城道具页并移除两个 Esc 入口",
+  "record": "records/2026-12-28/02-spring95-k17.1.md",
+  "parent": "spring95-k17",
+  "tag": "spring95-k17.1",
+  "client": {
+    "sha256": "388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747",
+    "bytes": 473378485,
+    "files": {
+      "ImagePacks2/sprite_character_archer_equipment_avatar_belt.NPK": "fe9a649e50761175c6c78d323ab1f0683622263b69abca0856d04fde79ddce36",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_cap.NPK": "d4561fa26d9491943bd80341be199ff1172f9717dd2582dca6c11acc33f41979",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_coat.NPK": "cfcd1adcd84fa1c60bf1bfd8b25a083539d74c6a8d36e3daefe4b416ae110c19",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_face.NPK": "b95e03e8e0a4fd0620cdf543c3cadf5e0f53b48a6b9c61998bb9356ab292ff54",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_hair.NPK": "d43fbce9b07721dabda8582276bdb6a7c4edbfe8f034ebaaa75992cd3f03fc9a",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_neck.NPK": "a881ff7085615338ed9f56c29be27e71d2ead92c4e51dae93aabf26afef21476",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_pants.NPK": "3436bc197651f739dfdb5a9df4e48963720b987c184a6189236ba8aae4bea64a",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_shoes.NPK": "d0ed9fad7a99504b4b1eec024363d56d5b5935ec093c10fd592f11f29007f6e3",
+      "ImagePacks2/sprite_character_archer_equipment_avatar_skin.NPK": "be93e3e7e21d87cd5b03f0cdb845de51cc46f399784164d429786403707cae7f",
+      "ImagePacks2/sprite_item_avatar_archer.NPK": "bc0d6ab503130c052b5265ac07b5444c79f19acfdfe91b9d188dc76f3d5993d7",
+      "ImagePacks2/sprite_item_stackable.NPK": "774e7aa7d0991a3ea07e686ba5d94d79171a2d3d58ca7693280e0be800ebb75c",
+      "Script.pvf": "388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747"
+    }
+  },
+  "server": {
+    "baseline": "spring95-r16-archer-colors-items01",
+    "deployment": "unchanged"
+  },
+  "artifacts": {
+    "patches/client/spring95/k17.1-menu.patch": "0339a23b06e3d52a4b86089a6a2cd0ba23a4ed599edf8da4047c770a0555bc61"
+  },
+  "release_asset": {
+    "name": "k17.1-client.zip",
+    "sha256": "787c8f75767e793e29896522d054e7452dae4bfdfb0e267b54409d2e0aeb8d4b",
+    "bytes": 705065720
+  }
+}
