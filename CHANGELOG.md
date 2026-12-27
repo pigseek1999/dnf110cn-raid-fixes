@@ -38,3 +38,7 @@
 ## spring95-r5 · 2026-12-27 · candidate
 
 [旧角色传送落点、四座攻坚货架与战令通知](versions/spring95-r5/README.md) · [记录](records/2026-12-27/29-spring95-r5.md)
+
+## spring95-r6 · 2026-12-27 · candidate
+
+[攻坚商店、频道与两种传送入口实机修订](versions/spring95-r6/README.md) · [记录](records/2026-12-27/30-spring95-r6.md)

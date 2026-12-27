@@ -38,3 +38,4 @@
 - 2026-12-27 [魔界大战收尾与 65 分支升级验证](2026-12-27/27-spring95-r4.md) · [spring95-r4](../versions/spring95-r4/README.md)
 - 2026-12-27 [95 联调 R4 切换与回退](2026-12-27/28-spring95-r4-switch.md) · [spring95-r4](../versions/spring95-r4/README.md)
 - 2026-12-27 [旧角色传送落点、四座攻坚货架与战令通知](2026-12-27/29-spring95-r5.md) · [spring95-r5](../versions/spring95-r5/README.md)
+- 2026-12-27 [攻坚商店、频道与两种传送入口实机修订](2026-12-27/30-spring95-r6.md) · [spring95-r6](../versions/spring95-r6/README.md)

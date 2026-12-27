@@ -1,0 +1,342 @@
+diff --git a/interface.py b/interface.py
+new file mode 100644
+--- /dev/null
++++ b/interface.py
+@@ -0,0 +1,175 @@
++from pathlib import Path
++import xml.etree.ElementTree as X,re
++import sys
++ori=Path(sys.argv[1])
++def raw(p):return (ori/(p+'.raw')).read_bytes().decode('utf-16-le')
++def wt(p):return (ori/p).read_text(encoding='utf8')
++def id(e):return e.get('ID','')[4:]
++def e(q,a):return next(v for v in q.iter() if id(v)==a)
++def kids(q):print([(id(v)or v.tag,v.get("Pos","")[7:]) for v in q])
++can='ui/channel/channelchange10.xui';shop='ui/raid/shop/raidshopwindowver5.xui'
++def xml(p):return X.fromstring(raw(p).rstrip(chr(0)))
++
++import hashlib,sys,json
++rows={p:(Path(f),mode) for p,f,mode in [line.split('\t') for line in Path('changes-r4.tsv').read_text(encoding='utf8').splitlines()]}
++assert len(rows)==441
++mods={}
++folder=Path('ready5');folder.mkdir(exist_ok=True)
++def save(p,t,mode='text'):
++ assert p not in mods
++ f=folder/(p+('.raw' if mode=='raw' else ''));f.parent.mkdir(parents=True,exist_ok=True)
++ d=t.encode('utf-16-le' if mode=='raw' else 'utf8')
++ prior=(ori/(p+('.raw' if mode=='raw' else ''))).read_bytes() if p not in rows else rows[p][0].read_bytes()
++ if prior==d:return
++ mods[p]=[mode,hashlib.sha256(prior).hexdigest(),hashlib.sha256(d).hexdigest()]
++ f.write_bytes(d);rows[p]=(f,mode)
++def saveraw(p,t):
++ assert t.endswith('\0')
++ if p.endswith('.xui'):X.fromstring(t.rstrip('\0'))
++ save(p,t,'raw')
++def attr(t,i,k,new):
++ found=0
++ def cb(m):
++  nonlocal found
++  a=m[0];found+=1
++  if ' '+k+'="' not in a:return a.replace(' ID=',' '+k+'="'+new+'" ID=')
++  return re.sub(r' '+k+r'="[^"]*"',lambda _: ' '+k+'="'+new+'"',a)
++ a=re.sub(r'<[^<>\n]* ID="STR:'+re.escape(i)+r'"[^<>\n]*>',cb,t)
++ assert found==1,(i,found)
++ return a
++def place(t,i,x,y):
++ return attr(t,i,'Pos','VECTOR:'+str(x)+', '+str(y))
++def hide(t,i):
++ return attr(attr(place(t,i,-5000,-5000),i,'IsVisible','BOOL:false'),i,'IsMouseEventIgnored','BOOL:true')
++# actual room button source
++p='etc/warpgatebuttonlist.cos'
++t=raw(p)
++def keep(m):
++ return m[0] if int(m[1]) in (0,1,2,3,5,6,10) else ''
++chunk=t[:t.index('[/button list]')]
++chunk=re.sub(r'\[button\]\s*(\d+).*?\[/button\]',keep,chunk,flags=re.S)
++t=chunk+t[t.index('[/button list]'):]
++for section in ['wahrheit button list','bakal button list','additional button name fame condition list']:
++ t=re.sub(r'\['+section+r'\].*?\[/'+section+r'\]',r'['+section+']\n[/'+section+']',t,flags=re.S)
++assert t.count('[button]')==7
++saveraw(p,t)
++# remove later entries in the travel atlas, retain template tables used by scripts
++p='region/regiongroup.etc'
++t=wt(p)
++t=re.sub(r'\[region\]\n.*?\[/region\]\n',lambda m:'' if int(re.search(r'\[region index\]\s+(\d+)',m[0])[1]) in (49,51,58,100,211,212,229,230,231,232,237) else m[0],t,flags=re.S)
++t=re.sub(r'\[group\]\n\[name\]\n\t\{S08\}<19::name_the_Airships>.*?\[/group\]\n','',t,flags=re.S)
++t=re.sub(r'\[group\]\n\[non depth\]\n\[slide index\]\n\t1\n.*?\[/group\]\n\[/list\]\n\[/group\]\n','',t,flags=re.S)
++assert t.count('[group]')==t.count('[/group]')==5
++assert t.count('[list]')==t.count('[/list]')
++save(p,t)
++for p in ['town/new_elvengard.twn','town/airship.twn','town/airship_public.twn','town/lemiedia_basilica.twn','town/cheongyeon_sainthorn.twn']:
++ assert (ori/p).exists()
++ def level(m):
++  a=m[0]
++  if 'new_elvengard' in p and int(m[1])!=7:return a
++  if '[need level]' not in a:return a.replace('[/area]','[need level]\n\t111\n[/area]')
++  return re.sub(r'(\[need level\]\n\t)(\d+)',lambda v:v[1]+str(max(111,int(v[2]))),a)
++ save(p,re.sub(r'\[area\]\n\t(\d+)\n.*?\[/area\]',level,wt(p),flags=re.S))
++for p in sorted((ori/'region').glob('*.rgn')):
++ k='region/'+p.name
++ t=wt(k)
++ t=re.sub(r'\[button\]\n.*?\[/button\]\n',lambda m:'' if re.search(r'\[link region\]\s+(?:49|51|58|100|211|212|229|230|231|232|237)\b',m[0]) else m[0],t,flags=re.S)
++ save(k,t)
++# native raid catalog
++p='string/etc.chn.str'
++t=raw(p)
++for before,after in [('20','00'),('19','01')]:
++ for suffix in ('','_explain'):
++  def k(n):return 'raid_shop_'+n+suffix+'>'
++  val=re.search('^'+k(after)+'([^\r\n]*)',t,re.M)[1]
++  t=re.sub('^'+k(before)+'[^\r\n]*',k(before)+val,t,flags=re.M)
++saveraw(p,t)
++p='etc/additionalraidreward.etc'
++t=wt(p)
++def reg(cat,key,shopid,npc):
++ return '[shop]\n[category]\n\t%d\n[background name]\n\t{S08}<4::raid_shop_%s>\n[category explain]\n\t{S08}<4::raid_shop_%s_explain>\n[item shop]\n\t%d\n[npc index]\n\t%d\n[/shop]\n'%(cat,key,key,shopid,npc)
++data=''.join(reg(*r) for r in [(1,'02',259,328),(2,'02',276,328),(3,'15',274,619),(4,'17',400000052,20478),(6,'19',258,460),(7,'20',257,328)])
++save(p,t[:t.index('[shop]\n')]+data+t[t.index('[/shop list]'):])
++p='itemshop/raidshop_anton.shp'
++save(p,wt(p).replace('[item list]\n','[item list]\n\t10304374\t10095702\t10096047\t10096048\t10096049\t10096050\t10096051\t10096052\n',1))
++p='itemshop/raidshop_trophy2.shp'
++save(p,re.sub(r'\[item list\].*?\[/item list\]',r'[item list]\n[/item list]',wt(p),flags=re.S))
++for p,ids in [('itemshop/raidshop_fiendwar.shp',[490014487,490014489]),('itemshop/prey_wait.shp',[490014488,490014490])]:
++ t=wt(p)
++ for i in ids:
++  assert t.count(str(i))==2
++  t=re.sub(r'\t'+str(i)+r'\b','',t)
++ save(p,t)
++t=raw(shop)
++for n in (2,5):
++ for tail in ('','_effect','_over'):t=hide(t,'shop_category_'+str(n)+tail)
++for pos,(n,key,frame) in enumerate([(7,15,1),(6,16,2),(3,17,26),(4,24,44)]):
++ base='shop_category_'+str(n)
++ for tail in ('','_effect','_over'):t=place(t,base+tail,6,48+52*pos)
++ t=attr(t,base+'_text','string','STR:&lt;20::raid_shop_%s&gt;'%key)
++ t=attr(t,base,'imageIndex','NUM:'+str(frame))
++t=t.replace('Pos="VECTOR:49, 374"','Pos="VECTOR:-5000, -5000"')
++def panel(x,y,w,h):
++ return '<CNUIControlImage IsMouseEventIgnored="BOOL:true" ImagePack="STR:Interface2/channel/channelselect/channelbase/ChannelBase2.img" Pos="VECTOR:%d, %d" Size="VECTOR:%d, %d" ImageXScale="NUM:0.87542" ImageYScale="NUM:0.21076" imageAutoResize="BOOL:false" imageIndex="NUM:17" />'%(x,y,w,h)
++def insert_before(t,key,value):
++ i=t.index(' ID="STR:'+key+'"')
++ j=t.rindex('<',0,i)
++ return t[:j]+value+'\r\n'+t[j:]
++t=insert_before(t,'shop_background_text',panel(-37,-176,520,94))
++t=place(t,'shop_background_text',17,20)
++saveraw(shop,t)
++p='string/ui.chn.str'
++t=raw(p)
++for num,value in [(44,'灵魂碎片可兑换荒古武器礼盒。'),(42,'圣耀与海伯伦设计图见下方礼盒。'),(30,'不渝之咏可在开放的攻坚战中获得。')]:
++ k='raid_shop_'+str(num)+'>'
++ assert t.count(k)==1
++ t=re.sub('^'+k+'[^\r\n]*',k+value,t,flags=re.M)
++saveraw(p,t)
++p='etc/enterablespecialchannel.cos'
++def restrict(m):
++ a=m[0]
++ if m[1] in ['23','32','45','50','54']:return a
++ return re.sub(r'\[limit level\]\s+\d+','[limit level] 111',a)
++t=re.sub(r'\[channel\]\s*\[type\]\s+(\d+).*?\[/channel\]',restrict,raw(p),flags=re.S)
++assert t.count('[limit level] 111')==17
++saveraw(p,t)
++# channel UI
++t=raw(can)
++t=place(t,'seasonslot00',105,18);t=place(t,'seasonslot01',309,18);t=hide(t,'seasonslot02')
++for k in ['slot04','slot03','slot02','Line','Scroll','preBakal','Bakal','Vertical_Line','legionContainer','Bakal_Comingsoon_BG']:
++ t=hide(t,k)
++t=place(t,'slot00',1,1);t=place(t,'slot01',1,94)
++for k,x in [('tab04',-5000),('tab05',60),('tab02',120),('tab03',180)]:
++ t=attr(t,k,'ButtonPos',f'VECTOR:{x}, 0')
++t=attr(attr(t,'tab04','IsVisible','BOOL:false'),'tab04','IsMouseEventIgnored','BOOL:true')
++for k in ['img_channel','txt_noti','CenterPannel','WeeklyReward','material00','raidFame_Num','rewardRadio']+['rewardimg_'+str(i) for i in range(4)]:
++ t=hide(t,k)
++def line(y,title,size=13,color='224, 216, 198'):
++ return '<CNUIControlText FontTypeStr="STR:font_deco_1_medium" IsMouseEventIgnored="BOOL:true" Pos="VECTOR:216, %d" Size="VECTOR:364, 24" TextColor="COLOR:%s" isOutLine="BOOL:true" sortType="NUM:1" string="STR:%s" stringLenth="NUM:364" textSize="NUM:%d" textWeight="NUM:700" />'%(y,color,title,size)
++gold='247, 199, 111'
++guide=''
++guide+=line(40,'95级  ·  攻坚战',22,gold)+line(85,'先在左侧选择攻坚战，再从右侧选择频道。')
++guide+=line(145,'超时空漩涡',17,gold)+line(179,'前置任务　[超时空漩涡] 奔赴前线')
++guide+=line(225,'普雷 · 伊希斯',17,gold)+line(259,'前置任务　[伊希斯攻坚战] 前往夜之摩天楼')
++guide+=line(330,'安徒恩和卢克在上方的「追忆·攻坚」页。',13,gold)+line(362,'按 Esc 打开攻坚商店，查看设计图和兑换材料。')
++t=insert_before(t,'img_channel',guide)
++saveraw(can,t)
++# restore avatar models, tabs and native subordinate data
++p='etc/(r)cerashop.etc'
++def section(m):
++ k=m[1]
++ if k in ('avatar','recommended avatar list','gift disallowance','not stackable buy','buy restrict item','buy only cera','buy only cera point','return user buy restrict code','btn control','mileage rate by category'):return m[0]
++ if k=='shop button list and sequence':v='\thotandnew\n\tavatar\n\texit\n'
++ elif k=='category event tag':v='\t0\t101\t0\n'
++ elif k=='default promotion page':v='\n'.join(m[0].splitlines()[1:5])+'\n'
++ elif k=='hotnew sell ipg':v='\t895707\t6\t895706\t5\t895705\t5\n'
++ else:v=''
++ return '['+k+']\n'+v+'[/'+k+']'
++save(p,re.sub(r'^\[([^/\n].*?)\]\n.*?^\[/\1\]',section,wt(p),flags=re.S|re.M))
++def write():
++ Path('changes-r6.tsv').write_bytes(''.join(p+'\t'+str(f.resolve())+'\t'+mode+'\n' for p,(f,mode) in rows.items()).encode())
++ Path('verify-r6.txt').write_bytes(('\n'.join(rows)+'\n').encode())
++ Path('mods5.json').write_bytes(json.dumps(mods,ensure_ascii=False,indent=2).encode())
++ print(len(rows),len(mods),list(mods))
++assert mods==json.loads(Path('review-r6.json').read_text(encoding='utf8'))
++write()
+diff --git a/review-r6.json b/review-r6.json
+new file mode 100644
+--- /dev/null
++++ b/review-r6.json
+@@ -0,0 +1,157 @@
++{
++  "etc/warpgatebuttonlist.cos": [
++    "raw",
++    "7a2d100ebc61ad1c2d454a9d14a69622eea62be331b3c0fbf6e615ae47c4c591",
++    "8869cda17b92bdf242019197f22c500e17882019602996d12dfc95318d7c495d"
++  ],
++  "region/regiongroup.etc": [
++    "text",
++    "141a96f6dc42ff5eafd0eaaa1beba11ef0f05898461f18fcf77ff2f28e73b33f",
++    "42cc037057caa2ed4e5161b88e1bc349a70702acb9f3405ac0305d32265c7c9c"
++  ],
++  "town/new_elvengard.twn": [
++    "text",
++    "981186cacd8a15a69a29a6d489d22ca61af36ca932178f1cd3ac02ede6a8eb44",
++    "d63f2e7bee9ca7b00d60df8a0f126ce1103231ae7f4eaa385f657d5d286e5100"
++  ],
++  "town/airship.twn": [
++    "text",
++    "e59bada85e4dfd6d911bcda66b658eae20c86bec21c5d0797dac20a93fbb06e9",
++    "819fafe5db055bcb0816843c0496c5dddb98f7676b2bb002fa04bae63cfb9155"
++  ],
++  "town/airship_public.twn": [
++    "text",
++    "fe660306589865777963e3d0958d131b6a1b2db8d588e4dd42212c26aff01e10",
++    "13e2e31fba270ac66fbded914ef2f382fc3251a323af6cd192c202f7275b00bd"
++  ],
++  "town/lemiedia_basilica.twn": [
++    "text",
++    "35daa3ac8227256cf0d4453a0abcf12f5cb09718b773b2eca1014c0878b2c1a7",
++    "6a30e2e348eeeba9d5314fb8b767e036dd961400ccab006fb521182b65a16a59"
++  ],
++  "town/cheongyeon_sainthorn.twn": [
++    "text",
++    "9d451842fa0a41e1c210972066ff371406c586fb21283d84633da547a7165ba9",
++    "709815f431b6448d69db4d9b0cafc65fa4ab28bc046fbef8266376eb1a43a684"
++  ],
++  "region/ashy_graveyard.rgn": [
++    "text",
++    "51ce099b2bf02a2928e8feed20995365b08cf6c6f26b3ff0c441c8bc5a77c0f8",
++    "48c5af619ea01cf86ab6c9c5babed069f4b3bfefc9800d98b66a5139ee08b09f"
++  ],
++  "region/balmayer_north.rgn": [
++    "text",
++    "21d06d2d2890cd7221d6a34ac54b5354b4bca0936b661aa0a2166db069f5e93b",
++    "816f8fe6efba1b8134a089e11f5168627f04570065b1f98e6e0ecc37e99bbd53"
++  ],
++  "region/balmayer_south.rgn": [
++    "text",
++    "976506df80b94672e1051e2f358b82ed86094b74a9190baba703d9180153994a",
++    "8c82157c1aa9b77acb0cd08ab859c8ed59251802284d06f1ab5e6730cc347503"
++  ],
++  "region/darkelf_kingdom.rgn": [
++    "text",
++    "3cec5527eccdfe0ac79d5282aaa4b092326a295456f79ec31b1d20fc9b9ed5d0",
++    "60ffad675d2bc7e3ab110a7bcba9ff921bacf4d5b30739bbb4628f71b31df6bb"
++  ],
++  "region/devildom.rgn": [
++    "text",
++    "6aeba862fad6ec65b0138ff108f92d77fac3099d8a29608aaa2bf79732f85824",
++    "4fb966c8241a5093f208e9082df9b20c0791734ea4b82f1c86ca9d3e7c773ebc"
++  ],
++  "region/devildom_entrance.rgn": [
++    "text",
++    "9414d8a1918face46dd4c9cb7b8ebe2877685917924bb648b185d96119ec56e1",
++    "744a5ec0195100f4138b5cfcbd9c24296c9255d000d81f4d1a9248b15b4464bc"
++  ],
++  "region/emperor_government.rgn": [
++    "text",
++    "b849d0d35018f9d86b661d52377b2931de98bac85eaeb0c50e35e20bf012fede",
++    "e38c5e359ca2275bebb5534bd78f5d271fb19c851794a5e91092f5f7d4f19565"
++  ],
++  "region/eton_industry.rgn": [
++    "text",
++    "ed08d0ffbdd9a9a2a551e5969885afd396383565fceaefa93f2a981d00c20d01",
++    "215ea9a2470c31bc43d98b4ee7041f03eb62a7dc1b5c158a6c2ff53c38acf7af"
++  ],
++  "region/heaven2.rgn": [
++    "text",
++    "fe579aa5b7ca5bb18eb7ad8584a6cb079cd5d305cace3dc92d8a7ab0687464b4",
++    "432ac9f82fd069938881552e6832ec86e69b3542718b14f8106b05e70bef90a4"
++  ],
++  "region/luke_raid.rgn": [
++    "text",
++    "bc7e3439e1a2793a49f2727918502abde1a8140ef0be342f41e975d6df6b839c",
++    "5b3747839f1a862c7c5672c0d4cd9ec7def783f9be53fd8d4d58b6ad2720b835"
++  ],
++  "region/sainthorn.rgn": [
++    "text",
++    "9d0e4c3d126cf8aee3f6ba41fb9c3cca301088cfda79d20c41657dad8de0f325",
++    "c2385347e587412817b7a0b337240a136a2459897cce6bdece2f776166e3e464"
++  ],
++  "region/sainthorn_heaven.rgn": [
++    "text",
++    "72cdb9f71beb452e3f0e2ec12f7b0682fe6063b2c32dc9b8ece68b82fc68204e",
++    "3bb7dce8ff483dcdc4ea397d5e493c8f6a9460625fdd30d3a15fd0c43acaa74f"
++  ],
++  "region/shonan.rgn": [
++    "text",
++    "63ed8ad64d8e6dd3002bdeeaff6060df9cda89d6c207e8c1bdbe7bf1bf02b90b",
++    "f1eeebc91f178dd92113caf20ce95a49ff191bef7d6a17d5eed5164edf4a9683"
++  ],
++  "string/etc.chn.str": [
++    "raw",
++    "f8e90aa74601471951e2ee38fe77835e4bc3659de9ba1b28172fc7ed63b364a8",
++    "ca3b817aeecfa725db63c7075c7ffbc69124acfe44578b8cea1e6574090d6a08"
++  ],
++  "etc/additionalraidreward.etc": [
++    "text",
++    "1b26e01cf230b5b359e56d03d1ded139e922e70c2bc04b4833d277e8d04c8200",
++    "898c681de4eafe2985e6edcd9749598a26c41e779c5c15822d378339fc75b8eb"
++  ],
++  "itemshop/raidshop_anton.shp": [
++    "text",
++    "98626df8509c4133e20f5bfbb2120d9905ad5706f22bd8daa887ca526c682489",
++    "27e998f4d16768cbe99afa816ef21ca15fc67fad66b6315eaa9879b91ac6fdfe"
++  ],
++  "itemshop/raidshop_trophy2.shp": [
++    "text",
++    "58388264eb236a8b6f6aabe84da7507df620cf994d35dfbe3e1e480f293d4b20",
++    "599d0a145d53c15218c94d9ab28c1f14407b5c820a9f8f0c6245ba4fcb8b09a0"
++  ],
++  "itemshop/raidshop_fiendwar.shp": [
++    "text",
++    "c45e4d30c891fbc169fce50b32eab5938eef486364a377642116203863d7d0a5",
++    "11a73333e00fca3c3ef2ca991744cac334541f2bc986a7cbd555ef4a972280b6"
++  ],
++  "itemshop/prey_wait.shp": [
++    "text",
++    "8390bf8088f8f629e44a3ebfeba29a4f83b328b3f0e2047b4b138edf2546e6f3",
++    "cb2639dffd6ee66fc802bf900dbb90416af98a1e6028eac4fa16441100af8e4f"
++  ],
++  "ui/raid/shop/raidshopwindowver5.xui": [
++    "raw",
++    "83dba3676de9648042d9f0486525d55be2a75d6bb8c1f5c4ceedbb2daabfeaf3",
++    "f600f31394eecf23af44bdec158a3d60e719fffee078af5cac5ab07a7f1c6250"
++  ],
++  "string/ui.chn.str": [
++    "raw",
++    "efeb313288dff1ee361ecc233014f92ef1ea99685c46721c82693404114e7eaf",
++    "5e2a88697dfc3dad6cfb852f49a2ff6c7164b15f6a777d1891b82fe3c2eea15c"
++  ],
++  "etc/enterablespecialchannel.cos": [
++    "raw",
++    "bae6f7700469889b2728f9df7fe20781e26266ad8504b72a8abb5eeb5ed2ae86",
++    "903fdf289f64cd77821f5251c7e10c30e79d5655be92cf06cd573451246cb849"
++  ],
++  "ui/channel/channelchange10.xui": [
++    "raw",
++    "0362a827b6d983b5267e304edd02996f8aba2c0c5989d29b11f7e5a425ba9729",
++    "16da6887063f63ff592246faa4e8243a0c22728c065f7af6bc0cb09daeb525a8"
++  ],
++  "etc/(r)cerashop.etc": [
++    "text",
++    "db837ed5ff51e08e5935eea4ea56367a3b29120a730089c9afe295f44c569689",
++    "37e72315ecf2f3e4890d748e26019fe9b8ceb0185863cbba1a9e47b0c78c48c6"
++  ]
++}
