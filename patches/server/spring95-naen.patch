@@ -1,0 +1,114 @@
+--- a/src/Serve100.Game/LocalCommerceExecutor.cs
++++ b/src/Serve100.Game/LocalCommerceExecutor.cs
+@@ -25,6 +25,8 @@
+     public long? DisplayedWeek {get; init;}
+     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+     public LocalAntonMaterialSelection? AntonSelection {get;init;}
++    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
++    public byte? NaenKind {get;init;}
+ }
+ public sealed record LocalCashBuyCommand(ushort Seq,ImmutableArray<uint> Commodities) : LocalCommerceCommand(Seq)
+ {
+--- a/src/Serve100.Host/Client110QuestsCommerceModule.cs
++++ b/src/Serve100.Host/Client110QuestsCommerceModule.cs
+@@ -1031,8 +1031,11 @@
+         LocalAntonMaterialSelection? antonSelection = null)
+     {
+         var beforeAssets = context.Session.Snapshot.Get<LocalAssetsSnapshot>();
++        byte? kind = Spring95.Enabled && requestOpcode==21 && buy is {Npc:326,Shop:uint.MaxValue,TemplateId:10158700}
++            ? packet.Body[16] : null;
+         var result = await context.Session.SubmitAsync(
+-            new LocalNpcBuyCommand(packet.Sequence, buy.TemplateId, buy.Count, buy.Npc, buy.Shop) { DisplayedWeek = displayedWeek, AntonSelection = antonSelection }, token);
++            new LocalNpcBuyCommand(packet.Sequence, buy.TemplateId, buy.Count, buy.Npc, buy.Shop)
++                { DisplayedWeek = displayedWeek, AntonSelection = antonSelection, NaenKind = kind }, token);
+         var outcome = result.Outcome as LocalCommerceOutcome
+             ?? throw new ProtocolException("Commerce owner omitted its result");
+ 
+--- a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.cs
+@@ -93,6 +93,7 @@
+         PrepareSeriaShop();
+         PrepareValorTraceTrade(supported);
+         PrepareRaidShops(supported);
++        if(Spring95.Enabled && isClient110)PrepareNaen(supported);
+         PrepareOculusMerchants(supported);
+         // Only the matched native clear-visible Delilah role is admitted.
+         // Placement remains a fact of the current parsed dungeon room.
+@@ -501,6 +502,35 @@
+             _client110DisassemblyNpcs.Add(npc);
+         }
+     }
++    private void PrepareNaen(HashSet<uint> supported)
++    {
++        const string path="etc/tradingsystem.etc";
++        if(_resources.OptionalText(path) is not {} table)return;
++        var rows=CommerceResourceTexts.Blocks(table,"trade item list")
++            .Where(row=>Regex.IsMatch(row,@"^\s*326\s")).ToArray();
++        if(rows.Length==0)return;
++        var row=new GiftResourceScript(rows.Single());
++        string stone=_resources.Resolve("stackable",10158700);
++        var script=new GiftResourceScript(_resources.Text(stone));
++        var limits=ReadNpcPurchaseLimits(script);
++        if(row.Section("item list")!="10158700 6666 1.25 1" || row.Section("shop item")!="10158964 10158700"
++            || !CommerceResourceTexts.Section(_resources.Text(_resources.Resolve("npc",326)),"role").Contains("`[trading system]` 0",StringComparison.Ordinal)
++            || script.Section("need material")!="10312876 1" || script.Section("sale limit")!="`account` `daily` 80"
++            || !GiftResourceScript.Integers(script.Section("sale npc index")).Contains(326u)
++            || limits is not [{Account:true,Period:LocalCashPurchasePeriod.Daily,Count:2800}])
++            throw new InvalidDataException("Unexpected Naen trading terms");
++        LocalItemTemplate Item(uint id)
++        {
++            var p=_resources.Resolve("stackable",id);
++            return LocalPvfGiftItemTemplates.ParseGiftBoxAcquisition(id,false,_resources.Text(p),_resources.Hash(p),isClient110:true);
++        }
++        var offer=new LocalNpcOffer(10158700,checked((uint)(6666m*1.25m)),false)
++            { Purchase=new(Item(10158700),[new(Item(10312876),1)],limits.Single(),1) };
++        for(byte job=0;job<=_resources.BudgetPolicy.MaxJobId;job++)
++            _raidOffers[(326,uint.MaxValue,job,10158700)]=offer;
++        supported.Add(10158700);supported.Add(10312876);
++    }
++
+     public LocalNpcOffer ResolveNpc(LocalCharacter character,uint npc,uint shop,uint template)
+     {
+         if(!Spring95.AllowsNpc(npc,shop,template))
+@@ -508,6 +538,9 @@
+         Ready();
+         if (_resources.BudgetPolicy.IsClient110 && Client110SeriaStore.Matches(npc, shop))
+             return Client110SeriaStore.Resolve(SeriaOffers, character, template);
++        if(Spring95.Enabled && npc==326 && shop==uint.MaxValue && template==10158700)
++            return _raidOffers.GetValueOrDefault((npc,shop,character.Job,template))
++                ?? throw new InvalidDataException("Naen trade unavailable");
+         if(shop==uint.MaxValue && ValorTraceTrade is not null) return ResolveValorTraceMedal(character,npc,template);
+         if(_resources.BudgetPolicy.IsClient110 && npc==Client110DaphneStore.Npc && shop==0) return ResolveDaphne(character,template);
+         bool isClient110=_resources.BudgetPolicy.IsClient110;
+--- a/src/Serve100.Game/LocalNpcPurchases.cs
++++ b/src/Serve100.Game/LocalNpcPurchases.cs
+@@ -120,7 +120,7 @@
+             else
+             {
+                 DebitLocation(allItems,0,payment,ref left,debits,proof.PurchasedAt);
+-                if(left!=0&&catalog.AllowsAccountCargoPurchaseMaterials)
++                if(left!=0&&catalog.AllowsAccountCargoPurchaseMaterials&&request.NaenKind is null)
+                     DebitLocation(allItems,12,payment,ref left,debits,proof.PurchasedAt);
+             }
+             if(left!=0)throw new InvalidDataException("Insufficient eligible NPC purchase material: "+payment.Template.TemplateId);
+@@ -211,7 +211,19 @@
+         {
+             if(!LocalChannelTownScene.ReadyTown(account,proof.TownScene))
+                 throw new InvalidDataException("NPC purchase requires a ready town");
+-            return catalog.ResolveNpc(proof.TownScene?.TownCharacter(account)??account.Selected!,request.Npc,request.Shop,request.Template);
++            var offer=catalog.ResolveNpc(proof.TownScene?.TownCharacter(account)??account.Selected!,request.Npc,request.Shop,request.Template);
++            if(Spring95.Enabled && request is {Npc:326,Shop:uint.MaxValue,Template:10158700})
++            {
++                if(proof.TownScene is not {Kind:LocalChannelKind.Anton,ChannelId:23,Position:{Town:19,Area:1 or 2}}
++                    ||request.NaenKind is not byte kind || request.AntonSelection is not null
++                    ||offer.Purchase is not {Payments:[{Template.TemplateId:10312876,Count:1}]} rule)
++                    throw new InvalidDataException("Naen requires a verified C21 choice at the Anton merchant");
++                // Confirmed C21 choices: gold and item 10312876 are mutually exclusive.
++                if(kind==1)return offer with {Purchase=rule with {Payments=[]}};
++                if(kind==2)return offer with {UnitPrice=0};
++                throw new InvalidDataException("Naen payment choice unconfirmed");
++            }
++            return offer;
+         }
+         if(proof.TownScene is not null)throw new InvalidDataException("Dungeon purchase cannot also use a town merchant");
+         var room=LocalDungeonCommerceRules.CurrentRoom(account,proof.Dungeon);
