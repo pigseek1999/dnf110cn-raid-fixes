@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "spring95-r17n",
+  "date": "2026-12-28",
+  "status": "candidate",
+  "title": "R17N 六项集成已部署，待实机验收",
+  "record": "records/2026-12-28/29-r17n-deploy.md",
+  "parent": "spring95-r17m-wardrobe",
+  "client": {
+    "sha256": "7a6f3a6c56ff90a2e8693046f4d7756dcc3140154a18cb97c54ce94e5ecaca9a",
+    "bytes": 473378418,
+    "update_version": "Spring95-Anton85-7A6F3A6C56FF",
+    "role": "reference-only"
+  },
+  "server": {
+    "baseline": "spring95-r17m-wardrobe",
+    "deployment": "spring95-r17-dispatch10",
+    "files": {
+      "Serve100.Game.dll": "6ec585c23a28303c7c3e45577e666a71143b482509300daa346db557e513979e",
+      "Serve100.Host.dll": "ad374a50a388213a3ea233718552609bf795482433b0e3f1de38e830c2b30e46",
+      "Serve100.Infrastructure.dll": "68aa21de3d1ef1350ead9236edc5679477075b16e055efe7380bfdf92fd80a14",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-creator28.patch": "bb2d736a5b02a126f7074e0679e716458f5241509fbc9e1d9cff0a5dd4743156",
+    "patches/server/spring95-naen.patch": "8d50cf9ff7d1bacc0dd4707eaf33a1a691ac99cd5cb589dfd4ff7663bd044a4e",
+    "patches/server/spring95-first-job.patch": "d6cd9d4200ac05b9ce27f1959ced67d8d3c76e51cc7c2f3da824f19ae4b571b8",
+    "patches/server/spring95-g4.patch": "3f590df64412f840343b0561a8f4ea472a64d17fa42ca6c8d56072f9fc842a79",
+    "patches/server/spring95-hope6170.patch": "21b9606ed4872aad88f25aab7960e837612b9176c2a571800fb4f24a0e59eabf",
+    "patches/server/spring95-pending-card.patch": "c208e125d567618b14e0a82f218b46a09fc5e77789ea3dced843dcca4d3bdf03"
+  }
+}

@@ -73,3 +73,4 @@
 - 2026-12-28 [魔界大战挑战支路与守卫反例（集成候选）](2026-12-28/26-g4.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [新建普通角色首次转职试炼（集成候选）](2026-12-28/27-first-job.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [Spring95 组队、奈恩、缔造者、首次转职集成与回退（未部署）](2026-12-28/28-integration.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
+- 2026-12-28 [R17N 六项集成已部署，待实机验收](2026-12-28/29-r17n-deploy.md) · [spring95-r17n](../versions/spring95-r17n/README.md)

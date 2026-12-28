@@ -2,7 +2,7 @@
 
 > **Spring95 客户端更新源**　[安徒恩全流程85级（更新源已发布，待双人实测）](versions/spring95-anton85/README.md) · [版本验证](records/2026-12-28/21-anton85.md)。右门中间版未发布。
 
-> **Spring95 当前服务端**　[R17M 衣柜外盒已单独发布，待实机验收](versions/spring95-r17m-wardrobe/README.md) · [部署记录](records/2026-12-28/16-r17m-wardrobe-deploy.md)。后续保留更新后的 Serve100.Game.dll，勿重复打补丁或覆盖为旧版。
+> **Spring95 当前服务端**　[R17N 六项集成已部署，待实机验收](versions/spring95-r17n/README.md) · [部署与回退](records/2026-12-28/29-r17n-deploy.md)。保留同批 Game、Host、Infrastructure，勿重复应用六项补丁。
 
 > **95 级分支**　[R17M 更新前基线](versions/spring95-r17m/README.md) · [地区 15 部署验证](records/2026-12-28/13-spring95-r17m.md) · [实机记录](records/2026-12-28/05-r17-field.md) · [双人模拟](records/2026-12-28/06-r17-pair.md) · [安徒恩早期本机修订](records/2026-12-28/12-r17l-anton-client.md)。下文 V3 为早期 110CN 基线。
 
