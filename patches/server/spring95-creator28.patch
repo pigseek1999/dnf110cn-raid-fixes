@@ -1,0 +1,66 @@
+--- a/src/Serve100.Game/LocalGameplayExecution.cs
++++ b/src/Serve100.Game/LocalGameplayExecution.cs
+@@ -146,6 +146,7 @@
+                 ?LocalDuelAutoAllocation.Arm(saved,quests!,automatic.Tree):LocalDuelAutoAllocation.Empty;
+             if(duel && !initialize && !preference && original.DuelSkills is null)return Reject(LocalGameplayStatus.Rejected,"Duel skills are not initialized");
+             var profile=duel && !initialize && !preference?LocalSkillBuilds.ForDuel(original):original;
++            string? slotTrace=null;
+             LocalSkillTrainingPlan? training=null;LocalGameplayStatus status;LocalSkillMasterExpiry? contractExpiry=null;
+             LocalAutomaticAwakeningRecovery? awakeningRecovery=null;
+             DateTimeOffset now=(clock??(()=>DateTimeOffset.UtcNow))();
+@@ -272,7 +273,12 @@
+             else
+             {
+                 var move=(LocalSkillSlotCommand)command;
+-                profile=profile with {Skills=LocalSkillsRules.SwapSlots(selected.Job,profile,move.Tree,move.Source,move.Destination,skills,move.ContextIndex,move.Mode)};status=LocalGameplayStatus.Slotted;
++                var updated=MoveShortcut(selected.Job,profile,move,skills,duel);
++                if(!duel && LocalSkillsRules.UsesCreatorBar(selected.Job) && move.Source<14 && move.Destination<14)
++                    slotTrace=$"Creator28 {move.Source}>{move.Destination}";
++                if(ReferenceEquals(updated,profile))
++                    return new("LocalSkills",new LocalGameplayOutcome(LocalGameplayStatus.Unchanged,account,before,Reason:slotTrace));
++                profile=updated;status=LocalGameplayStatus.Slotted;
+             }
+             if(duel && !initialize && !preference)profile=LocalSkillBuilds.SaveDuel(original,profile);
+             var character=selected with {Gameplay=profile};
+@@ -290,7 +296,7 @@
+                 ?await store.PrepareSkillMasterExpiryAsync(account,before,character,contractExpiry,skills,token)
+                 :await store.PrepareGameplayChangeAsync(account,before,character,before,token);
+             try{return new("LocalSkills",Prepared:new LocalGameplayPrepared(write,account,before,character,before,
+-                (next,items)=>new LocalGameplayOutcome(status,next,items,training,QuestId:trainingQuest,Apply:true)
++                (next,items)=>new LocalGameplayOutcome(status,next,items,training,QuestId:trainingQuest,Reason:slotTrace,Apply:true)
+                     {TrainingSkills=commandLocks||additionalData||commandSave||preference?null:LocalDuelTrainingSkills.Empty,AutoAllocation=commandLocks||additionalData||commandSave||preference?null:Automatic(next),
+                         CommerceReplay=command is LocalAutomaticAwakeningRecoverCommand {PreserveCommerceReplay:true}
+                             ?LocalCommerceReplay.AfterAutomaticAwakening(context.Snapshot.Get<LocalCommerceReplay>(),account,before,next,items):null}));}
+@@ -303,6 +309,32 @@
+         catch(OverflowException){return Reject(LocalGameplayStatus.Rejected,"Gameplay value exceeds native limits");}
+     }
+ 
++    // Creator sends seven individual CMD28 pairs (0->7 through 6->13).
++    // Keep the original request for ACK28. Never infer a whole row from one pair.
++    internal static LocalGameplayProfile MoveShortcut(byte job,LocalGameplayProfile profile,
++        LocalSkillSlotCommand move,ILocalSkillCatalog catalog,bool duel)
++    {
++        byte a=move.Source,b=move.Destination;
++        if(!duel && LocalSkillsRules.UsesCreatorBar(job) && profile.Initialized
++            && move is {Mode:0,ContextIndex:-1,Tree:0 or 1 or 255}
++            && a<14 && b<14 && (a==b || Math.Abs(a-b)==7))
++        {
++            LocalSkillStyles.RequireSelected(profile,move.Tree);
++            LocalSkillsRules.Validate(profile.Skills);
++            var from=profile.Skills.SingleOrDefault(row=>row.Slot==a);
++            var to=profile.Skills.SingleOrDefault(row=>row.Slot==b);
++            if(a==b)
++            {
++                if(!LocalSkillsRules.ReservedShortcut(job,a) && from is not null && catalog.Get(job,from.Id)?.Active==true)
++                    return profile;
++            }
++            else if(from is null && to is null)
++                return profile; // includes the empty reserved pair; no binding is created
++            else if(from is null)
++                (a,b)=(b,a); // apply all ordinary catalog and reserved-slot checks
++        }
++        return profile with {Skills=LocalSkillsRules.SwapSlots(job,profile,move.Tree,a,b,catalog,move.ContextIndex,move.Mode)};
++    }
+     private bool SettingsUnchanged(SessionCommand command,LocalCharacter character,bool duel)
+     {
+         if(command is not (LocalSkillCommandLockCommand or LocalSkillAdditionalDataCommand or LocalSkillCommandSaveCommand or LocalCinematicSkipCommand
