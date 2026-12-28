@@ -68,3 +68,4 @@
 - 2026-12-28 [安徒恩全流程85级（更新源已发布，待双人实测）](2026-12-28/21-anton85.md) · [spring95-anton85](../versions/spring95-anton85/README.md)
 - 2026-12-28 [缔造者技能栏单拖与换排回归（待部署）](2026-12-28/22-creator28.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [奈恩时空石双支付与缔造者合并回归（待部署）](2026-12-28/23-naen-creator.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
+- 2026-12-28 [Spring95 组队全流程待验收](2026-12-28/24-party-acceptance.md)

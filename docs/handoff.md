@@ -1,5 +1,7 @@
 # 协作联调清单
 
+> **Spring95 组队验收**　[16 项分环节台账](../records/2026-12-28/24-party-acceptance.md) · 按实际版本逐项登记多人实测。
+
 > **Spring95 客户端更新源**　[安徒恩全流程85级（更新源已发布，待双人实测）](../versions/spring95-anton85/README.md) · [版本验证](../records/2026-12-28/21-anton85.md)。右门中间版未发布。
 
 > **Spring95 当前服务端**　[R17M 衣柜外盒已单独发布，待实机验收](../versions/spring95-r17m-wardrobe/README.md) · [部署记录](../records/2026-12-28/16-r17m-wardrobe-deploy.md)。后续保留更新后的 Serve100.Game.dll，勿重复打补丁或覆盖为旧版。
