@@ -1,0 +1,176 @@
+diff --git a/src/Serve100.Game/Client110ReturnMissionProof.cs b/src/Serve100.Game/Client110ReturnMissionProof.cs
+--- a/src/Serve100.Game/Client110ReturnMissionProof.cs
++++ b/src/Serve100.Game/Client110ReturnMissionProof.cs
+@@ -38,6 +38,7 @@
+     private static IEnumerable<LocalSpecialAsset> Talismans(LocalCharacter character, long now)
+         => character.Gameplay.SpecialAssets.Items.Where(row => row.Location == 3 && row.Slot is >= 34 and <= 36 &&
+             row.Template.Kind == LocalSpecialItemKind.RuneTotem && row.Rune is not null &&
++            LocalRuneAssetsRules.EligibleForEffect(character, row.Template) &&
+             (row.Attributes.ExpiresAt is null || row.Attributes.ExpiresAt > now));
+ 
+     private static bool CompleteSockets(LocalCharacter character, LocalSpecialAsset talisman, long now)
+@@ -49,6 +50,7 @@
+             var stone = character.Gameplay.SpecialAssets.Items.SingleOrDefault(row => row.Location == 46 && row.Slot == first + index);
+             if (stone?.Template.RuneStone is not { } definition || stone.Template.Kind != LocalSpecialItemKind.RuneStone ||
+                 stone.RuneStone is null || definition.Camp != colors[index] ||
++                !LocalRuneAssetsRules.EligibleForEffect(character, stone.Template) ||
+                 stone.Attributes.ExpiresAt is { } expiry && expiry <= now)
+                 return false;
+         }
+diff --git a/src/Serve100.Game/LocalAccountPremium.cs b/src/Serve100.Game/LocalAccountPremium.cs
+--- a/src/Serve100.Game/LocalAccountPremium.cs
++++ b/src/Serve100.Game/LocalAccountPremium.cs
+@@ -208,9 +208,17 @@
+             if(!old.Any(r=>r.InstanceId==row.InstanceId&&r.Location==3&&r.Slot==row.Slot)
+                 &&!AllowsLevel(wearer,row.Template.MinimumLevel,Eligible(row.Template),now))
+                 throw new InvalidDataException("New equipment wear requires the current level or active account contract");
++        if(Spring95.Enabled)
++            foreach(var stone in character.Gameplay.SpecialAssets.Items.Where(r=>r.Location==46 && r.Slot is >=320 and <=328 && r.Template.Kind==LocalSpecialItemKind.RuneStone))
++                if(!account.Selected!.Gameplay.SpecialAssets.Items.Any(r=>r.InstanceId==stone.InstanceId && r.Location==46 && r.Slot==stone.Slot)
++                    && (!LocalRuneAssetsRules.EligibleForEffect(character,stone.Template)
++                        || !character.Gameplay.SpecialAssets.Items.Any(parent=>parent.Location==3 && parent.Slot==34+(stone.Slot-320)/3
++                            && parent.Template.Kind==LocalSpecialItemKind.RuneTotem && LocalRuneAssetsRules.EligibleForEffect(character,parent.Template))))
++                    throw new InvalidDataException("New rune socket requires an eligible wearer and talisman");
+         foreach(var row in character.Gameplay.SpecialAssets.Items.Where(r=>r.Location==3))
+             if(!account.Selected!.Gameplay.SpecialAssets.Items.Any(r=>r.InstanceId==row.InstanceId&&r.Location==3&&r.Slot==row.Slot)
+-                &&!AllowsLevel(wearer,row.Template.MinimumLevel,row.Template.Kind==LocalSpecialItemKind.Avatar,now))
++                &&(!LocalRuneAssetsRules.EligibleForEffect(character,row.Template)
++                    || !AllowsLevel(wearer,LocalRuneAssetsRules.WearLevel(row.Template),row.Template.Kind==LocalSpecialItemKind.Avatar,now)))
+                 throw new InvalidDataException("New special wear requires the current level or active avatar contract");
+     }
+ }
+diff --git a/src/Serve100.Game/LocalRuneAssetsRules.cs b/src/Serve100.Game/LocalRuneAssetsRules.cs
+--- a/src/Serve100.Game/LocalRuneAssetsRules.cs
++++ b/src/Serve100.Game/LocalRuneAssetsRules.cs
+@@ -5,6 +5,26 @@
+ 
+ public static class LocalRuneAssetsRules
+ {
++    // Keep native template levels for identity, acquisition and persistence.
++    public static byte WearLevel(LocalSpecialTemplate template) =>
++        Spring95.Enabled && template.Kind is LocalSpecialItemKind.RuneTotem or LocalSpecialItemKind.RuneStone
++            ? (byte)90 : template.MinimumLevel;
++
++    // Gate benefits independently of inventory visibility so legacy rows can be removed.
++    public static bool EligibleForEffect(LocalCharacter character, LocalSpecialTemplate template)
++    {
++        if(!Spring95.Enabled) return true;
++        int grow=character.Gameplay.Progression.GrowType&15;
++        return template.Kind switch
++        {
++            LocalSpecialItemKind.RuneTotem => character.Level>=WearLevel(template)
++                && template.Rune is {} rune && rune.Job==character.Job && rune.GrowType==grow,
++            LocalSpecialItemKind.RuneStone => character.Level>=WearLevel(template)
++                && template.RuneStone is {} stone && stone.Job==character.Job && (stone.GrowTypes&(1<<grow))!=0,
++            _ => true
++        };
++    }
++
+     // Native list46 allocates329 slots;320..328 belong to equipped rune sockets.
+     public const ushort FirstBagSlot=0,LastBagSlot=79,FirstRuneBagSlot=80,LastRuneBagSlot=319;
+     public const ushort FirstWornSlot=34,LastWornSlot=36;
+diff --git a/src/Serve100.Game/LocalRuneReconfiguration.cs b/src/Serve100.Game/LocalRuneReconfiguration.cs
+--- a/src/Serve100.Game/LocalRuneReconfiguration.cs
++++ b/src/Serve100.Game/LocalRuneReconfiguration.cs
+@@ -80,7 +80,7 @@
+         var rune=target.Rune;var facts=target.Template.Rune;
+         if(target.Template.Kind!=LocalSpecialItemKind.RuneTotem||rune is null||facts is null
+             ||facts.Job!=character.Job||facts.GrowType!=(character.Gameplay.Progression.GrowType&15)
+-            ||character.Level<target.Template.MinimumLevel||target.Attributes.Locked
++            ||character.Level<LocalRuneAssetsRules.WearLevel(target.Template)||target.Attributes.Locked
+             ||LocalFixedExpirationPolicy.IsExpired(target,now))
+             throw new InvalidDataException("Talisman reconfiguration target is locked, expired or from another profession");
+         switch(request)
+diff --git a/src/Serve100.Game/LocalRuneStoneRules.cs b/src/Serve100.Game/LocalRuneStoneRules.cs
+--- a/src/Serve100.Game/LocalRuneStoneRules.cs
++++ b/src/Serve100.Game/LocalRuneStoneRules.cs
+@@ -72,10 +72,11 @@
+         void Wear(LocalSpecialAsset row,ushort socket)
+         {
+             ushort worn=(ushort)(34+(socket-320)/3);
+-            if(!rows.Any(r=>r.Location==3&&r.Slot==worn&&r.Template.Kind==LocalSpecialItemKind.RuneTotem))
++            if(!rows.Any(r=>r.Location==3&&r.Slot==worn&&r.Template.Kind==LocalSpecialItemKind.RuneTotem
++                &&(!Spring95.Enabled || LocalRuneAssetsRules.EligibleForEffect(account.Selected! with {Gameplay=profile},r.Template))))
+                 throw new InvalidDataException("Rune equipment requires the corresponding worn talisman");
+             var stone=row.Template.RuneStone!;var wearer=account.Selected!;
+-            if(stone.Job!=wearer.Job||(stone.GrowTypes&(1<<(profile.Progression.GrowType&15)))==0||wearer.Level<row.Template.MinimumLevel)
++            if(stone.Job!=wearer.Job||(stone.GrowTypes&(1<<(profile.Progression.GrowType&15)))==0||wearer.Level<LocalRuneAssetsRules.WearLevel(row.Template))
+                 throw new InvalidDataException("Rune does not match the wearer's level or profession");
+         }
+         if(request.DestinationSlot>=320)Wear(source,request.DestinationSlot);
+diff --git a/src/Serve100.Game/LocalSpecialAssets.Moves.cs b/src/Serve100.Game/LocalSpecialAssets.Moves.cs
+--- a/src/Serve100.Game/LocalSpecialAssets.Moves.cs
++++ b/src/Serve100.Game/LocalSpecialAssets.Moves.cs
+@@ -80,9 +80,9 @@
+             if(list==3&&slot==11&&row.Template.Kind==LocalSpecialItemKind.Avatar&&!profile.AuraSkinUnlocked)throw new InvalidDataException("Aura skin slot is not unlocked");
+             if(list==3&&slot==33&&!profile.PetSkinUnlocked)throw new InvalidDataException("Pet skin slot is not unlocked");
+             if(list==3&&row.Template.Rune is {} rune&&(rune.Job!=account.Selected!.Job
+-                ||rune.GrowType!=(profile.Progression.GrowType&15)||account.Selected.Level<row.Template.MinimumLevel))
++                ||rune.GrowType!=(profile.Progression.GrowType&15)||account.Selected.Level<LocalRuneAssetsRules.WearLevel(row.Template)))
+                 throw new InvalidDataException("Talisman does not match the wearer's level or profession");
+-            if(list==3 && (!LocalSpecialAssetsRules.FitsWornSlot(row.Template,slot) || !LocalPremiumRules.AllowsLevel(account,row.Template.MinimumLevel,row.Template.Kind==LocalSpecialItemKind.Avatar,DateTimeOffset.FromUnixTimeSeconds(now),allowPremium)
++            if(list==3 && (!LocalSpecialAssetsRules.FitsWornSlot(row.Template,slot) || !LocalPremiumRules.AllowsLevel(account,LocalRuneAssetsRules.WearLevel(row.Template),row.Template.Kind==LocalSpecialItemKind.Avatar,DateTimeOffset.FromUnixTimeSeconds(now),allowPremium)
+                 || !LocalItemRules.PermitsJob(row.Template.UsableJobs,account.Selected!.Job)))throw new InvalidDataException("Special instance does not fit the current wearer or endpoint");
+         }
+         if(source is not null){Check(source,destinationList,destinationSlot);rows[rows.IndexOf(source)]=source with {Location=destinationList,Slot=destinationSlot};}
+diff --git a/src/Serve100.Host/Program.Services.cs b/src/Serve100.Host/Program.Services.cs
+--- a/src/Serve100.Host/Program.Services.cs
++++ b/src/Serve100.Host/Program.Services.cs
+@@ -942,7 +942,7 @@
+                             runeSelection: new Serve100.Game.LocalGiftBoxRuneSelection(talisman.Product.Template.TemplateId,
+                                 campChoices[0], campChoices[1], campChoices[2]))
+                         : LocalGiftSpecialRewards.Create(talisman.Product, 0, now, qualitySeed: 1);
+-                    if (character.Level >= grant.Template.MinimumLevel && JobOk(grant.Template))
++                    if (character.Level >= LocalRuneAssetsRules.WearLevel(grant.Template) && JobOk(grant.Template))
+                     {
+                         AddRow(grant, 3, slot);
+                         equippedTalismans++;
+@@ -988,7 +988,7 @@
+                     {
+                         var grant = LocalGiftSpecialRewards.Create(stone.Product, 0, now);
+                         if (socketIndex < freeSockets.Count
+-                            && character.Level >= grant.Template.MinimumLevel && JobOk(grant.Template))
++                            && character.Level >= LocalRuneAssetsRules.WearLevel(grant.Template) && JobOk(grant.Template))
+                         {
+                             AddRow(grant, 46, freeSockets[socketIndex++]);
+                             equippedRunes++;
+diff --git a/src/Serve100.Infrastructure/Resources/Client110FameCatalog.cs b/src/Serve100.Infrastructure/Resources/Client110FameCatalog.cs
+--- a/src/Serve100.Infrastructure/Resources/Client110FameCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/Client110FameCatalog.cs
+@@ -244,7 +244,8 @@
+         // Pure cosmetic skin slots (11 = aura skin, 33 = pet skin) never grant stats, emblem fame, or adventurer fame.
+         foreach (var special in character.Gameplay.SpecialAssets.Items)
+         {
+-            if (special.Location != 3 || special.Slot is 11 or 33)
++            if (special.Location != 3 || special.Slot is 11 or 33
++                || !LocalRuneAssetsRules.EligibleForEffect(character, special.Template))
+                 continue;
+             string name = GetEquipmentMeta(special.Template.TemplateId).ItemName;
+             Add("时装 / 宠物 / 护石符文",
+diff --git a/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntryFacts.cs b/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntryFacts.cs
+--- a/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntryFacts.cs
++++ b/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntryFacts.cs
+@@ -7,6 +7,13 @@
+ 
+ internal sealed partial class MySqlStateStore
+ {
++    // Existing Spring95 talismans may predate the level gate. Read them intact;
++    // new wear and socket changes are checked separately, including on save.
++    private static bool SavedSpecialFits((LocalGameplayProfile Gameplay, byte Level, byte Job) character, LocalSpecialTemplate template) =>
++        (Spring95.Enabled && template.Kind == LocalSpecialItemKind.RuneTotem
++            || template.MinimumLevel <= (template.Kind == LocalSpecialItemKind.Avatar ? character.Level + 10 : character.Level))
++        && (character.Job <= 15 ? (template.UsableJobs & (1 << character.Job)) != 0 : template.UsableJobs != 0);
++
+     // Store-owned LRU bounded by entry count and retained JSON length.
+     // Every lookup starts from the current SQL bytes or fingerprint;
+     // owner/revision, global UID and native serial checks are never cached.
+@@ -388,8 +395,7 @@
+                 Identity(LocalSpecialAssetsRules.DetailIdentity(row));
+                 if (row.Pet is { } pet && (relevantSerials is null||relevantSerials.Contains(pet.NativeSerial)) && !serials.Add(pet.NativeSerial))
+                     throw new InvalidDataException("Native pet serial is duplicated across characters");
+-                if (row.Location == 3 && (row.Template.MinimumLevel > (row.Template.Kind == LocalSpecialItemKind.Avatar ? character.Level + 10 : character.Level) ||
+-                    (character.Job <= 15 ? (row.Template.UsableJobs & (1 << character.Job)) == 0 : row.Template.UsableJobs == 0)))
++                if (row.Location == 3 && !SavedSpecialFits(character, row.Template))
+                     throw new InvalidDataException("Saved special wearer does not meet frozen template requirements");
+             }
+         }

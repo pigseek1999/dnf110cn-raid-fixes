@@ -1,0 +1,179 @@
+--- /dev/null
++++ b/Check/Program.cs
+@@ -0,0 +1,169 @@
++using Serve100.Infrastructure.Resources;
++using Serve100.Game;
++using System.Reflection;
++using System.Collections.Immutable;
++using System.Text.Json;
++bool spring=args.Single()=="95";
++AppContext.SetSwitch("Serve100.Spring95",spring);
++int count=0;
++void Assert(bool ok,string name){if(!ok)throw new Exception(name);count++;}
++void Reject(Action action,string name){try{action();}catch(InvalidDataException){count++;return;}throw new Exception(name);}
++var rawFits=Assembly.Load("Serve100.Infrastructure").GetType("Serve100.Infrastructure.Storage.MySqlStateStore")!
++ .GetMethod("SavedSpecialFits",BindingFlags.NonPublic|BindingFlags.Static)!.CreateDelegate<Func<(LocalGameplayProfile,byte,byte),LocalSpecialTemplate,bool>>();
++bool fits(LocalCharacter c,LocalSpecialTemplate t)=>rawFits((c.Gameplay,c.Level,c.Job),t);
++string hash=new('a',64);
++LocalSpecialAsset Item(int i,byte level){
++ bool t=i<3;
++ var b=new byte[153];
++ if(t){b[114]=1;b[115]=2;b[116]=3;}
++ var template=new LocalSpecialTemplate((uint)(100+i),t?LocalSpecialItemKind.RuneTotem:LocalSpecialItemKind.RuneStone,
++ (ushort)(t?34:320),0,level,1,hash){
++ Rune=t?new(0,1,3,(byte)(level==100?2:1),(uint)(1+i)):null,
++ RuneStone=t?null:new(0,2,(byte)(level==100?3:2),(byte)(1+i%3),(uint)(1+i/3))};
++ return new(Guid.NewGuid(),template,46,(ushort)(t?i:77+i),new(1,0),[..b]){
++ Rune=t?new(Guid.NewGuid()){First=1,Second=2,Third=3}:null,RuneStone=t?null:new(Guid.NewGuid())};
++}
++LocalCharacter Char(byte l,LocalGameplayProfile p)=>new(1,0,"test",0,l,0,0,new(ImmutableDictionary<string,long>.Empty),1,0,0,0,0,0,hash){Gameplay=p};
++LocalAccountSnapshot Account(LocalCharacter c)=>new("test",Guid.NewGuid(),1,LocalEntryPhase.Selected,[c],c);
++void Save(LocalCharacter c,LocalGameplayProfile p){
++ var a=Account(c); LocalAssetsSnapshot s=new(a.OwnerGuid,1,1,0,[]);
++ LocalPremiumRules.ValidateNewWear(a,s,c with{Gameplay=p},s);
++}
++LocalGameplayProfile Wear(LocalCharacter c,int i=0)=>LocalSpecialMoveRules.Plan(Account(c),c.Gameplay,new(1,46,(ushort)i,(uint)(100+i),1,3,(ushort)(34+i),0,0,uint.MaxValue,0,0)).Next;
++LocalGameplayProfile Socket(LocalCharacter c,int i=0)=>LocalRuneStoneRules.Plan(Account(c),c.Gameplay,
++ LocalRuneStoneRules.Request(c.Gameplay,new LocalRuneEquipCommand(1,(ushort)(320+i),(ushort)(80+i),(uint)(103+i)))).Next;
++var fame=new Client110FameCatalog(null);
++var tagged=new Client110FameCatalog(null);
++var cache=(System.Collections.IDictionary)typeof(Client110FameCatalog)
++ .GetField("_equipmentCache",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(tagged)!;
++var parse=typeof(Client110FameCatalog).GetMethod("ParseItemScript",BindingFlags.Static|BindingFlags.NonPublic)!;
++for(uint id=100;id<103;id++)cache[id]=parse.Invoke(null,["[add fame value]\n185\n"]);
++int Mission(LocalCharacter ch,string type){
++ var a=Account(ch);
++ return Client110ReturnMissionProof.Check(new(1,type,1,1,[],[],false),a,new(a.OwnerGuid,a.Epoch,ch.Id,0,[]),new(true,0,null),1,2);
++}
++foreach(byte native in new byte[]{95,100}){
++ var p=LocalGameplayProfile.Empty with{Initialized=true,Progression=LocalProgressionState.Empty with{GrowType=1},
++ SpecialAssets=new([..Enumerable.Range(0,12).Select(i=>Item(i,native))])};
++ var t=p.SpecialAssets.Items[0].Template;
++ var pet=new LocalSpecialTemplate(789,LocalSpecialItemKind.Pet,26,0,100,1,hash);
++ Assert(!fits(Char(95,p),pet)&&LocalRuneAssetsRules.WearLevel(pet)==100,"pet");
++ Assert(!fits(Char(95,p) with{Job=1},t),"saved job");
++ var full=p;
++ for(int i=0;i<3;i++)full=Wear(Char(100,full),i);
++ var worn=full;
++ LocalGameplayProfile Replace(LocalGameplayProfile q,int i,LocalSpecialAsset item)=>q with{SpecialAssets=q.SpecialAssets with{Items=q.SpecialAssets.Items.SetItem(i,item)}};
++ var first=p.SpecialAssets.Items[0];
++
++ var duplicate=Replace(worn,1,worn.SpecialAssets.Items[1] with{Template=first.Template});
++ Reject(()=>LocalSpecialAssetsRules.Validate(duplicate.SpecialAssets),"duplicate talisman skill");
++ var locked=Replace(p,0,first with{Attributes=first.Attributes with{Locked=true}});
++ Reject(()=>Wear(Char(100,locked)),"locked");
++ var invalid=Replace(p,3,p.SpecialAssets.Items[3] with{Template=p.SpecialAssets.Items[3].Template with{MinimumLevel=90}});
++ Reject(()=>LocalSpecialAssetsRules.Validate(invalid.SpecialAssets),"native template");
++ Reject(()=>Save(Char(89,p),worn),"lower bound");
++ for(int i=0;i<9;i++)full=Socket(Char(100,full),i);
++ var pair=Replace(full,4,full.SpecialAssets.Items[4] with{Template=full.SpecialAssets.Items[3].Template});
++ Reject(()=>LocalSpecialAssetsRules.Validate(pair.SpecialAssets),"duplicate socket pair");
++ var badId=Replace(full,4,full.SpecialAssets.Items[4] with{InstanceId=full.SpecialAssets.Items[3].InstanceId});
++ Reject(()=>LocalSpecialAssetsRules.Validate(badId.SpecialAssets),"duplicate identity");
++ var oldState=JsonSerializer.Deserialize<LocalSpecialAssetsState>(JsonSerializer.Serialize(full.SpecialAssets))!;
++ LocalSpecialAssetsRules.Validate(oldState);
++ var legacy=full with{SpecialAssets=oldState};
++ Assert(oldState.Items.Length==12&&oldState.Items.Zip(full.SpecialAssets.Items).All(x=>x.First.InstanceId==x.Second.InstanceId
++     &&x.First.Location==x.Second.Location&&x.First.Slot==x.Second.Slot&&LocalSpecialAssetsRules.DetailIdentity(x.First)==LocalSpecialAssetsRules.DetailIdentity(x.Second)),"read back identities");
++ foreach(byte level in new byte[]{89,90,91,92,93,94,95,99,100}){
++ var legacyChar=Char(level,legacy);
++ bool active=!spring||level>=90;
++ var breakdown=fame.ComputeFameBreakdown(null,legacyChar);
++ uint baseline=fame.ComputeFame(null,Char(level,p));
++ uint contribution=breakdown.Total-baseline;
++ Assert(contribution==(active?3*87u:0u),"actual fame contribution");
++ Assert(breakdown.Rows.Count(x=>x.Label.StartsWith("\u62a4\u77f3"))==(active?3:0),"fame lines");
++ Assert(fame.ComputeFame(null,Char(level,worn))==breakdown.Total,"sockets have no independent fame");
++ Assert(Mission(legacyChar,"talisman wear")== (active?1:0),"mission talisman");
++ Assert(Mission(legacyChar,"rune wear")== (active?1:0),"mission socket");
++ Assert(legacy.SpecialAssets.Items.All(x=>LocalRuneAssetsRules.EligibleForEffect(legacyChar,x.Template)==active),"all 12");
++ var taggedRows=tagged.ComputeFameBreakdown(null,legacyChar);
++ var clean=Char(level,LocalGameplayProfile.Empty);
++ Assert(taggedRows.Total==tagged.ComputeFame(null,clean)+(active?555u:0u),"resource total");
++ Assert(taggedRows.Rows.Count(x=>x.Value==185)==(active?3:0),"resource detail");
++ Assert(breakdown.Total==fame.ComputeFame(null,clean)+contribution,"empty snapshot");
++ if(!active)Assert(taggedRows.Rows.SequenceEqual(tagged.ComputeFameBreakdown(null,clean).Rows)
++     &&breakdown.Rows.SequenceEqual(fame.ComputeFameBreakdown(null,clean).Rows),"no phantom lines");
++ var artifact=new LocalSpecialAsset(Guid.NewGuid(),new(999,LocalSpecialItemKind.PetArtifact,27,1,1,1,hash),3,27,new(1,0),[..new byte[153]],Artifact:new(Guid.NewGuid(),27));
++ LocalCharacter Extra(LocalGameplayProfile q)=>Char(level,q with{SpecialAssets=q.SpecialAssets with{Items=q.SpecialAssets.Items.Add(artifact)}});
++ LocalSpecialAssetsRules.Validate(Extra(legacy).Gameplay.SpecialAssets);
++ uint nonRune=fame.ComputeFame(null,Extra(p));
++ Assert(nonRune>baseline&&fame.ComputeFame(null,Extra(legacy))==nonRune+contribution,"unrelated fame retained");
++ Assert(LocalFarmingDungeonRules.Fame(legacyChar)==LocalFarmingDungeonRules.Fame(Char(level,p)),"fallback fame");
++ var stored=legacyChar with{Stats=new(ImmutableDictionary<string,long>.Empty.Add("fame",1000))};
++ Assert(fame.ComputeFame(null,stored)==1000,"GM override unchanged");
++ if(spring){
++ Assert(legacy.SpecialAssets.Items.Where(x=>x.Location==3).All(x=>fits(legacyChar,x.Template)),"legacy read");
++ var other=legacyChar with{Gameplay=legacy with{Progression=legacy.Progression with{GrowType=2}}};
++ Assert(fame.ComputeFame(null,other)==baseline&&Mission(other,"rune wear")==0,"wrong grow no effect");
++ Assert(fame.ComputeFame(null,legacyChar with{Job=1})==baseline,"wrong job no effect");
++ Reject(()=>Save(Char(level,p) with{Job=1},full),"wrong job commit");
++ var otherParent=Replace(worn,0,worn.SpecialAssets.Items[0] with{Template=t with{Rune=t.Rune! with{GrowType=2}}});
++ Reject(()=>Socket(Char(level,otherParent)),"wrong parent");
++ var wrongStones=legacy;
++ foreach(int i in new[]{3,6,9}){
++ var x=legacy.SpecialAssets.Items[i];
++ wrongStones=Replace(wrongStones,i,x with{Template=x.Template with{RuneStone=x.Template.RuneStone! with{GrowTypes=4}}});
++ }
++ Assert(Mission(Char(level,wrongStones),"rune wear")==0,"wrong socket grow");
++ Reject(()=>Save(Char(level,worn),wrongStones),"wrong stone commit");
++ }
++ bool allowed=level>=(spring?90:native);
++ var c=Char(level,p);var w=Char(level,worn);
++ Assert(fits(c,t)==(spring||level>=native),"load");
++ if(!allowed){
++ Reject(()=>Wear(c),"wear");Reject(()=>Socket(w),"socket");Reject(()=>Save(c,worn),"commit");
++ if(spring)Reject(()=>Save(w,full),"socket commit");
++ }else{
++ var next=p;
++ for(int i=0;i<3;i++)next=Wear(Char(level,next),i);
++ for(int i=0;i<9;i++)next=Socket(Char(level,next),i);
++ Save(c,next);
++ var read=JsonSerializer.Deserialize<LocalSpecialAssetsState>(JsonSerializer.Serialize(next.SpecialAssets))!;
++ LocalSpecialAssetsRules.Validate(read);
++ Assert(read.Items.Length==12&&read.Items.All(x=>x.Template.MinimumLevel==native&&(x.Location!=3||fits(c,x.Template)))&&read.Items.Select(x=>x.InstanceId).SequenceEqual(p.SpecialAssets.Items.Select(x=>x.InstanceId)),"reload");
++ Reject(()=>Wear(c with{Job=1}),"job");Reject(()=>Socket(w with{Job=1}),"stone job");
++ Reject(()=>Wear(c with{Gameplay=p with{Progression=p.Progression with{GrowType=2}}}),"grow");
++ Reject(()=>Socket(w with{Gameplay=worn with{Progression=worn.Progression with{GrowType=2}}}),"stone grow");
++ Reject(()=>Socket(c),"empty parent");
++ }
++ Console.WriteLine($"native={native} level={level} wear/socket={allowed} savedRead={fits(c,t)} fallbackDelta={contribution} resourceDelta={taggedRows.Total-tagged.ComputeFame(null,clean)} mission={Mission(legacyChar,"rune wear")} OK");
++ if(spring||allowed){
++ if(spring&&level<90){
++ Reject(()=>LocalSpecialMoveRules.Plan(Account(legacyChar),legacy,new(1,3,34,100,1,3,35,101,1,uint.MaxValue,0,0)),"old swap");
++ Reject(()=>LocalRuneStoneRules.Plan(Account(legacyChar),legacy,LocalRuneStoneRules.Request(legacy,new LocalRuneEquipCommand(1,321,320,103))),"old socket swap");
++ }
++ var old=legacyChar;Save(old,legacy);
++ var removed=LocalRuneStoneRules.Plan(Account(old),legacy,LocalRuneStoneRules.Request(legacy,new LocalRuneUnequipCommand(1,320))).Next;
++ Save(old,removed);
++ Assert(removed.SpecialAssets.Items.Count(x=>x.Location==46&&x.Slot>=320)==8,"old socket removal");
++ var off=LocalSpecialMoveRules.Plan(Account(old),legacy,new(1,3,34,100,1,46,0,0,0,uint.MaxValue,0,0)).Next;
++ Save(old,off);
++ Assert(off.SpecialAssets.Items.Zip(oldState.Items).All(x=>x.First.InstanceId==x.Second.InstanceId
++     &&LocalSpecialAssetsRules.DetailIdentity(x.First)==LocalSpecialAssetsRules.DetailIdentity(x.Second)
++     && (x.Second.Slot==34?x.First.Location==46&&x.First.Slot==0:
++     x.Second.Slot is >=320 and <=322?x.First.Location==46&&x.First.Slot==x.Second.Slot-240:
++     x.First.Slot==x.Second.Slot&&x.First.Location==x.Second.Location)),"identity and endpoints after removal");
++ if(level==89||level==90){
++ foreach(bool runeBag in new[]{true,false}){
++ var extra=Enumerable.Range(0,runeBag?238:80).Select(i=>Item(runeBag?3:0,native) with{Slot=(ushort)((runeBag?80:0)+i)});
++ var blocked=legacy with{SpecialAssets=oldState with{Items=oldState.Items.AddRange(extra)}};
++ LocalSpecialAssetsRules.Validate(blocked.SpecialAssets);
++ var frozen=JsonSerializer.Serialize(blocked.SpecialAssets);
++ Reject(()=>LocalSpecialMoveRules.Plan(Account(Char(level,blocked)),blocked,new(1,3,34,100,1,46,ushort.MaxValue,0,0,uint.MaxValue,0,0)),"bag full");
++ Assert(JsonSerializer.Serialize(blocked.SpecialAssets)==frozen,"no partial change");
++ }
++ }
++ Assert(fame.ComputeFame(null,Char(level,off))==baseline+(active?174u:0u),"after removal");
++ Assert(off.SpecialAssets.Items.Count(x=>x.Location==46&&x.Slot<320)==4&&off.SpecialAssets.Items.Length==12,"return");
++ }
++ }
++}
++Console.WriteLine($"Spring95={spring} checks={count} PASS");
+--- /dev/null
++++ b/Check/Check.csproj
+@@ -0,0 +1,4 @@
++<Project Sdk="Microsoft.NET.Sdk">
++<PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
++<ItemGroup><ProjectReference Include="../src/Serve100.Infrastructure/Serve100.Infrastructure.csproj"/></ItemGroup>
++</Project>

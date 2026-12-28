@@ -62,3 +62,4 @@
 - 2026-12-28 [衣柜外盒发布前验证（历史）](2026-12-28/15-r17m-wardrobe.md) · [spring95-r17m](../versions/spring95-r17m/README.md)
 - 2026-12-28 [R17M 衣柜外盒已单独发布，待实机验收](2026-12-28/16-r17m-wardrobe-deploy.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [护石与符文90级首版审查（旧装名望待修）](2026-12-28/17-talisman90-review.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
+- 2026-12-28 [护石与符文90级二版（待合并）](2026-12-28/18-talisman90-v2.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
