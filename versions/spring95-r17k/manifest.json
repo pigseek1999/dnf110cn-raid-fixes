@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "spring95-r17k",
+  "date": "2026-12-28",
+  "status": "historical",
+  "title": "R17k 漩涡、普雷进图与结算修复",
+  "record": "records/2026-12-28/04-spring95-r17k.md",
+  "parent": "spring95-r17b",
+  "client": {
+    "sha256": "388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747",
+    "bytes": 473378485
+  },
+  "server": {
+    "baseline": "spring95-r17b",
+    "deployment": "spring95-r17-dispatch07",
+    "files": {
+      "Serve100.Game.dll": "68d2d46e96c7ad0d560a3a9c414cabff49a96741c314b25c09f769021228c4c5",
+      "Serve100.Host.dll": "99db1d45f957273478a6972559931f205b897505eca02fb90fdb9849c4ccf80e",
+      "Serve100.Infrastructure.dll": "5f31fc00f9fe3855daa8d14dcc6ea536829f8e4e3bbb9d25c8c5527ad4a2784d",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-r17k.patch": "c017050352e6bad70cd34086d54786c514e948fd7ff2a2e167311d11379f7fc8"
+  },
+  "supplemental_records": [
+    "records/2026-12-28/05-r17-field.md",
+    "records/2026-12-28/06-r17-pair.md"
+  ]
+}

@@ -46,3 +46,7 @@
 - 2026-12-28 [恢复商城道具页并移除两个 Esc 入口](2026-12-28/02-spring95-k17.1.md) · [spring95-k17.1](../versions/spring95-k17.1/README.md)
 
 - 2026-12-28 [R17b 团本基础修复与重连校验](2026-12-28/03-spring95-r17b.md) · [spring95-r17b](../versions/spring95-r17b/README.md)
+
+- 2026-12-28 [R17k 漩涡、普雷进图与结算修复](2026-12-28/04-spring95-r17k.md) · [spring95-r17k](../versions/spring95-r17k/README.md)
+- 2026-12-28 [R17 分阶段实机、失败与撤回记录](2026-12-28/05-r17-field.md) · [spring95-r17k](../versions/spring95-r17k/README.md)
+- 2026-12-28 [四团本双人隔离模拟与翻牌对照](2026-12-28/06-r17-pair.md) · [spring95-r17k](../versions/spring95-r17k/README.md)

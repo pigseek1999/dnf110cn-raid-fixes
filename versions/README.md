@@ -35,3 +35,5 @@
 - 2026-12-28 [spring95-k17.1](spring95-k17.1/README.md) · candidate · [恢复商城道具页并移除两个 Esc 入口](../records/2026-12-28/02-spring95-k17.1.md)
 
 - 2026-12-28 [spring95-r17b](spring95-r17b/README.md) · historical · [R17b 团本基础修复与重连校验](../records/2026-12-28/03-spring95-r17b.md)
+
+- 2026-12-28 [spring95-r17k](spring95-r17k/README.md) · historical · [R17k 漩涡、普雷进图与结算修复](../records/2026-12-28/04-spring95-r17k.md)

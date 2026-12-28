@@ -52,3 +52,9 @@
 [R17b 团本基础修复与重连校验](versions/spring95-r17b/README.md) · [过程记录](records/2026-12-28/03-spring95-r17b.md)
 
 归档 R16 到 R17b 的基础补丁。重连离线校验通过，漩涡等待区实机仍受阻。
+
+## spring95-r17k · 2026-12-28
+
+[R17k 漩涡、普雷进图与结算修复](versions/spring95-r17k/README.md) · [过程记录](records/2026-12-28/04-spring95-r17k.md)
+
+归档 R17b 到 R17k 的有效变更，分开记录早期引导实机、失败复现和双人模拟。

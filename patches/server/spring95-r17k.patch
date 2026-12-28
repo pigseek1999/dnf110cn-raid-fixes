@@ -1,0 +1,829 @@
+--- a/src/Serve100.Game/LocalCommerceExecutor.cs
++++ b/src/Serve100.Game/LocalCommerceExecutor.cs
+@@ -18,10 +18,13 @@
+     public uint OpenCount { get; init; }=1;
+     public ImmutableArray<LocalGiftBoxRequestChoices> Candidates { get; init; }=[];
+ }
++public sealed record LocalAntonMaterialSelection(ushort Slot,uint NpcOrRequiredCount);
+ public sealed record LocalNpcBuyCommand(ushort Seq,uint Template,uint Count,uint Npc,uint Shop) : LocalCommerceCommand(Seq)
+ {
+     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+     public long? DisplayedWeek {get; init;}
++    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
++    public LocalAntonMaterialSelection? AntonSelection {get;init;}
+ }
+ public sealed record LocalCashBuyCommand(ushort Seq,ImmutableArray<uint> Commodities) : LocalCommerceCommand(Seq)
+ {
+--- a/src/Serve100.Game/LocalDungeon.cs
++++ b/src/Serve100.Game/LocalDungeon.cs
+@@ -178,7 +178,8 @@
+     // 难度选择，原生入场包发送 difficulty=0；仅当 quest hint 命中该固定迷宫声明的
+     // 任务连接时按定义难度进入，其余请求仍按原规则拒绝。
+     public LocalDungeonDefinition? SelectEnterDifficulty(uint hint,byte difficulty)
+-        =>SelectDifficulty(difficulty) is {} selected?selected
++        =>Id==LocalNormalFiendwar.Dungeon&&Difficulty==2&&difficulty==0?this
++            :SelectDifficulty(difficulty) is {} selected?selected
+             :(Id==7123||Tournament is not null)&&!SelectableDifficulties.IsEmpty&&SelectableDifficulties.Contains(difficulty)
+                 ?this with {Difficulty=difficulty}
+             // 110CN 剧情冒险重做后，带 [quest connection] 且 PVF 声明了 [difficulty level] 的剧情图
+@@ -1542,6 +1543,10 @@
+                 }
+                 catch(InvalidDataException ex){return Result(LocalDungeonStatus.Rejected,run,reason:ex.Message);}
+                 if(definition is null)return Result(LocalDungeonStatus.Rejected,run,reason:"No ordinary PVF maze is available");
++                if(definition.Id==LocalNormalFiendwar.Dungeon&&(assetsStore is null||!clientDelegatedCombat&&planningIdentity is null
++                    ||run.Gate!=LocalNormalFiendwar.Gate||enter.StartRoomOverride is not null||!LocalNormalFiendwar.Unlocked(character)
++                    ||definition.MaterialEntryCost is not {MaterialItemId:LocalNormalFiendwar.Ticket,MaterialCount:1}))
++                    return Result(LocalDungeonStatus.Rejected,run,reason:"Normal Fiend War requires qualified ticket admission");
+                 if(definition.Id==LocalOperationHopeLayout.Dungeon&&(assetsStore is null||definition.OperationHopeQuota is null||!clientDelegatedCombat))
+                     return Result(LocalDungeonStatus.Rejected,run,reason:"Operation Hope requires durable admission, combat and its PVF quota");
+                 if(LocalGuildDungeonRules.Supported(definition.Id)&&assetsStore is null)
+@@ -1666,7 +1671,8 @@
+                     Room=definition.Start,Visited=ImmutableHashSet.Create((definition.Start.X,definition.Start.Y)),InitializedRooms=ImmutableHashSet<(byte,byte)>.Empty,
+                     InCinematicLayer=false,TransitionMode=0,LastLayerSequence=null,PendingWisdomLayer=null,InitializedLayers=ImmutableHashSet<(byte,byte)>.Empty,
+                     Seed=seed,RequestedDungeon=enter.Dungeon,RequestedClassicHell=enter.ClassicHellRequested,NextTaskPreferredDifficulty=null,NextTaskTargetDungeon=0,
+-                    NextTaskOriginalDifficulty=inheritedDifficultyApplied?enter.Difficulty:null,
++                    NextTaskOriginalDifficulty=inheritedDifficultyApplied||definition.Id==LocalNormalFiendwar.Dungeon&&enter.Difficulty==0
++                        ?enter.Difficulty:null,
+                     VillageElevator=null,StormWrathWeek=0,RubyEntry=null,AbaddonEntry=null,AbaddonClock=null,AbaddonSymbols=0,WeiyangEntry=null,
+                     WeiyangAltarObservations=ImmutableDictionary<ushort,LocalWeiyangAltarObservation>.Empty,DisableCheckpoint=disableOrdinaryCheckpoints};
+                 if(rubyAssetsEntry is not null)started=started with {RubyEntry=LocalRubyCurse.CreateEntry(rubyAssetsEntry,started)};
+@@ -1708,6 +1714,8 @@
+                         {
+                             progress=LocalProgressionRules.RefreshFatigue(progress,admissionTime);
+                             ushort cost=weeklyStormCost??started.AbaddonEntry?.Fatigue??definition.EntryFatigueCost;
++                            if(definition.Id==LocalNormalFiendwar.Dungeon&&!LocalNormalFiendwar.Available(assets,admissionTime))
++                                return Result(LocalDungeonStatus.Rejected,run,reason:"Normal Fiend War admission limit reached");
+                             bool fatigueAvailable=cost==0||progress.Fatigue>0;
+                             if(definition.RunEntryCost is {} preMatCost)
+                             {
+@@ -1757,7 +1765,7 @@
+                     if(definition.RunEntryCost is {} matCost)
+                     {
+                         nextAssets=LocalAssetMutations.PlanChange(account,assets,plannedMaterialDebits,[],new(),
+-                            new($"material-entry:{started.RunId:N}",JsonSerializer.Serialize(new {definition.Id,matCost.MaterialItemId,matCost.MaterialCount,materialFreeFatigue}),"admitted"),next,debitTime:admissionTime);
++                            new(definition.Id==LocalNormalFiendwar.Dungeon?LocalNormalFiendwar.Entry(started.RunId,admissionTime):$"material-entry:{started.RunId:N}",JsonSerializer.Serialize(new {definition.Id,matCost.MaterialItemId,matCost.MaterialCount,materialFreeFatigue}),"admitted"),next,debitTime:admissionTime);
+                     }
+                     if(definition.Id==LocalWisdomRules.Dungeon)
+                     {
+--- a/src/Serve100.Game/LocalDungeonCombat.Batch.cs
++++ b/src/Serve100.Game/LocalDungeonCombat.Batch.cs
+@@ -505,7 +505,7 @@
+             nextCharacter = LocalQuestsRules.AdvanceDungeon(
+                 nextCharacter,
+                 assets,
+-                LocalQuestDungeonEvent.Cleared(run, room.MapId),
++                LocalQuestDungeonEvent.Cleared(run, room.MapId) with { ClearedAt=nowUtc },
+                 quests);
+ 
+         var deathResult = new LocalDungeonDeathReceiptResult(
+--- a/src/Serve100.Game/LocalDungeonCombat.Executor.cs
++++ b/src/Serve100.Game/LocalDungeonCombat.Executor.cs
+@@ -712,8 +712,10 @@
+                 new(key,checked((int)run.Definition.Id),LocalQuestDungeonEventKind.MonsterKilled,checked((int)monster.Code),MonsterKind:monster.AiScriptIndex is null?1:2,MapId:room.MapId,Difficulty:run.Definition.Difficulty){MonsterType=monster.Type},quests);
+         if(cinematic&&LocalNoireCinematic.Loaded(run))nextCharacter=LocalNoireCinematic.Advance(nextCharacter,scriptProof!,key,quests);
+         if(clear)nextCharacter=LocalDungeonCombatRules.AdvanceRoom(nextCharacter,assets,nextRun,room,quests);
+-        if(dungeonClear)nextCharacter=LocalQuestsRules.AdvanceDungeon(nextCharacter,assets,
+-            LocalQuestDungeonEvent.Cleared(run,room.MapId),quests);
++        if(dungeonClear&&(run.Definition.Id!=LocalNormalFiendwar.Dungeon
++            ||run.Death is null&&character.Gameplay.Progression.Hp>0))
++            nextCharacter=LocalQuestsRules.AdvanceDungeon(nextCharacter,assets,
++                LocalQuestDungeonEvent.Cleared(run,room.MapId) with {ClearedAt=_time.GetUtcNow()},quests);
+         var deathResult=new LocalDungeonDeathReceiptResult(actor,actual,clear||dungeonClear,dungeonClear,
+             LocalDungeonCombatRules.RoomMaps(room),nextRun.ClearElapsedMilliseconds,nextRun.MonsterExperienceTotals)
+             {AdventureCredit=report.GmAuthorized||removal?null:LocalAdventureExperienceCredit.For(account,character.Level,award),Drops=ground,DropRuleHash=dropHash,QuestDrop=questDrop.Receipt,MaterialPolicy=materialProof,OculusBossPolicy=bossDrop?.Proof,Luck=dropPlan.Luck,FirstHunt=firstHunt,WatcherGauge=watcherGauge,ApcIndependentPolicy=apcIndependent?LocalDungeonApcDropRules.Create(run,monster,dropHash,rewards):null,WeiyangStaticChest=dropPlan.WeiyangStaticChest};
+--- a/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
++++ b/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
+@@ -391,7 +391,9 @@
+                     // A replay consumes the original plan, including legacy empty results.
+                     // It must not reroll or acquire a reward after a catalog update.
+                     bool blackDiamondActive=LocalDungeonCombatRules.HasBlackDiamondBonus(account,context.Snapshot.Get<LocalChannelState>(),_time.GetUtcNow());
+-                    uint rewardWeight=replay?0:LocalDungeonSettlementRules.RewardWeight(account,assets,run);
++                    bool fallenFiendwar=run.Definition!.Id==LocalNormalFiendwar.Dungeon
++                        &&(run.Death is not null||account.Selected!.Gameplay.Progression.Hp==0);
++                    uint rewardWeight=replay||fallenFiendwar?0:LocalDungeonSettlementRules.RewardWeight(account,assets,run);
+                     LocalDungeonState cardDrawRun=CardDrawRun(run,account.Selected!.Id);
+                     LocalDungeonCardRewardPlan? freeCard=null;LocalDungeonPaidCardRewardPlan? paidCard=null;
+                     bool isAdvancedClearCardDungeon=Client110AdvancedClearCards.SupportsClearCards(run.Definition!.Id);
+@@ -422,7 +424,8 @@
+                         else
+                         {
+                             freeCard=cardRewards?.Plan(cardDrawRun,rewardWeight,play.RankPoint,account.Selected!,luck);
+-                            paidCard=paidCardRewards?.Plan(cardDrawRun,rewardWeight,account.Selected!,luck);
++                            paidCard=run.Definition.Id==LocalNormalFiendwar.Dungeon?null:
++                                paidCardRewards?.Plan(cardDrawRun,rewardWeight,account.Selected!,luck);
+                             freeCard=LocalClient110GoldRewards.Apply(run,LocalStormLaneCardRewards.Apply(run,freeCard));
+                             paidCard=LocalClient110GoldRewards.Apply(run,LocalStormLaneCardRewards.Apply(run,paidCard));
+                             if(LocalStormWrathWeeklyRules.Supports(run.Definition.Id)&&advancedClearCards is not null)
+@@ -441,7 +444,7 @@
+                         {NamedExperience=entry.NamedExperience,
+                          SpecialReward=run.Definition!.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon||rewardWeight==0?null:
+                             specialRewards?.Plan(account,assets,cardDrawRun,_time.GetUtcNow()),
+-                          CompletionReward=run.Definition.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon?null:
++                          CompletionReward=fallenFiendwar||run.Definition.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon?null:
+                             completionRewards?.Plan(cardDrawRun,rewardWeight==0?1:rewardWeight),
+                           OculusReward=oculusPlan,
+                           AbaddonReward=run.Definition.Abaddon?LocalAbaddonRules.Reward(assets,run):null};
+@@ -884,6 +887,8 @@
+             return Reject("No fatigue available for a retry");
+         await entryStore.ValidateLocalCharacterAsync(account,token);
+         var before=await ReadAssetsAsync(context,account,token);
++        if(command.Option==0&&run.Definition?.Id==LocalNormalFiendwar.Dungeon&&!LocalNormalFiendwar.Available(before,now))
++            return Reject("Normal Fiend War admission limit reached");
+         // A pass shown in the result window may no longer be usable when retry is confirmed.
+         // Check the current inventory before retiring this run. Only the next admission debits it.
+         if(command.Option==0 && !LocalStormWrathWeeklyRules.Supports(run.Definition?.Id??0)
+--- a/src/Serve100.Game/LocalDungeonSettlement.Rules.cs
++++ b/src/Serve100.Game/LocalDungeonSettlement.Rules.cs
+@@ -20,7 +20,9 @@
+         if(definition is not null&&Client110AdvancedClearCards.SupportsReturnToTownOnlyRechallenge(definition.Id))
+             return LocalDungeonRechallengeStatus.EntryCostUnavailable;
+         if(definition is null)return null;
+-        bool knownRechallenge=definition.Id is LocalWisdomRules.Dungeon or LocalWatcherRules.Dungeon or LocalWatcherRules.EndGuide
++        if(definition.Id==LocalNormalFiendwar.Dungeon&&!LocalNormalFiendwar.Available(assets,when))
++            return LocalDungeonRechallengeStatus.EntryCostUnavailable;
++        bool knownRechallenge=definition.Id is LocalNormalFiendwar.Dungeon or LocalWisdomRules.Dungeon or LocalWatcherRules.Dungeon or LocalWatcherRules.EndGuide
+             or LocalDungeonCombatRules.ArbitratorDungeonId or >=100003295u and <=100003297u
+             or 400002192u or 400002193u;
+         if(!knownRechallenge&&!client110Bridge)return null;
+--- a/src/Serve100.Game/LocalEntry.cs
++++ b/src/Serve100.Game/LocalEntry.cs
+@@ -26,6 +26,7 @@
+     public ushort SpecialChannelId { get; init; }
+     public bool PendingPlacement {get;init;}
+     public bool RelaxedClient110Admission { get; init; }
++    public bool LukeTownFallback {get;init;}
+ }
+ public static class LocalDuelEntryRules
+ {
+@@ -402,6 +403,9 @@
+                 return Result(LocalEntryStatus.LeaseLost);
+             token.ThrowIfCancellationRequested();
+             var channel=context.Snapshot.Get<LocalChannelState>() ?? new(LocalChannelKind.Town);
++            // Re-evaluate each newly selected character against the original channel.
++            if(channel.LukeTownFallback && command is LocalSelectCommand)
++                channel=channel with {Kind=LocalChannelKind.Luke,LukeTownFallback=false,Ready=false,Position=null,LastTransition=null};
+             bool duel=channel.Kind is LocalChannelKind.FreeDuel or LocalChannelKind.RankedDuel;
+             bool oculusChannel=channel.Kind==LocalChannelKind.Oculus;
+             bool isRaidChannel=LocalRaidLobbyRules.TryGetType(channel.Kind,out _);var raidRules=LocalRaidLobbyRules.ForChannel(raids,channel.Kind);
+@@ -505,9 +509,20 @@
+                     if(isRaidChannel&&(raidRules is null||!LocalRaidLobbyRules.Valid(raidRules)||!LocalRaidLobbyRules.Eligible(selected,raidRules,channel.RelaxedClient110Admission)
+                         ||towns is null||!towns.AllowsPosition(selected,raidRules.RecruitingPoint)))
+                         return Result(LocalEntryStatus.RaidSelectionUnavailable);
+-                    if(isRaidChannel && raidRules!.RaidType==1 &&
+-                       (store is not IAntonProgress history || !await history.HasAntonClearAsync(before.Account,selected.Id,token)))
+-                        return Result(LocalEntryStatus.RaidSelectionUnavailable);
++                    if(isRaidChannel && raidRules!.RaidType==1)
++                    {
++                        if(store is not IAntonProgress history)return Result(LocalEntryStatus.RaidSelectionUnavailable);
++                        if(!await history.HasAntonClearAsync(before.Account,selected.Id,token))
++                        {
++                            // A 95 channel switch has no old transport left to display a C4 denial.
++                            // Admit only a normal home scene. This session cannot recruit or enter Luke.
++                            if(!Spring95.Enabled || towns is null
++                                || LocalTutorialRules.Pending(selected) || towns.RoomEntry(selected) is null)
++                                return Result(LocalEntryStatus.RaidSelectionUnavailable);
++                            channel=new LocalChannelState(LocalChannelKind.Town)
++                                {SelectionGeneration=channel.SelectionGeneration,RelaxedClient110Admission=channel.RelaxedClient110Admission,LukeTownFallback=true};
++                        }
++                    }
+                     // Completed episode maps can close their admission while the
+                     // character is still saved inside. Resolve their validated
+                     // return before ACK4 lets the native client initialize town UI.
+--- /dev/null
++++ b/src/Serve100.Game/LocalNormalFiendwar.cs
+@@ -0,0 +1,35 @@
++namespace Serve100.Game;
++
++// The 90-level party dungeon has its own ticket and admission receipts.
++// Its history must never consume type-2 raid attempts.
++public static class LocalNormalFiendwar
++{
++    public const uint Dungeon=400000016, Ticket=490007844;
++    public const int Gate=201;
++    public static bool Unlocked(LocalCharacter c)=>Spring95.Enabled&&c.Gameplay.Initialized&&c.Level>=90
++        &&c.Gameplay.Quests.Cleared.ContainsKey(8682);
++
++    // The material debit and the limit proof are one gameplay transaction.
++    private static string Week(DateTimeOffset when)
++        =>FormattableString.Invariant($"normalfiend:{LocalCashPurchaseLimits.WeekStart(when,DayOfWeek.Thursday)}:");
++    public static string Entry(Guid run,DateTimeOffset when)
++        =>Week(when)+FormattableString.Invariant($"{LocalCashPurchaseLimits.DayStart(when)}:{run:N}");
++    public static bool Available(LocalAssetsSnapshot assets,DateTimeOffset when)
++    {
++        string week=Week(when),day=week+FormattableString.Invariant($"{LocalCashPurchaseLimits.DayStart(when)}:");
++        int daily=0,weekly=0;
++        foreach(string key in assets.Receipts.Keys)
++            if(key.StartsWith(week,StringComparison.Ordinal))
++            {
++                weekly++;
++                if(key.StartsWith(day,StringComparison.Ordinal))daily++;
++            }
++        return !Spring95.RaidEntryExhausted(daily,weekly,1,2,false);
++    }
++    public static bool CanRevive(LocalAssetsSnapshot assets,Guid run)
++    {
++        string self=$"revive:{run:N}:",peer=$"revive-assisted:{run:N}:";
++        return assets.Receipts.Count(pair=>pair.Key.StartsWith(peer,StringComparison.Ordinal)
++            ||pair.Key.StartsWith(self,StringComparison.Ordinal)&&pair.Value.Result.StartsWith("coin:-1;",StringComparison.Ordinal))<2;
++    }
++}
+--- a/src/Serve100.Game/LocalNpcPurchases.cs
++++ b/src/Serve100.Game/LocalNpcPurchases.cs
+@@ -12,6 +12,7 @@
+ {
+     public ImmutableArray<LocalNpcPurchaseLimit> AdditionalLimits {get;init;}=[];
+     public uint RefundProduct {get;init;}
++    public bool AntonMaterialChoice {get;init;}
+     public uint AccountLimitProduct {get;init;}
+     // A sealed account box can be bought for a different character. Never widen
+     // the actual inventory template: the opening path still checks [usable job].
+@@ -88,7 +89,24 @@
+         }
+         var debits=ImmutableArray.CreateBuilder<LocalAssetDebit>();
+         var allItems=LocalItemRules.All(before);
+-        foreach(var payment in rule.Payments)
++        if(rule.AntonMaterialChoice||request.AntonSelection is not null||Spring95.Enabled&&request.Template==490014757)
++        {
++            // Both entries are alternatives. Never search a different stack or fall back to account cargo.
++            if(!Spring95.Enabled||!rule.AntonMaterialChoice||offer.UnitPrice!=0
++                ||proof.TownScene is not {Kind:LocalChannelKind.Anton,ChannelId:23,Position:{Town:19,Area:1 or 2}}
++                ||request is not {Template:490014757,Shop:400000110,Npc:326,Count:1,AntonSelection:{} choice}
++                ||rule.Payments is not [{Template.TemplateId:10158964,Count:3},{Template.TemplateId:10312876,Count:30}])
++                throw new InvalidDataException("Anton ticket requires one explicit C742 bag slot in the raid lobby");
++            var selected=allItems.SingleOrDefault(row=>row.Location==0&&row.Slot==choice.Slot);
++            if(selected is null||!LocalItemQuickSlots.OpenInventory(selected,before)
++                ||rule.Payments.SingleOrDefault(p=>p.Template.TemplateId==selected.Template.TemplateId) is not {} payment
++                ||choice.NpcOrRequiredCount!=request.Npc&&choice.NpcOrRequiredCount!=payment.Count)
++                throw new InvalidDataException("Anton material selection does not match the offer");
++            ulong amount=payment.Count;
++            DebitLocation([selected],0,payment,ref amount,debits,proof.PurchasedAt);
++            if(amount!=0)throw new InvalidDataException("Selected Anton material stack is unavailable or insufficient");
++        }
++        else foreach(var payment in rule.Payments)
+         {
+             ulong left=checked((ulong)payment.Count*count);
+             if(payment.Template.AccountMaterialInventory)
+--- a/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
++++ b/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
+@@ -280,6 +280,8 @@
+                 try {fixedIdentity=fixedIdentity with {StormLaneRoute=LocalStormLaneRules.ChooseExcluding(previous.Run.Permissions,recent,fixedIdentity.Seed)};}
+                 catch(Exception error) when(error is InvalidDataException or JsonException){return Rejected(roster,error.Message);}
+             }
++            if(command is LocalDungeonEnterCommand {Dungeon:LocalNormalFiendwar.Dungeon}&&guildEventPlannerFactory is null)
++                return Rejected(roster,"Normal Fiend War requires shared party combat");
+             var plans=new List<Planned>();
+             // The service graph is created before resource warmup. Resolve one
+             // prepared policy for this command's whole cohort at planning time.
+@@ -679,7 +681,8 @@
+                 return Rejected(current.Roster,"The movie transition no longer belongs to this stage") with {Status="MovieReturnDenied"};
+             if(playerReturn&&returnRequest is not LocalPartyMovieReturnCommand&&!gaeBolgVictoryReturn&&departing is {} requester
+                 &&reservations.FirstOrDefault(r=>r.Session.Id==requester)?.Snapshot.Get<LocalDungeonState>() is {Death:not null} dead
+-                &&dead.RunId==current.Run.RunId)
++                &&dead.RunId==current.Run.RunId
++                &&current.Run is not {DungeonCleared:true,Definition.Id:LocalNormalFiendwar.Dungeon})
+                 return Rejected(current.Roster,"A defeated member remains with the active party until its revival windows expire") with {Status="AwaitingPartyRevival"};
+             if(playerReturn&&(selectorCancel||current.Run.Phase==LocalDungeonPhase.Selecting)
+                 &&(current.Run.Phase!=LocalDungeonPhase.Selecting||current.Roster.Leader!=departing))
+--- a/src/Serve100.Game/LocalQuests.cs
++++ b/src/Serve100.Game/LocalQuests.cs
+@@ -14,6 +14,7 @@
+     // The accepted combat owner supplies the frozen spawn type, never C33.
+     public byte MonsterType {get;init;}
+     public short DuskyOperation {get;init;}
++    internal DateTimeOffset? ClearedAt {get;init;}
+ 
+     internal static LocalQuestDungeonEvent Cleared(LocalDungeonState run,uint mapId)
+         =>new($"dungeon-clear:{run.RunId:N}",checked((int)run.Definition!.Id),LocalQuestDungeonEventKind.DungeonCleared,
+@@ -1501,7 +1502,16 @@
+                 &&MatchesClearMapDestination(q,(uint)evidence.Dungeon,evidence.Difficulty)&&next[0]>0){next[0]=0;changed=true;}
+             else if(q.Kind==LocalQuestKind.ClearCondition&&MatchesClearConditionDungeon(q,evidence.Dungeon,evidence.Difficulty)&&next[0]>0
+                 &&(q.Subtype==11&&q.Data.Length==3&&q.Data[2]>1?evidence.Kind==LocalQuestDungeonEventKind.RoomCleared:evidence.Kind==LocalQuestDungeonEventKind.DungeonCleared))
+-            {next[0]--;changed=true;}
++            {
++                // 8683 explicitly allows one credit per day, even with the test admission cap.
++                if(q.Id==8683&&evidence.Dungeon==LocalNormalFiendwar.Dungeon)
++                {
++                    string day=FormattableString.Invariant($"normalfiend-day:{LocalCashPurchaseLimits.DayStart(evidence.ClearedAt??DateTimeOffset.UtcNow)}");
++                    if(active.Receipts.Contains(day))continue;
++                    active=active with {Receipts=active.Receipts.Add(day)};
++                }
++                next[0]--;changed=true;
++            }
+             else if(q.Kind==LocalQuestKind.ClearDungeonIndex&&evidence.Kind==LocalQuestDungeonEventKind.DungeonCleared&&MatchesClearDungeonIndex(q,evidence.Dungeon)&&next[0]>0)
+             {next[0]--;changed=true;}
+             else if(q.Kind==LocalQuestKind.LegionContentClear&&evidence.Kind==LocalQuestDungeonEventKind.DungeonCleared&&MatchesLegionClear(q,evidence)&&next[0]>0)
+--- a/src/Serve100.Game/LocalRaidEntryRules.cs
++++ b/src/Serve100.Game/LocalRaidEntryRules.cs
+@@ -54,7 +54,15 @@
+         CommandEffect Reject(LocalEntryStatus status)=>new("LocalEntry",new LocalEntryOutcome(status,account));
+         if(channel is not {Ready:true,Position:{} origin}||account.Phase!=LocalEntryPhase.TownReady
+             ||account.Selected is not {} character||rules is null||!LocalRaidLobbyRules.Valid(rules))return Reject(LocalEntryStatus.InvalidPhase);
+-        if(change.NativeNpc||change.TransitionKind!=0||change.TargetNpcId!=0||!LocalRaidLobbyRules.Eligible(character,rules,channel.RelaxedClient110Admission)
++        // The 95 client includes the destination NPC when entering the raid waiting area.
++        // Keep the ordinary C36 checks for character, position, mode and raid membership.
++        bool toRaidWait=Spring95.Enabled&&rules.RaidType<=3&&rules.StartNpc!=0
++            &&change.TargetNpcId==rules.StartNpc&&change.PreviousTown==rules.RecruitingPoint.Town
++            &&change.PreviousArea==rules.RecruitingPoint.Area
++            &&snapshot.Get<LocalRaidState>() is {Phase:LocalRaidPhase.Recruiting or LocalRaidPhase.Running} member
++            &&member.RaidType==rules.RaidType&&member.Current(account,channel)&&member.SourceHash==rules.SourceHash
++            &&LocalRaidLobbyRules.IsWaitingPoint(origin with {Area=change.Area},rules,member.Mode);
++        if(change.NativeNpc||change.TransitionKind!=0||(change.TargetNpcId!=0&&!toRaidWait)||!LocalRaidLobbyRules.Eligible(character,rules,channel.RelaxedClient110Admission)
+             ||origin.Town!=rules.RecruitingPoint.Town||change.Town!=origin.Town)
+             return Reject(LocalEntryStatus.Invalid);
+         var raid=snapshot.Get<LocalRaidState>();
+@@ -80,6 +88,16 @@
+             &&boarding.RaidId==raid.RaidId&&boarding.Stage.Scope.RaidType==3
+             &&projection.Current(account,channel)&&towns?.AllowsPosition(character,new(deck.Town,deck.Area,change.X,change.Y,change.Direction))==true)
+         {
++            // Late arrivals missed the initial shared deck broadcast. Deliver the scene once
++            // on a real wait-to-deck transition. Requests from the deck remain silent.
++            if(Spring95.Enabled&&boarding.OpenPreyDeck==deck&&!boarding.Stage.Cleared
++                &&LocalRaidLobbyRules.SameArea(origin,rules.WaitingPoint)
++                &&snapshot.Get<LocalDungeonState>() is null or {Phase:LocalDungeonPhase.Idle}
++                &&!boarding.RetiredBindings.Contains(projection.Identity)
++                &&!boarding.DisconnectedMembers.ContainsKey(account.Account)
++                &&(projection.Run is null||projection.Run.Members.All(m=>m.Identity!=projection.Identity||m.Life==LocalRaidSharedMemberLife.Exited)))
++                return new("LocalEntry",new LocalEntryOutcome(LocalEntryStatus.RaidAreaChanged,account)
++                    {Channel=channel with {Position=deck,LastTransition=null}});
+             if(!LocalRaidLobbyRules.SameArea(origin,rules.WaitingPoint)||boarding.Stage.Scope.StageIndex!=0||boarding.Stage.Cleared
+                 ||snapshot.Get<LocalDungeonState>() is not (null or {Phase:LocalDungeonPhase.Idle}))
+                 return Reject(LocalEntryStatus.RaidBoardingObserved);
+--- a/src/Serve100.Game/LocalRaidRecruiting.Reconnect.cs
++++ b/src/Serve100.Game/LocalRaidRecruiting.Reconnect.cs
+@@ -296,6 +296,19 @@
+             History=history,
+             NextCursor=checked(runtime.NextCursor+1)
+         };
++        // A new Fiend War login enters from recruiting through the waiting room.
++        // Keep the saved stage and penalties, and move only this returning member.
++        if(raid.RaidType==2&&runtime.Mechanics.FiendwarDomain is {} board
++            &&LocalRaidLobbyRules.SameArea(channel.Position,runtime.Reservation.Lobby.RecruitingPoint))
++        {
++            var program=runtime.Reservation.Program;
++            int home=FiendwarDomainPlanner.BaseArea(program);
++            if(board.MemberAreas.GetValueOrDefault(player.Uid,home)!=home)
++            {
++                var restored=FiendwarDomainPlanner.MoveMembersToArea(program,board,[player.Uid],home,out _);
++                nextRuntime=nextRuntime with {Mechanics=nextRuntime.Mechanics with {FiendwarDomain=restored}};
++            }
++        }
+         nextRaid=CapturePreyMemberLocations(nextRaid,nextRuntime);
+         var workingState=state with
+         {
+--- a/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
++++ b/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
+@@ -1225,7 +1225,7 @@
+         {
+             long now=_runtimeServices!.Time.GetTimestamp();
+             if(run.PendingIsysDeath is {} prior&&prior.Input.Fence==input.Fence&&prior.Reporter==actor
+-                &&prior.Life==member.DeathCycle&&now>=prior.Tick&&now-prior.Tick<=runtime.Origin.TimestampFrequency)
++                &&prior.Life==member.DeathCycle&&IsysReportWindow(now,prior.Tick,runtime.Origin.TimestampFrequency))
+                 return RuntimeEffect(state,null,LocalRaidSharedRuntimeStatus.DeathReplay,runtime,run,actor:actor);
+             var waiting=run with {PendingIsysDeath=(actor,member.DeathCycle,now,input)};
+             return PublishRuntime(state,runtime with {Runs=runtime.Runs.SetItem(run.PartyId,waiting)},
+@@ -1249,6 +1249,9 @@
+             return killed is {Type:3,Dummy:false}&&killed.Code==hunt.Code;
+         return RoomCleared(run);
+     }
++    // One observed two-second update interval plus one shared clock poll. Replays do not refresh the deadline.
++    private static bool IsysReportWindow(long now,long first,long frequency)=>
++        now>=first&&now-first<=checked(2*frequency+frequency/4);
+     private CommandEffect RuntimeSourceSymbol(LocalRaidRecruitingState state,LocalRaidSharedRuntime runtime,LocalRaidSharedRun run,
+         LocalPlayerIdentity actor,LocalRaidSharedSourceSymbolInput symbol,LocalRaidSharedRunMember member)
+     {
+@@ -1256,7 +1259,7 @@
+             throw RuntimeBad("Source threshold requires its living actual Ready member");
+         var planned=PlanRuntime(runtime,LocalRaidSharedRuntimeEventKind.SourceSymbol,run,run,actor,symbol:symbol);
+         // Re-enter the normal validated death path only after the source VM accepts zero HP.
+-        // The original reporter, run, room, phase and life must still match within one second.
++        // The original reporter, run, room, phase and life must still match within the original window.
+         if(symbol is {Key:212,Value:0,Mode:0}&&planned.Stage.Scope is {RaidType:3,StageIndex:1}
+             &&planned.Phase==LocalRaidSharedRuntimePhase.Running&&!planned.Stage.Cleared
+             &&planned.Stage.Symbols.GetValueOrDefault(212,-1)==0
+@@ -1265,7 +1268,7 @@
+             &&pending.Reporter==actor&&pending.Life==member.DeathCycle&&current.RunId==symbol.Fence.RunId
+             &&current.RoomGeneration==symbol.Fence.RoomGeneration&&current.Members.Contains(member)
+             &&planned.Stage.Scope.PhaseGeneration==symbol.Fence.PhaseGeneration
+-            &&_runtimeServices!.Time.GetTimestamp()-pending.Tick is >=0 and var age&&age<=planned.Origin.TimestampFrequency)
++            &&IsysReportWindow(_runtimeServices!.Time.GetTimestamp(),pending.Tick,planned.Origin.TimestampFrequency))
+             return RuntimeMonsterDeath(state,planned,current,actor,pending.Input,member);
+         return PublishRuntime(state,planned,LocalRaidSharedRuntimeStatus.SourceSymbolApplied,run,actor);
+     }
+--- a/src/Serve100.Game/LocalRaidSharedPlayerProjection.cs
++++ b/src/Serve100.Game/LocalRaidSharedPlayerProjection.cs
+@@ -295,6 +295,13 @@
+             changes.Add(LocalRaidSharedTownRecovery.Create(projection,returnId,account.Selected!.Revision,home));
+         }
+         else if(nextRun.Phase==LocalDungeonPhase.Idle&&shared.Runtime?.OpenPreyDeck is {} deck
++            // A rejoining player entered the waiting room after the deck opened. Keep that
++            // origin until C36 can deliver the deck scene, even if a clock tick publishes first.
++            &&!(Spring95.Enabled&&previous?.Runtime?.OpenPreyDeck is not null
++                &&previous.Runtime.RaidId==shared.Runtime.RaidId
++                &&channel.LastTransition is {} arrival&&arrival.CharacterId==account.Selected!.Id
++                &&LocalRaidLobbyRules.SameArea(arrival.From,shared.Runtime.Reservation.Lobby.RecruitingPoint)
++                &&LocalRaidLobbyRules.SameArea(arrival.To,shared.Runtime.Reservation.Lobby.WaitingPoint))
+             &&LocalRaidLobbyRules.SameArea(channel.Position,shared.Runtime.Reservation.Lobby.WaitingPoint))
+             changes.Add(channel with {Position=deck,LastTransition=null});
+         else if(nextRun.Phase==LocalDungeonPhase.Idle&&shared.Runtime?.Phase!=LocalRaidSharedRuntimePhase.Running
+--- a/src/Serve100.Game/LocalRevival.cs
++++ b/src/Serve100.Game/LocalRevival.cs
+@@ -216,6 +216,9 @@
+             return Result(LocalRevivalStatus.Rejected,"No current loaded run");
+         if(LocalAbaddonMechanicsRules.Failed(run)&&command is not (LocalDungeonReturnCommand or LocalDungeonSelectionReturnCommand))
+             return Result(LocalRevivalStatus.Ignored,"Abaddon failure is awaiting village return");
++        if(run is {DungeonCleared:true,Definition.Id:LocalNormalFiendwar.Dungeon}
++            &&command is LocalPlayerDeathCommand or LocalCoinRevivalCommand or LocalPhaseRevivalCommand)
++            return Result(LocalRevivalStatus.Ignored,"Normal Fiend War ended with the boss kill");
+         if(command is LocalPlayerDeathCommand or LocalCoinRevivalCommand
+             && context.Snapshot.Get<LocalDungeonSettlementState>() is {} settlement && settlement.Current(account,run))
+         {
+@@ -295,6 +298,8 @@
+                 }
+                 if(revive.Target!=character.Id)return Result(LocalRevivalStatus.Rejected,"Revival target is not the current player");
+                 if(run.Death is null)return Result(run.LastRevived?LocalRevivalStatus.Replay:LocalRevivalStatus.Rejected,"Player is not dead");
++                if(run.Definition.Id==LocalNormalFiendwar.Dungeon&&!LocalNormalFiendwar.CanRevive(assets,run.RunId))
++                    return Result(LocalRevivalStatus.Rejected,"Normal Fiend War personal revival limit reached");
+                 if(!revive.AllowExpiredWindow && LocalRevivalRules.Due(run,now,Stopwatch.Frequency))
+                 {
+                     if(revive.PeerSponsoredTarget)return Result(LocalRevivalStatus.Rejected,"This member's revival window expired");
+--- a/src/Serve100.Host/Client110QuestsCommerceModule.cs
++++ b/src/Serve100.Host/Client110QuestsCommerceModule.cs
+@@ -216,7 +216,8 @@
+             && LocalQuestTicketRules.HasUsableUpperCoupon(assets);
+ 
+         var ordinary = quests.ManualCandidates
+-            .Where(q => !q.HiddenFromNpc && !LocalQuestsRules.IsGrowthGuide(q)
++            // 95 exposes the original Anton introduction through the quest book.
++            .Where(q => (!q.HiddenFromNpc || Spring95.Enabled && q.Id == 12829) && !LocalQuestsRules.IsGrowthGuide(q)
+                 && !state.Active.ContainsKey(q.Id)
+                 && !accountCleared.Contains(q.Id)
+                 && LocalQuestsRules.AcceptanceIssue(character, q, quests, accountCleared) is null)
+@@ -1006,7 +1007,13 @@
+                 materialBuy.Count,
+                 materialBuy.Shop,
+                 lostLandMerchant != 0 ? lostLandMerchant : materialBuy.NpcOrRequiredCount);
+-            return await ExecuteNpcBuyAsync(context, packet, buy, Client110CommercePackets.MaterialBuyOpcode, token);
++            // Only C742 carries the selected material. Keep the fourth field for a separate cost check.
++            LocalAntonMaterialSelection? selection = null;
++            if (Spring95.Enabled && materialBuy is { Shop: 400000110, TemplateId: 490014757, Count: 1,
++                MaterialSlots: [{ List: 0 } slot] })
++                selection = new(slot.Slot, materialBuy.NpcOrRequiredCount);
++            return await ExecuteNpcBuyAsync(context, packet, buy, Client110CommercePackets.MaterialBuyOpcode, token,
++                antonSelection: selection);
+         }
+     }
+ 
+@@ -1020,11 +1027,12 @@
+         LocalNpcBuyRequest buy,
+         ushort requestOpcode,
+         CancellationToken token,
+-        long? displayedWeek = null)
++        long? displayedWeek = null,
++        LocalAntonMaterialSelection? antonSelection = null)
+     {
+         var beforeAssets = context.Session.Snapshot.Get<LocalAssetsSnapshot>();
+         var result = await context.Session.SubmitAsync(
+-            new LocalNpcBuyCommand(packet.Sequence, buy.TemplateId, buy.Count, buy.Npc, buy.Shop) { DisplayedWeek = displayedWeek }, token);
++            new LocalNpcBuyCommand(packet.Sequence, buy.TemplateId, buy.Count, buy.Npc, buy.Shop) { DisplayedWeek = displayedWeek, AntonSelection = antonSelection }, token);
+         var outcome = result.Outcome as LocalCommerceOutcome
+             ?? throw new ProtocolException("Commerce owner omitted its result");
+ 
+--- a/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -53,7 +53,7 @@
+         script.Append($"[server]\n{Client110ChannelDirectoryPackets.SeasonGroup}\n");
+         foreach (var row in SeasonRows)
+         {
+-            var level = LocalSpecialChannelRules.Find(row.Target)!.MinimumLevel;
++            var level = Spring95.Enabled && row.Target == AntonId ? AntonProgress.SpringMinimumLevel : LocalSpecialChannelRules.Find(row.Target)!.MinimumLevel;
+             script.Append($"{row.Slot} `{row.Name}` {row.Target} `{row.Tag}` 0 0 0 0 0 {level} 110 0 0 0 0 ``\n");
+         }
+         return script.Append("[/server]\n").ToString();
+--- a/src/Serve100.Host/LocalEntryModule.cs
++++ b/src/Serve100.Host/LocalEntryModule.cs
+@@ -807,6 +807,10 @@
+                     await Wallet();
+                     await Notice(24,TownBody(loading));
+                     if(outcome.Status==LocalEntryStatus.RaidEntered)await RaidList();
++                    if(context.Client110Bridge && Spring95.Enabled && outcome.Status is LocalEntryStatus.TownEntered or LocalEntryStatus.TownLoading
++                        && outcome.Channel is {Kind:LocalChannelKind.Town,LukeTownFallback:true})
++                        await Notice(LocalServerNoticePackets.Opcode,LocalServerNoticePackets.Announcement(
++                            "已返回赛丽亚房间。请先用该角色通关安徒恩攻坚战第二阶段，再进入卢克频道。"));
+                     if(!context.Client110Bridge&&outcome.Status==LocalEntryStatus.SpecialLobbyLoading&&context.ChannelId is not (54 or 66))
+                         await Notice(LocalServerNoticePackets.Opcode,LocalServerNoticePackets.Announcement("当前频道已开放大厅，副本玩法正在完善中。"));
+                     await context.RecordResultAsync(outcome.Status is LocalEntryStatus.RaidLoading or LocalEntryStatus.RaidEntered?"RaidLobbyProjectionSent"
+--- a/src/Serve100.Host/LocalPartyModule.cs
++++ b/src/Serve100.Host/LocalPartyModule.cs
+@@ -1051,7 +1051,16 @@
+     }
+ 
+     private static LocalPartyCreateRequest ReadCreate(ReadOnlySpan<byte> body,RouteContext context)
+-        =>context.Client110Bridge?Client110PartyPackets.ReadCreate110(body):LocalPartyCreatePackets.Read(body);
++    {
++        if(!context.Client110Bridge)return LocalPartyCreatePackets.Read(body);
++        var request=Client110PartyPackets.ReadCreate110(body);
++        // R16 EvildomWar.etc fixes normal and hard parties at two. Normalize only
++        // the old four-slot UI preset before publishing N9. Admission still checks
++        // both the advertised capacity and the actual roster against the PVF.
++        return Spring95.Enabled&&context.ChannelId==54
++            &&request is {SemiRaidType:5,SemiRaidMode:0 or 1,Capacity:4}
++            ?request with {Capacity=2}:request;
++    }
+     private static ValueTask Reply(RouteContext context,ushort opcode,ushort sequence,byte[] body,CancellationToken token)
+         =>context.SendAsync(PacketCodec.EncodeGame(PacketDirection.ServerToClient,1,opcode,sequence,body),token);
+     private static ValueTask Notice(RouteContext context,string text,CancellationToken token)
+--- a/src/Serve100.Host/LocalRaidRecruitDelivery.cs
++++ b/src/Serve100.Host/LocalRaidRecruitDelivery.cs
+@@ -456,6 +456,10 @@
+             &&recipient.Shared is {} shared
+             &&receiver.Snapshot.Get<LocalRaidSharedPlayerProjection>()?.Runtime is {} active
+             &&(active.TimedOut||DeliversSettlementInTown(active.Reservation.Raid)
++                // Fiend War and Spring95 Prey return to recruiting during delivery. Keep the
++                // same attempt's settlement cursor across that in-town area change.
++                ||(active.Reservation.Raid.RaidType==2||Spring95.Enabled&&active.Reservation.Raid.RaidType==3)
++                    &&active.Phase==LocalRaidSharedRuntimePhase.Ended
+                 ||!shared.Ended&&active.Phase!=LocalRaidSharedRuntimePhase.Ended)
+             &&shared.Raid==active.RaidId&&shared.Generation==active.Generation;
+         recipient.Baseline=baseline;recipient.Info.Clear();recipient.Requested.Clear();recipient.List=null;
+--- a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.NpcPurchases.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.NpcPurchases.cs
+@@ -102,17 +102,29 @@
+         // to their existing typed owner; no purchase executes a use script.
+         string[] acquisition=["price","need material","purchase limit","daily purchase limit","reset daily purchase item",
+             "reset monthly purchase item","purchase minimum level","expiration date","usable period","use custom buy confirm msg"];
++        bool antonBox=Spring95.Enabled&&_resources.BudgetPolicy.IsClient110&&item==490014757;
++        if(antonBox)
++        {
++            var fields=script.Fields.Where(f=>f.Name is "variable need material" or "material count" or "materials"
++                or "/materials" or "/variable need material").ToArray();
++            if(equipment||fields is not [{Name:"variable need material",Value:""},{Name:"material count",Value:"1"},
++                    {Name:"materials"},{Name:"/materials",Value:""},{Name:"/variable need material",Value:""}]
++                ||script.Fields.Any(f=>f.Name is "price" or "need material" or "refund purchase item")
++                ||GiftResourceScript.Integers(script.Section("materials")) is not [10158964,3,10312876,30])
++                throw new InvalidDataException("Anton ticket box requires the exact one-of-two material recipe");
++        }
+         bool allowRefund=raidShop||_resources.BudgetPolicy.IsClient110;
+         foreach(var field in script.Fields.Where(field=>!field.Name.StartsWith('/')))
+             if(Regex.IsMatch(field.Name,@"(?i)purchase|buy|currency|cash|cera|exchange|need material|trade price|coin price|price type|price unit|limit count|sell limit|one a day|usable period|expiration date")
+                 &&!acquisition.Contains(field.Name,StringComparer.Ordinal)
++                &&!(antonBox&&field.Name=="variable need material")
+                 &&!(allowRefund&&field.Name=="refund purchase item")
+                 // "set disjoint/epic exchange instance type" are empty native instance
+                 // markers rendered by the client, not acquisition pricing rules; the
+                 // shop still grants the intact source and later use keeps its own owner.
+                 &&!Regex.IsMatch(field.Name,@"(?i)^set .+ instance type$"))
+                 throw new InvalidDataException("NPC product requires unsupported acquisition rule: "+field.Name);
+-        string materialText=script.Section("need material");
++        string materialText=script.Section(antonBox?"materials":"need material");
+         if(materialText.Length==0&&script.Fields.Any(field=>field.Name=="need material"))
+             throw new InvalidDataException("NPC material-cost definition is empty");
+         var materialIds=GiftResourceScript.Integers(materialText,allowEmpty:true);
+@@ -163,7 +175,7 @@
+         return new(item,price,equipment)
+         {
+             Materials=payments.Select(payment=>new LocalNpcMaterialCost(payment.Template.TemplateId,payment.Count)).ToImmutableArray(),
+-            Purchase=new(product,payments.ToImmutable(),limits.FirstOrDefault(),(byte)minimumLevel){AdditionalLimits=limits.Skip(1).ToImmutableArray(),RefundProduct=refundProduct}
++            Purchase=new(product,payments.ToImmutable(),limits.FirstOrDefault(),(byte)minimumLevel){AdditionalLimits=limits.Skip(1).ToImmutableArray(),RefundProduct=refundProduct,AntonMaterialChoice=antonBox}
+         };
+ 
+         LocalItemTemplate ReadTemplate(uint id,bool shopProduct=false)
+--- /dev/null
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.NormalFiendwar.cs
+@@ -0,0 +1,49 @@
++using System.Collections.Immutable;
++using System.Text.RegularExpressions;
++using Serve100.Game;
++
++namespace Serve100.Infrastructure.Resources;
++
++public sealed partial class LocalDungeonCatalog
++{
++    private ImmutableArray<LocalDungeonDefinition> PrepareNormalFiendwar(ResourceIndex dungeons,ResourceIndex maps,
++        ResourceIndex monsters,LocalMonsterObjectTypes objects,int scriptBudget)
++    {
++        if(!dungeons.Entries.TryGetValue(LocalNormalFiendwar.Dungeon,out var path))return [];
++        string text=resources.ReadText(path,scriptBudget);
++        if(!Block(text,"warriors dungeon").Contains("`normalfiend`",StringComparison.Ordinal)
++            ||!Numbers(Block(text,"required item")).SequenceEqual(new long[]{LocalNormalFiendwar.Ticket,1,1})
++            ||!Numbers(Block(text,"use fatigue only start dungeon")).SequenceEqual(new long[]{30})
++            ||!Regex.IsMatch(text,@"\[character coin limit\]\s+2\b"))return [];
++        var choices=new Regex(@"`map`\s+(\d+)\s+0\s+(\d+(?:\s+\d+)*)",RegexOptions.CultureInvariant,TimeSpan.FromSeconds(1));
++        var rows=choices.Matches(text);
++        if(rows.Count!=7||!rows.Select(row=>Numbers(row.Groups[2].Value).Length).SequenceEqual(new[]{1,4,2,2,3,1,1}))
++            return [];
++        var cache=new Dictionary<uint,string>();
++        string Map(uint id)=>cache.TryGetValue(id,out var value)?value:
++            cache[id]=resources.ReadDungeonMapText(maps.Entries[id],scriptBudget);
++        var variants=ImmutableArray.CreateBuilder<LocalDungeonDefinition>(48);
++        for(uint variant=0;variant<48;variant++)
++        {
++            // One PVF maze, four independent choices. Never send the variant as a maze index.
++            int remaining=(int)variant;
++            var frozen=choices.Replace(text,row=>
++            {
++                var ids=Numbers(row.Groups[2].Value);
++                long selected=ids[remaining%ids.Length];
++                remaining/=ids.Length;
++                return FormattableString.Invariant($"`map` {row.Groups[1].Value} 0 {selected}");
++            });
++            var d=ParseDefinition(LocalNormalFiendwar.Dungeon,frozen,Map,code=>monsters.Entries.ContainsKey(code),0,
++                objectTypes:objects.Lookup,isClient110:true);
++            if(d is not {MinimumLevel:90,Difficulty:2,BossX:6,BossY:0,Rooms.Length:7,Start.MapId:400000000}
++                ||!d.Rooms.Any(room=>room.X==6&&room.MapId==400000015&&room.Monsters.Any(m=>m is {Code:110994,Type:3,BlocksRoom:true}))
++                ||d.Rooms.Any(room=>room.X is >=1 and <=4&&!room.Monsters.Any(m=>m.BlocksRoom)))return [];
++            // Fixed difficulty 2 is the only legal free-card tier, including C16's default alias.
++            variants.Add(d with {ResourceVariant=variant,SelectableDifficulties=[d.Difficulty],EntryFatigueCost=30,RoomFatigueCost=0,
++                MaterialEntryCost=new(LocalNormalFiendwar.Ticket,1,"特殊能量隐藏装置","超时空之战",[]),
++                DisableExperience=true,DisableBlackDiamondCardReward=true});
++        }
++        return variants.MoveToImmutable();
++    }
++}
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonCatalog.cs
+@@ -31,6 +31,7 @@
+         public ImmutableArray<LocalDungeonDefinition> Wisdom {get;init;}=[];
+         public bool Client110WisdomGate {get;init;}
+         public ImmutableArray<LocalDungeonDefinition> StormLane {get;init;}=[];
++        public ImmutableArray<LocalDungeonDefinition> NormalFiendwar {get;init;}=[];
+         public ImmutableArray<LocalDungeonDefinition> OperationHope {get;init;}=[];
+         public ImmutableArray<LocalDungeonDefinition> Ruby {get;init;}=[];
+         public ImmutableArray<LocalDungeonDefinition> Abaddon {get;init;}=[];
+@@ -109,7 +110,7 @@
+         return snapshot.Gran.Values.SelectMany(rows=>rows).Concat(snapshot.Sky.Values.Select(row=>row.Dungeon))
+             .Concat(snapshot.PassOrdinary.Values).Concat(snapshot.Advancement.Select(row=>row.Dungeon)).Concat(snapshot.DailyTournament.Select(row=>row.Dungeon)).Concat(snapshot.Mainline?.Definitions??[])
+             .Concat(snapshot.Farming.Select(row=>row.Dungeon)).Concat(snapshot.Training.Values)
+-            .Concat(snapshot.Wisdom).Concat(snapshot.StormLane).Concat(snapshot.OperationHope).Concat(snapshot.Ruby).Concat(snapshot.Abaddon)
++            .Concat(snapshot.Wisdom).Concat(snapshot.StormLane).Concat(snapshot.NormalFiendwar).Concat(snapshot.OperationHope).Concat(snapshot.Ruby).Concat(snapshot.Abaddon)
+             .Concat(snapshot.Watcher).Concat(snapshot.WatcherStory is {} story?[story.Dungeon]:[]).Concat(snapshot.BakalRaid.Values)
+             .Concat(snapshot.LegionPreBakal.Values.SelectMany(map=>map.Values))
+             .Concat(snapshot.AdvancedDungeons.Values.SelectMany(map=>map.Values).DistinctBy(d=>d.Id))
+@@ -142,6 +143,9 @@
+             return character.Gameplay.Initialized?bird.Dungeon.MinimumLevel:null;
+         if(gate==LocalGuildDungeonRules.Gate)return guildDungeons?.MinimumEntryLevel(id,character);
+         var snapshot=Current();
++        if(id==LocalNormalFiendwar.Dungeon)
++            return gate==LocalNormalFiendwar.Gate&&!snapshot.NormalFiendwar.IsEmpty&&LocalNormalFiendwar.Unlocked(character)
++                ?snapshot.NormalFiendwar[0].MinimumLevel:null;
+         if(id==LocalOperationHopeLayout.Dungeon)
+             return gate==LocalOperationHopeLayout.Gate&&OperationHopeUnlocked(character)&&!snapshot.OperationHope.IsEmpty
+                 ?snapshot.OperationHope[0].MinimumLevel:null;
+@@ -173,6 +177,8 @@
+         if(gate==LocalTutorialRules.Gate)return LocalTutorialRules.Match(character,tutorials) is {} opening?[opening.Dungeon.Id]:[];
+         var snapshot=Current();
+         var ids=Available(gate,character.Level).ToBuilder();
++        if(gate==LocalNormalFiendwar.Gate&&!snapshot.NormalFiendwar.IsEmpty&&LocalNormalFiendwar.Unlocked(character))
++            ids.Add(LocalNormalFiendwar.Dungeon);
+         if(gate==185)
+         {
+             if(snapshot.Sky.Any(row=>row.Value.Dungeon.Id==11&&QualifiedSky(snapshot,row.Key,character)))ids.Add(11);
+@@ -216,6 +222,13 @@
+             || Current().LegionPreBakal.TryGetValue(gate,out var legion95) && legion95.ContainsKey(id)
+             || Current().AdvancedDungeons.TryGetValue(gate,out var advanced95) && advanced95.ContainsKey(id)
+             || gate==NightmareCloisterGate || id==LocalWisdomRules.Dungeon))return null;
++        if(id==LocalNormalFiendwar.Dungeon)
++        {
++            var routes=Current().NormalFiendwar;
++            if(gate!=LocalNormalFiendwar.Gate||difficulty is not (0 or 2)||challengeStage!=0
++                ||routes.IsEmpty||!LocalNormalFiendwar.Unlocked(character))return null;
++            return routes[(int)(seed%(uint)routes.Length)];
++        }
+         if(gate==LocalGuildDungeonRules.Gate)return challengeStage==0?guildDungeons?.Get(id,character,difficulty,seed):null;
+         if(gate==LocalTutorialRules.Gate)return difficulty==0&&challengeStage==0&&LocalTutorialRules.Match(character,tutorials) is {} opening&&opening.Dungeon.Id==id?opening.Dungeon:null;
+         if(BakalRaidGates.Contains(gate)&&Current().BakalRaid.TryGetValue(id,out var bakal))
+@@ -670,6 +683,7 @@
+             farming=farming.Select(row=>row with {Dungeon=cinematics.Bind(row.Dungeon)}).ToImmutableArray();
+             foreach(uint id in training.Keys.ToArray())training[id]=cinematics.Bind(training[id]);
+             _snapshot=new(result.ToImmutable(),sky){PassOrdinary=ordinary.ToImmutable(),Mainline=mainline,Advancement=advancement,DailyTournament=dailyTournament,Farming=farming,
++                NormalFiendwar=isClient110&&Spring95.Enabled?PrepareNormalFiendwar(dungeons,maps,monsters,objectTypes,scriptBudget):[],
+                 Training=training.ToImmutable(),Wisdom=wisdom,Client110WisdomGate=client110WisdomGate,StormLane=storm,OperationHope=hope,Ruby=ruby,Abaddon=abaddon,Watcher=watcher.Normal,WatcherStory=watcher.Story,BakalRaid=bakalRaid,LegionPreBakal=legionPreBakal,AdvancedDungeons=advancedDungeons,NightmareCloister=nightmareCloister,GaeBolgF4Phase4=gaeBolgF4Phase4,ArbitratorVariants=arbitratorVariants,Client110NormalDungeons=client110NormalDungeons,WeeklyDungeons=weeklyDungeons};return _snapshot;
+         }
+     }
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonClearRewardSource.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonClearRewardSource.cs
+@@ -213,6 +213,9 @@
+         return result.ToImmutable();
+     }
+ 
++    internal static ImmutableArray<DungeonIndexRewardRate> ReadIndexedRewards(PvfResourceProvider resources)
++        =>ParseDungeonIndexRewardRates(OptionalSection(resources.ReadText(ResourcePath,1024*1024),"dungeon_index specific reward rate"));
++
+     private static ImmutableArray<DungeonIndexRewardRate> ParseDungeonIndexRewardRates(string body)
+     {
+         if(string.IsNullOrWhiteSpace(body))return [];
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.FirstHunt.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.FirstHunt.cs
+@@ -18,7 +18,7 @@
+         if(rows.IsEmpty||rows.Length>MaximumFirstHuntDefinitions)
+             throw new InvalidDataException($"First-hunt source preparation capacity is invalid: observed={rows.Length}, maximum={MaximumFirstHuntDefinitions}");
+         if(rows.FirstOrDefault(d=>!HashValid(d.ResourceHash)
+-            ||d.ResourceVariant!=0&&d.Id!=LocalWisdomRules.Dungeon&&!LocalRubyCurse.Supported(d.Id)) is {} invalid)
++            ||!SupportedResourceVariant(d)) is {} invalid)
+             throw new InvalidDataException($"First-hunt source identity is invalid: dungeon={invalid.Id}, maze={invalid.MazeIndex}, variant={invalid.ResourceVariant}");
+         // Different quest qualifications may reference the same prepared maze.
+         // Preserve every exact candidate, but never merge different resources.
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
+@@ -118,6 +118,7 @@
+         internal LocalFarmingBossDropCatalog? FarmingBosses {get;init;}
+         internal LocalIndependentDropCatalog? IndependentDrops {get;init;}
+         internal LocalMonsterTemplateDropCatalog? MonsterTemplates {get;init;}
++        internal LocalDungeonPvFRewardCatalog? NormalFiendwar {get;init;}
+         internal LocalDungeonPvFRewardCatalog? PvfRewards {get;init;}
+         internal LocalStormLaneMaterialDropCatalog? StormMaterials {get;init;}
+         internal LocalAreaMonsterCardGroupingCatalog? AreaMonsterCards {get;init;}
+@@ -173,7 +174,7 @@
+     private Snapshot Current=>ResolveCurrent();
+ 
+     public LocalDungeonCompletionRewardPlan? Plan(LocalDungeonState run,uint rewardWeight)
+-        =>Current.PvfRewards?.Plan(run,rewardWeight);
++        =>(run.Definition?.Id==LocalNormalFiendwar.Dungeon?Current.NormalFiendwar:Current.PvfRewards)?.Plan(run,rewardWeight);
+ 
+     public int Prepare(IEnumerable<LocalDungeonDefinition> definitions)=>Prepare(definitions,default);
+     public int Prepare(IEnumerable<LocalDungeonDefinition> definitions,CancellationToken cancellationToken,int concurrency=6)
+@@ -292,6 +293,12 @@
+             if(areaCards is not null)snapshot=WithAreaMonsterCards(snapshot,areaCards);
+             if(independentDrops is not null)snapshot=WithIndependentDrops(snapshot,independentDrops);
+             if(pvfRewards is not null)snapshot=WithPvfRewards(snapshot,pvfRewards);
++            if(frozen.Any(d=>d.Id==LocalNormalFiendwar.Dungeon))
++            {
++                var normal=LocalDungeonPvFRewardCatalog.PrepareNormalFiendwar(_resources,_items,frozen);
++                snapshot=snapshot with {NormalFiendwar=normal,
++                    Hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot.Hash+"\n"+normal.Hash)))};
++            }
+             if(independentCards is not null)snapshot=WithIndependentCards(snapshot,independentCards);
+             if(secondary is not null)
+             {
+@@ -1414,13 +1421,17 @@
+             throw new InvalidDataException("Drop sampling exhausted its bounded rejection attempts");
+         }
+     }
++    private static bool SupportedResourceVariant(LocalDungeonDefinition d)
++        =>d.ResourceVariant==0||d.Id==LocalWisdomRules.Dungeon||LocalRubyCurse.Supported(d.Id)
++            ||d is {Id:LocalNormalFiendwar.Dungeon,MazeIndex:0,ResourceVariant:<48};
++
+     private static ImmutableArray<LocalDungeonDefinition> Definitions(IEnumerable<LocalDungeonDefinition> definitions)
+     {
+         var rows=definitions.Take(MaximumDefinitions+1).OrderBy(d=>d.Id).ThenBy(d=>d.MazeIndex).ToImmutableArray();
+         if(rows.IsEmpty || rows.Length>MaximumDefinitions || rows.Select(d=>(d.Id,d.MazeIndex,d.ResourceVariant)).Distinct().Count()!=rows.Length)
+             throw new InvalidDataException("Drop definition identities or preparation capacity are invalid");
+-        if(rows.Any(row=>row.ResourceVariant!=0&&row.Id!=LocalWisdomRules.Dungeon&&!LocalRubyCurse.Supported(row.Id)))
+-            throw new InvalidDataException("Only prepared Wisdom maps use a same-maze resource variant");
++        if(rows.Any(row=>!SupportedResourceVariant(row)))
++            throw new InvalidDataException("Unsupported same-maze resource variant");
+         foreach(var row in rows)
+             if(!HashValid(row.ResourceHash))throw new InvalidDataException("Drop definition resource identity is absent");
+         return rows;
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonPaidCardRewardCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonPaidCardRewardCatalog.cs
+@@ -78,7 +78,7 @@
+             if(_resources is null||_items is null)throw new InvalidOperationException("Synthetic paid card snapshot is already prepared");
+             // Wisdom's same-maze pillar variants have no result board/card
+             // owner. They must not enter the ordinary paid-card identity map.
+-            var frozen=Definitions(definitions.Where(definition=>definition.UsesOrdinaryRewards&&definition.Id!=LocalWisdomRules.Dungeon));
++            var frozen=Definitions(definitions.Where(definition=>definition.UsesOrdinaryRewards&&definition.Id is not (LocalWisdomRules.Dungeon or LocalNormalFiendwar.Dungeon)));
+             bool isClient110=_resources.BudgetPolicy.IsClient110;
+             int budget=isClient110?_resources.BudgetPolicy.MaxScriptBytes:Budget;
+             string common=_resources.ReadText(CommonPath,budget),clear=_resources.ReadText(ClearPath,budget);
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonPvFRewardCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonPvFRewardCatalog.cs
+@@ -47,6 +47,29 @@
+     private readonly ImmutableDictionary<(uint Dungeon,byte Maze),LocalDungeonDefinition> _definitions;
+     private readonly ImmutableDictionary<(uint Dungeon,byte Maze),IndexedPreparedPool> _indexedClearRewards;
+ 
++    // Normal Fiend War has no secret shop or difficulty drop list. Its only
++    // completion pool uses the native dungeon-index override at variant zero.
++    private ImmutableDictionary<uint,LocalDungeonDefinition>? NormalFiendwar {get;init;}
++    internal static LocalDungeonPvFRewardCatalog PrepareNormalFiendwar(PvfResourceProvider resources,
++        LocalPvfItemTemplates items,IEnumerable<LocalDungeonDefinition> definitions)
++    {
++        var routes=definitions.Where(d=>d.Id==LocalNormalFiendwar.Dungeon&&d.MazeIndex==0&&d.UsesOrdinaryRewards&&!d.DisableDrops)
++            .ToImmutableDictionary(d=>d.ResourceVariant);
++        var rows=LocalDungeonClearRewardSource.ReadIndexedRewards(resources)
++            .Where(row=>row.DungeonIndex==LocalNormalFiendwar.Dungeon&&row.Variant==0)
++            .SelectMany(row=>row.Items).ToImmutableArray();
++        items.Prepare(rows.Select(row=>row.Item));
++        var pool=rows.Select(row=>new Candidate(new Row(row.Item,0,row.Quantity,row.Weight),items.Get(row.Item))).ToImmutableArray();
++        if(routes.IsEmpty||pool.IsEmpty||!pool.All(IsCompletionCandidate))
++            throw new InvalidDataException("Normal Fiend War lacks prepared routes or native clear rewards");
++        string hash=resources.Probe(LocalDungeonClearRewardSource.ResourcePath).Sha256;
++        var key=(LocalNormalFiendwar.Dungeon,(byte)0);
++        return new(hash,ImmutableDictionary<RewardKey,PreparedGroup>.Empty,
++            ImmutableDictionary<(uint,byte),LocalDungeonDefinition>.Empty.Add(key,routes.Values.First()),
++            ImmutableDictionary<(uint,byte),IndexedPreparedPool>.Empty.Add(key,new(pool,checked((uint)pool.Sum(c=>(long)c.Row.Weight)))))
++            {NormalFiendwar=routes};
++    }
++
+     public string Hash {get;}
+     public int DungeonCount=>_groups.Count;
+     public int GroupCount=>_groups.Values.Sum(group=>group.Branches.Sum(branch=>branch.Pool?.Candidates.Length??0));
+@@ -475,7 +498,8 @@
+             ||!run.DungeonCleared||run.Death is not null||definition.DisableClearReward
+             ||!definition.UsesOrdinaryRewards||definition.Difficulty>=5
+             ||!_definitions.TryGetValue((definition.Id,definition.MazeIndex),out var prepared)
+-            ||!prepared.MatchesPreparedVariant(definition))return null;
++            ||(NormalFiendwar is null?prepared:NormalFiendwar.GetValueOrDefault(definition.ResourceVariant))
++                ?.MatchesPreparedVariant(definition)!=true)return null;
+         _=rewardWeight; // The PVF clear row is independent of the daily card entitlement.
+         var draw=new CompletionDraw(run,definition,Hash);
+         if(_indexedClearRewards.TryGetValue((definition.Id,definition.MazeIndex),out var indexed))
