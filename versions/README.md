@@ -1,5 +1,7 @@
 # 版本目录
 
+> **Spring95 客户端更新源**　[安徒恩全流程85级（更新源已发布，待双人实测）](../versions/spring95-anton85/README.md) · [版本验证](../records/2026-12-28/21-anton85.md)。右门中间版未发布。
+
 > **Spring95 当前服务端**　[R17M 衣柜外盒已单独发布，待实机验收](../versions/spring95-r17m-wardrobe/README.md) · [部署记录](../records/2026-12-28/16-r17m-wardrobe-deploy.md)。后续保留更新后的 Serve100.Game.dll，勿重复打补丁或覆盖为旧版。
 
 **当前接手版本为 [raid-v3-r1](raid-v3-r1/README.md)**，保留原有四个页签。状态为回退候选，尚未通过游戏内验收。
@@ -47,3 +49,5 @@
 - 2026-12-28 [spring95-r17m-wardrobe](spring95-r17m-wardrobe/README.md) · candidate · [R17M 衣柜外盒已单独发布，待实机验收](../records/2026-12-28/16-r17m-wardrobe-deploy.md)
 
 - 2026-12-28 [spring95-anton85-gate](spring95-anton85-gate/README.md) · historical · [安徒恩右门85级（未发布的中间版）](../records/2026-12-28/20-anton85-gate.md)
+
+- 2026-12-28 [spring95-anton85](spring95-anton85/README.md) · candidate · [安徒恩全流程85级（更新源已发布，待双人实测）](../records/2026-12-28/21-anton85.md)

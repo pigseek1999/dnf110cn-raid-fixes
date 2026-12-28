@@ -76,3 +76,9 @@
 [R17M 衣柜外盒已单独发布，待实机验收](versions/spring95-r17m-wardrobe/README.md) · [部署记录](records/2026-12-28/16-r17m-wardrobe-deploy.md)
 
 仅更新 Game，线上标记不变。后续构建须保留修复。
+
+## spring95-anton85 · 2026-12-28
+
+[安徒恩全流程85级（更新源已发布，待双人实测）](versions/spring95-anton85/README.md) · [验证记录](records/2026-12-28/21-anton85.md)
+
+原生更新源版本 Spring95-Anton85-7A6F3A6C56FF 已通过外部完整下载校验。客户端实际加载和双人过图待验。

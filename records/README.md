@@ -65,3 +65,4 @@
 - 2026-12-28 [护石与符文90级二版（待合并）](2026-12-28/18-talisman90-v2.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [赛丽亚六种小晶块金币直购（待合并）](2026-12-28/19-seria-crystals.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [安徒恩右门85级（未发布的中间版）](2026-12-28/20-anton85-gate.md) · [spring95-anton85-gate](../versions/spring95-anton85-gate/README.md)
+- 2026-12-28 [安徒恩全流程85级（更新源已发布，待双人实测）](2026-12-28/21-anton85.md) · [spring95-anton85](../versions/spring95-anton85/README.md)
