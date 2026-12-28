@@ -45,3 +45,5 @@
 - 2026-12-28 [spring95-r17m](spring95-r17m/README.md) · candidate · [R17M 恢复德洛斯帝国频道 15（已部署，待实测）](../records/2026-12-28/13-spring95-r17m.md)
 
 - 2026-12-28 [spring95-r17m-wardrobe](spring95-r17m-wardrobe/README.md) · candidate · [R17M 衣柜外盒已单独发布，待实机验收](../records/2026-12-28/16-r17m-wardrobe-deploy.md)
+
+- 2026-12-28 [spring95-anton85-gate](spring95-anton85-gate/README.md) · historical · [安徒恩右门85级（未发布的中间版）](../records/2026-12-28/20-anton85-gate.md)

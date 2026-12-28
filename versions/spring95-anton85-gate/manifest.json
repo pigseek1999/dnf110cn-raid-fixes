@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "spring95-anton85-gate",
+  "date": "2026-12-28",
+  "status": "historical",
+  "title": "安徒恩右门85级（未发布的中间版）",
+  "record": "records/2026-12-28/20-anton85-gate.md",
+  "parent": "spring95-r17m-wardrobe",
+  "client": {
+    "sha256": "9b166b7ca8a76b184c416d62b25b57db79f6d16337210c3a7e92285ac1e1eead",
+    "bytes": 473378485,
+    "baseline_sha256": "7a649719292a2fa12c3e10d53bf7e80059935d4ad89ad5af5b94eae1ea6ab655"
+  },
+  "server": {
+    "baseline": "spring95-r17m-wardrobe",
+    "deployment": "spring95-r17-dispatch09",
+    "files": {
+      "Serve100.Game.dll": "ea0f763d4d6ca562a61441404a9d714b7c4769500668e2ba62a28340348a75de",
+      "Serve100.Host.dll": "9b840637d0310876ce54ea8557623e965a9f70d7c3f3ce33212e180781757553",
+      "Serve100.Infrastructure.dll": "5f31fc00f9fe3855daa8d14dcc6ea536829f8e4e3bbb9d25c8c5527ad4a2784d",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc"
+    }
+  },
+  "artifacts": {}
+}
