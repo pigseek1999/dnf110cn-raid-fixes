@@ -1,0 +1,1772 @@
+--- a/src/Serve100.Game/AntonProgress.cs
++++ b/src/Serve100.Game/AntonProgress.cs
+@@ -5,6 +5,8 @@
+ }
+ public static class AntonProgress
+ {
++    // Spring95 keeps the level of the Anton introduction (12829) for the level-100 rerun.
++    public const byte SpringMinimumLevel=85;
+     public const uint MinimumFame=5300;
+     public static bool Accepts(uint fame)=>fame>=MinimumFame;
+ }
+--- a/src/Serve100.Game/LocalClient110RecipeEnchant.cs
++++ b/src/Serve100.Game/LocalClient110RecipeEnchant.cs
+@@ -10,7 +10,11 @@
+     public string? DesignHash {get;init;}
+ }
+ public sealed record LocalClient110RecipeCommand(ushort Sequence, ushort Slot, ushort Count,
+-    LocalItemAsset Source, LocalClient110RecipeDefinition Definition, uint QualitySeed = 1) : SessionCommand;
++    LocalItemAsset Source, LocalClient110RecipeDefinition Definition, uint QualitySeed = 1) : SessionCommand
++{
++    // Assigned once by the server and reused for all write-proof checks.
++    public int Draw {get;init;} = -1;
++}
+ public sealed record LocalClient110PortableEnchantCommand(ushort Sequence, LocalItemAsset Card, LocalItemAsset Target,
+     LocalItemAsset Device, LocalEquipmentEnchantDefinition Enchant, LocalEquipmentCraftEquipmentDefinition Equipment) : SessionCommand;
+ public sealed record LocalClient110WorkshopPlan(SessionCommand Request, LocalAssetsSnapshot Assets, DateTimeOffset Time,
+@@ -22,6 +26,7 @@
+     ImmutableArray<LocalAssetDebit> Debits = default, uint ProductId = 0, LocalClient110WorkshopReplay? Replay = null,
+     string? Reason = null) : IModuleOutcome
+ {
++    public SpringRecipeResult? RecipeResult {get;init;}
+     public ImmutableArray<IModuleState> StateChanges => Status == "Used" && Assets is not null && Replay is not null
+         ? [Account, Assets, Replay] : [];
+ }
+@@ -41,11 +46,13 @@
+         var debits = ImmutableArray.CreateBuilder<LocalAssetDebit>();
+         debits.Add(new(source.InstanceId, request.Count, source));
+         LocalItemAsset? gear=null;
++        if(Spring95.Enabled && (SpringRecipeRules.Stage(definition.TemplateId)!=null)!=(definition.SpringStage==6))
++            throw new InvalidDataException("Missing Spring design policy");
+         if(definition.SpringStage!=0)
+         {
+             if(!Spring95.Enabled || definition.DesignHash!=source.Template.ResourceHash
+-                || definition.SpringStage>5 || definition.ProductCount!=1
+-                || (definition.SpringStage==5)!=(definition.SpringBase==null)
++                || definition.SpringStage>6 || definition.ProductCount!=1
++                || (definition.SpringStage!=6 && (definition.SpringStage==5)!=(definition.SpringBase==null))
+                 || request.Count!=1 || source.InstanceId==Guid.Empty)
+                 throw new InvalidDataException("Use one matching Spring design per request");
+             if(definition.SpringBase!=null)gear=UniqueBase(definition,rows,now);
+@@ -71,7 +78,15 @@
+             now, request.QualitySeed);
+         var proposed=LocalAssetMutations.PlanChange(account, before, frozenDebits, [grant], new(),
+             preferQuickSlots: false, debitTime: now);
+-        return (gear==null ? proposed : InheritUpgrade(proposed,definition,gear), frozenDebits);
++        // Check space, product and inheritance even if this particular draw would fail.
++        var upgraded=gear==null?proposed:InheritUpgrade(proposed,definition,gear);
++        if(definition.SpringStage==6 && ResolvePity(account,before,request,now).Failed)
++        {
++            var materials=frozenDebits.Where(x=>x.InstanceId!=source.InstanceId && x.InstanceId!=gear?.InstanceId).ToImmutableArray();
++            if(materials.IsEmpty)throw new InvalidDataException("Missing recipe material debits");
++            return (LocalAssetMutations.PlanChange(account,before,materials,[],new(),debitTime:now),materials);
++        }
++        return (upgraded, frozenDebits);
+     }
+ 
+     public static (LocalAssetsSnapshot Assets, ImmutableArray<LocalAssetDebit> Debits) PlanEnchant(
+@@ -167,7 +182,9 @@
+                 : PlanEnchant(account, before, (LocalClient110PortableEnchantCommand)command, now);
+             if (plan.Debits.Length > byte.MaxValue)
+                 return Reject("Rejected", "Too many recipe material slots");
+-            var character = account.Selected!;
++            var result=command is LocalClient110RecipeCommand {Definition.SpringStage:6} chance
++                ? ResolvePity(account,before,chance,now):null;
++            var character = result?.Character??account.Selected!;
+             var write = await store.PrepareClient110WorkshopAsync(account, before, new(command, plan.Assets, now, townScene), token);
+             try
+             {
+@@ -176,7 +193,8 @@
+                 var nextReplay = new LocalClient110WorkshopReplay(command, saved.Revision, saved.AccountRevision, saved.CharacterId);
+                 var success = new CommandEffect("Client110RecipeEnchant", new LocalClient110WorkshopOutcome("Used",
+                     write.ProposedAccount, saved, plan.Debits,
+-                    command is LocalClient110RecipeCommand used ? used.Definition.Product.TemplateId : 0, nextReplay));
++                    result?.Failed!=true && command is LocalClient110RecipeCommand used ? used.Definition.Product.TemplateId : 0, nextReplay)
++                    { RecipeResult=result });
+                 return new("Client110RecipeEnchant", Prepared: new LocalDungeonPreparedEffect(write, success,
+                     Reject("PersistenceFailure", "Commit rolled back")));
+             }
+--- a/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
++++ b/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
+@@ -435,7 +435,7 @@
+                         }
+                     }
+                     if(!replay&&run.Definition is {Id:LocalOperationHopeMission.Dungeon,OperationHope:not null,DisableClearReward:false})
+-                        freeCard=(operationHopeRewards??throw new InvalidDataException("Operation Hope reward catalog is unavailable")).PlanCard(account,assets,cardDrawRun);
++                        freeCard=(operationHopeRewards??throw new InvalidDataException("Operation Hope reward catalog is unavailable")).PlanCard(account,assets,run,cardDrawRun.Seed);
+                     result=replay ? LocalDungeonSettlementRules.ReadResult(assets,run,entry)
+                         : new(entry.ElapsedMilliseconds,play.RankPoint,entry.MonsterExperienceTotals,FreeCardReward:freeCard,PaidCardReward:paidCard)
+                         {NamedExperience=entry.NamedExperience,
+--- a/src/Serve100.Game/LocalEvildomWarAdmission.cs
++++ b/src/Serve100.Game/LocalEvildomWarAdmission.cs
+@@ -50,6 +50,7 @@
+             throw new InvalidDataException("Evildom committed admission does not belong to this selection");
+         return receipt;
+     }
++    private const string Test99Policy="evildom-admission:local-day06-thursday06:99:v1";
+     public const string Policy="evildom-admission:local-day06-thursday06:v1";
+     public const string UnlimitedPolicy="evildom-admission:unlimited-challenges:v1";
+     private const string Prefix="evildom-admission:v1:",SourcePrefix=Prefix+"challenge:",DayPrefix=Prefix+"day:",WeekPrefix=Prefix+"week:",Result="admitted";
+@@ -60,7 +61,7 @@
+     public static LocalEvildomWarAdmissionCounts Read(LocalAssetsSnapshot assets,DateTimeOffset now,bool unlimitedChallenges=false)
+     {
+         var counts=ReadLedger(assets).Counts(now);
+-        return unlimitedChallenges?counts with {DailyUsed=0,WeeklyUsed=0,DailyRemaining=1,WeeklyRemaining=1}:counts;
++        return unlimitedChallenges&&!Spring95.TestEntryLimits?counts with {DailyUsed=0,WeeklyUsed=0,DailyRemaining=1,WeeklyRemaining=1}:counts;
+     }
+ 
+     public static LocalEvildomWarAdmissionPlan Plan(LocalAccountSnapshot account,LocalAssetsSnapshot assets,
+@@ -78,24 +79,25 @@
+         if(account.Phase!=LocalEntryPhase.Selected||!character.Gameplay.Initialized||character.Level<mode.MinimumLevel
+             ||LocalTutorialRules.Pending(character))throw new InvalidDataException("Evildom admission requires the current selected special-lobby character");
+         var ledger=ReadLedger(assets);var counts=ledger.Counts(now);
++        bool unlimitedRun=mode.Rules.UnlimitedChallenges&&!Spring95.TestEntryLimits;
+         if(ledger.Sources.ContainsKey(context.ChallengeId))throw new InvalidDataException("Evildom challenge already has its durable admission");
+-        if(!mode.Rules.UnlimitedChallenges&&(counts.DailyRemaining==0||counts.WeeklyRemaining==0))throw new InvalidDataException("Evildom shared daily or weekly entry limit is exhausted");
++        if(!unlimitedRun&&(counts.DailyRemaining==0||counts.WeeklyRemaining==0))throw new InvalidDataException("Evildom shared daily or weekly entry limit is exhausted");
+         var progression=LocalProgressionRules.RefreshFatigue(character.Gameplay.Progression,now);
+-        if(progression.Hp==0||progression.Fatigue<mode.Rules.NeedFatigue)throw new InvalidDataException("Evildom admission requires a living character and thirty fatigue");
++        if(progression.Hp==0||progression.Fatigue<mode.Rules.NeedFatigue)throw new InvalidDataException("Evildom admission requires a living character and enough fatigue for the configured mode");
+         ushort after=checked((ushort)(progression.Fatigue-mode.Rules.NeedFatigue));
+         var nextCharacter=character with {Gameplay=character.Gameplay with {Progression=progression with {Fatigue=after}}};
+-        var receipt=new LocalEvildomWarAdmissionReceipt(mode.Rules.UnlimitedChallenges?UnlimitedPolicy:Policy,account.OwnerGuid,account.Epoch,character.Id,
++        var receipt=new LocalEvildomWarAdmissionReceipt(unlimitedRun?UnlimitedPolicy:Spring95.TestEntryLimits?Test99Policy:Policy,account.OwnerGuid,account.Epoch,character.Id,
+             assets.Revision,assets.AccountRevision,context.ChallengeId,context.PartyId,context.PartyGeneration,context.PartyVersion,
+             context.SelectionGeneration,context.Mode,context.Seed,context.Members,context.ResourceHash,mode.Rules.SourceHash,
+-            mode.Rules.IncountDungeonId,now.ToUniversalTime(),counts.Day,counts.Week,mode.Rules.UnlimitedChallenges?(byte)0:checked((byte)(counts.DailyUsed+1)),
+-            mode.Rules.UnlimitedChallenges?(byte)0:checked((byte)(counts.WeeklyUsed+1)),checked((byte)(counts.DailyUsed+counts.DailyRemaining)),checked((byte)(counts.WeeklyUsed+counts.WeeklyRemaining)),
++            mode.Rules.IncountDungeonId,now.ToUniversalTime(),counts.Day,counts.Week,unlimitedRun?(byte)0:checked((byte)(counts.DailyUsed+1)),
++            unlimitedRun?(byte)0:checked((byte)(counts.WeeklyUsed+1)),checked((byte)(counts.DailyUsed+counts.DailyRemaining)),checked((byte)(counts.WeeklyUsed+counts.WeeklyRemaining)),
+             mode.Rules.NeedFatigue,progression.Fatigue,after){Rewards=context.Rewards};
+         string input=JsonSerializer.Serialize(receipt);
+         var next=LocalAssetMutations.PlanChange(account,assets,[],[],new(),new(SourceKey(context.ChallengeId),input,Result),nextCharacter);
+-        if(!mode.Rules.UnlimitedChallenges)next=LocalReceiptChanges.Add(
++        if(!unlimitedRun)next=LocalReceiptChanges.Add(
+             LocalReceiptChanges.Add(next,new(DayKey(receipt.Day,receipt.DailyOrdinal),input,Result)),
+             new(WeekKey(receipt.Week,receipt.WeeklyOrdinal),input,Result));
+-        if(mode.Rules.UnlimitedChallenges)return new(nextCharacter,next,receipt,counts);
++        if(unlimitedRun)return new(nextCharacter,next,receipt,counts);
+         return new(nextCharacter,next,receipt,new(counts.Day,counts.Week,receipt.DailyOrdinal,receipt.WeeklyOrdinal,
+             checked((byte)(receipt.DailyLimit-receipt.DailyOrdinal)),checked((byte)(receipt.WeeklyLimit-receipt.WeeklyOrdinal))));
+     }
+@@ -125,7 +127,7 @@
+             ||receipt.SourceRevision>=assets.Revision||receipt.SourceAccountRevision>assets.AccountRevision
+             ||receipt.PartyId!=context.PartyId||receipt.PartyGeneration!=context.PartyGeneration||receipt.PartyVersion!=context.PartyVersion
+             ||receipt.SelectionGeneration!=context.SelectionGeneration||receipt.Mode!=context.Mode||receipt.Seed!=context.Seed
+-            ||receipt.ResourceHash!=context.ResourceHash||receipt.RulesHash!=mode.Rules.SourceHash||!receipt.Members.SequenceEqual(context.Members)
++            ||receipt.FatigueCost!=mode.Rules.NeedFatigue||receipt.ResourceHash!=context.ResourceHash||receipt.RulesHash!=mode.Rules.SourceHash||!receipt.Members.SequenceEqual(context.Members)
+             ||JsonSerializer.Serialize(receipt.Rewards)!=JsonSerializer.Serialize(context.Rewards))
+             throw new InvalidDataException("Evildom challenge differs from its complete jointly committed admission");
+         return receipt;
+@@ -162,17 +164,24 @@
+         if(context is null||mode is null||mode.Rules is null||!LocalEntryRules.Owns(account,account.OwnerGuid)||account.Selected is not {} character
+             ||context.ChallengeId==Guid.Empty||context.PartyId==0||context.PartyGeneration==Guid.Empty||context.PartyVersion<=0
+             ||context.SelectionGeneration<=0||context.Mode!=mode.Mode||!Hash(context.ResourceHash)||context.ResourceHash!=mode.SourceHash
+-            ||!Hash(mode.Rules.SourceHash)||mode.MemberCount!=MemberCount(mode.Mode)||mode.MinimumLevel!=(mode.Mode==4?100:95)
+-            ||mode.Rules.NeedFatigue!=30||mode.Rules.DailyEntryLimit!=1||mode.Rules.WeeklyEntryLimit!=1||mode.Rules.IncountDungeonId!=5428
++            ||!Hash(mode.Rules.SourceHash)||!ValidSize(mode.Mode,mode.MemberCount)||context.Members.IsDefault||context.Members.Length!=mode.MemberCount||mode.MinimumLevel!=(mode.Mode==4?100:95)
++            ||!SupportedFatigue(mode.Rules.NeedFatigue)||mode.Rules.DailyEntryLimit!=1||mode.Rules.WeeklyEntryLimit!=1||mode.Rules.IncountDungeonId!=5428
+             ||!ValidMembers(context.Members,mode.Mode)||!context.Members.Contains(new(account.Account,account.OwnerGuid,account.Epoch,character.Id,context.SelectionGeneration)))
+             throw new InvalidDataException("Evildom admission lacks its current owner complete party and unchanged resource snapshot");
+     }
++    private static bool SupportedFatigue(ushort cost)=>cost==30||Spring95.Enabled&&cost==8;
+     private static bool ValidMembers(ImmutableArray<LocalEvildomWarAdmissionPartyMember> members,ushort mode)
+-        =>!members.IsDefault&&members.Length==MemberCount(mode)&&members.All(m=>m is not null&&LocalAccountIdentity.IsValid(m.Account)
++        =>!members.IsDefault&&ValidSize(mode,members.Length)&&members.All(m=>m is not null&&LocalAccountIdentity.IsValid(m.Account)
+             &&m.Owner!=Guid.Empty&&m.Epoch>0&&m.CharacterId>0&&m.SelectionGeneration>0)
+             &&members.Select(m=>m.Account).Distinct(StringComparer.Ordinal).Count()==members.Length
+             &&members.Select(m=>m.Owner).Distinct().Count()==members.Length&&members.Select(m=>m.CharacterId).Distinct().Count()==members.Length;
+-    private static int MemberCount(ushort mode)=>mode switch {0 or 1=>4,2 or 4 or 6=>1,_=>0};
++    // R16 declares two real members for Normal/Hard. Keep legacy four-owner receipts readable.
++    internal static bool ValidSize(ushort mode,int count)=>mode switch
++    {
++        0 or 1=>count==4||Spring95.Enabled&&count==2,
++        2 or 4 or 6=>count==1,
++        _=>false
++    };
+     private static bool Hash(string hash)=>hash is {Length:64}&&hash.All(Uri.IsHexDigit);
+     private static (long Day,long Week) Periods(DateTimeOffset now)
+     {
+@@ -191,11 +200,12 @@
+         public Dictionary<long,byte> WeekCredits {get;}=[];
+         public long LatestDay {get;set;}
+         public long LatestWeek {get;set;}
+-        public LocalEvildomWarAdmissionCounts Counts(DateTimeOffset now)
++        public LocalEvildomWarAdmissionCounts Counts(DateTimeOffset now,bool? test99=null)
+         {
+             var observed=Periods(now);long day=Math.Max(LatestDay,observed.Day),week=Math.Max(LatestWeek,observed.Week);
+             byte daily=Days.GetValueOrDefault(day),weekly=Weeks.GetValueOrDefault(week);
+-            return new(day,week,daily,weekly,checked((byte)(1+DayCredits.GetValueOrDefault(day)-daily)),checked((byte)(1+WeekCredits.GetValueOrDefault(week)-weekly)));
++            int limit=(test99??Spring95.TestEntryLimits)?Spring95.TestEntries:1;
++            return new(day,week,daily,weekly,checked((byte)Math.Max(0,limit+DayCredits.GetValueOrDefault(day)-daily)),checked((byte)Math.Max(0,limit+WeekCredits.GetValueOrDefault(week)-weekly)));
+         }
+     }
+     private static Ledger ReadLedger(LocalAssetsSnapshot assets)
+@@ -213,8 +223,9 @@
+             try{entry=JsonSerializer.Deserialize<LocalEvildomWarAdmissionReceipt>(saved.Input)??throw new InvalidDataException("Evildom admission is absent");}
+             catch(JsonException error){throw new InvalidDataException("Evildom admission JSON is malformed",error);}
+             var observed=Periods(entry.EnteredAt);bool unlimited=entry.Policy==UnlimitedPolicy;
++            int baseLimit=entry.Policy==Test99Policy?Spring95.TestEntries:1;
+             if(saved.Key!=pair.Key||saved.Revision<=revision||saved.Revision>assets.Revision||!saved.Grants.IsEmpty||!saved.SpecialGrants.IsDefaultOrEmpty
+-                ||saved.Result!=Result||entry.Policy is not (Policy or UnlimitedPolicy)||entry.Owner==Guid.Empty||entry.Epoch<=0||entry.CharacterId!=assets.CharacterId
++                ||saved.Result!=Result||entry.Policy is not (Policy or UnlimitedPolicy or Test99Policy)||entry.Owner==Guid.Empty||entry.Epoch<=0||entry.CharacterId!=assets.CharacterId
+                 ||entry.SourceRevision<0||entry.SourceRevision>=long.MaxValue||saved.Revision!=entry.SourceRevision+1
+                 ||entry.SourceAccountRevision<0||entry.SourceAccountRevision>assets.AccountRevision||entry.ChallengeId==Guid.Empty
+                 ||entry.PartyId==0||entry.PartyGeneration==Guid.Empty||entry.PartyVersion<=0||entry.SelectionGeneration<=0
+@@ -222,11 +233,11 @@
+                     &&m.CharacterId==entry.CharacterId&&m.SelectionGeneration==entry.SelectionGeneration)
+                 ||!Hash(entry.ResourceHash)||!Hash(entry.RulesHash)||entry.IncountDungeonId!=5428||entry.EnteredAt.Offset!=TimeSpan.Zero
+                 ||entry.Day!=Math.Max(ledger.LatestDay,observed.Day)||entry.Week!=Math.Max(ledger.LatestWeek,observed.Week)
+-                ||entry.DailyLimit!=1+ledger.DayCredits.GetValueOrDefault(entry.Day)||entry.WeeklyLimit!=1+ledger.WeekCredits.GetValueOrDefault(entry.Week)
++                ||entry.DailyLimit!=baseLimit+ledger.DayCredits.GetValueOrDefault(entry.Day)||entry.WeeklyLimit!=baseLimit+ledger.WeekCredits.GetValueOrDefault(entry.Week)
+                 ||!unlimited&&(entry.DailyOrdinal!=ledger.Days.GetValueOrDefault(entry.Day)+1
+                     ||entry.WeeklyOrdinal!=ledger.Weeks.GetValueOrDefault(entry.Week)+1||entry.DailyOrdinal>entry.DailyLimit||entry.WeeklyOrdinal>entry.WeeklyLimit)
+                 ||unlimited&&(entry.DailyOrdinal!=0||entry.WeeklyOrdinal!=0)
+-                ||entry.FatigueCost!=30||entry.FatigueBefore<30||entry.FatigueAfter!=entry.FatigueBefore-30
++                ||!SupportedFatigue(entry.FatigueCost)||entry.FatigueBefore<entry.FatigueCost||entry.FatigueAfter!=entry.FatigueBefore-entry.FatigueCost
+                 ||pair.Key!=SourceKey(entry.ChallengeId)||ledger.Sources.ContainsKey(entry.ChallengeId)||JsonSerializer.Serialize(entry)!=saved.Input)
+                 throw new InvalidDataException("Evildom admission conflicts with its complete source and contiguous shared limits");
+             foreach(string key in unlimited?Array.Empty<string>():new[]{DayKey(entry.Day,entry.DailyOrdinal),WeekKey(entry.Week,entry.WeeklyOrdinal)})
+--- a/src/Serve100.Game/LocalEvildomWarAdmissionReset.cs
++++ b/src/Serve100.Game/LocalEvildomWarAdmissionReset.cs
+@@ -8,6 +8,7 @@
+ 
+ public static partial class LocalEvildomWarAdmissionRules
+ {
++    private const string TestResetPolicy="evildom-admission-reset:99:v1";
+     private const string ResetPrefix=Prefix+"reset:",ResetPolicy="evildom-admission-reset:v1",ResetResult="allowance-reset";
+ 
+     // Offline planning only. The maintenance caller fences the actual owner,
+@@ -25,7 +26,7 @@
+         byte daily=counts.DailyRemaining==0?(byte)1:(byte)0,weekly=counts.WeeklyRemaining==0?(byte)1:(byte)0;
+         _=checked((byte)(counts.DailyUsed+counts.DailyRemaining+daily));
+         _=checked((byte)(counts.WeeklyUsed+counts.WeeklyRemaining+weekly));
+-        var reset=new LocalEvildomWarAdmissionResetReceipt(ResetPolicy,operation,assets.CharacterId,assets.Revision,
++        var reset=new LocalEvildomWarAdmissionResetReceipt(Spring95.TestEntryLimits?TestResetPolicy:ResetPolicy,operation,assets.CharacterId,assets.Revision,
+             now.ToUniversalTime(),counts.Day,counts.Week,counts.DailyUsed,counts.WeeklyUsed,daily,weekly,reason);
+         return new(key,JsonSerializer.Serialize(reset),ResetResult,checked(assets.Revision+1));
+     }
+@@ -39,10 +40,10 @@
+         try{reset=JsonSerializer.Deserialize<LocalEvildomWarAdmissionResetReceipt>(saved.Input)
+             ??throw new InvalidDataException("Evildom reset receipt is absent");}
+         catch(JsonException error){throw new InvalidDataException("Evildom reset receipt is malformed",error);}
+-        var before=ledger.Counts(reset.At);
++        var before=ledger.Counts(reset.At,reset.Policy==TestResetPolicy);
+         if(saved.Key!=pair.Key||saved.Revision<=revision||saved.Revision>assets.Revision
+             ||!saved.Grants.IsEmpty||!saved.SpecialGrants.IsDefaultOrEmpty||saved.Result!=ResetResult
+-            ||reset.Policy!=ResetPolicy||reset.OperationId==Guid.Empty||reset.CharacterId!=assets.CharacterId
++            ||reset.Policy is not (ResetPolicy or TestResetPolicy)||reset.OperationId==Guid.Empty||reset.CharacterId!=assets.CharacterId
+             ||reset.SourceRevision<0||reset.SourceRevision>=long.MaxValue||saved.Revision!=reset.SourceRevision+1
+             ||reset.At.Offset!=TimeSpan.Zero||!ResetReason(reset.Reason)
+             ||reset.Day!=before.Day||reset.Week!=before.Week||reset.DailyUsed!=before.DailyUsed||reset.WeeklyUsed!=before.WeeklyUsed
+--- a/src/Serve100.Game/LocalEvildomWarCoordinator.cs
++++ b/src/Serve100.Game/LocalEvildomWarCoordinator.cs
+@@ -72,7 +72,7 @@
+             if(command is not (LocalEvildomWarFailCommand or LocalDungeonMoveCommand or LocalDungeonLoadedCommand or LocalDungeonSceneControlCommand or LocalDungeonDeathCommand or LocalEvildomWarRewardClaimCommand or LocalPlayerDeathCommand or LocalCoinRevivalCommand or LocalDungeonBossConfirmationCommand)&&roster.Leader!=sender.Session.Id)
+                 return Rejected(roster,"Only the frozen leader may control the challenge");
+             var mode=previous?.Mode??catalog.Get(roster.Settings.SemiRaidMode);
+-            if(mode is null||!roster.Settings.Valid||roster.Settings.SemiRaidType!=5||roster.Settings.SemiRaidMode!=mode.Mode
++            if(mode is null||Spring95.Enabled&&mode.MinimumLevel>Spring95.Cap||!roster.Settings.Valid||roster.Settings.SemiRaidType!=5||roster.Settings.SemiRaidMode!=mode.Mode
+                 ||roster.Settings.Capacity!=mode.MemberCount||roster.Members.Length!=mode.MemberCount
+                 ||catalog.Get(mode.Mode)?.SourceHash!=mode.SourceHash)
+                 return Rejected(roster,"The complete real roster and frozen resource mode are required");
+--- a/src/Serve100.Game/LocalOperationHopeAdmission.cs
++++ b/src/Serve100.Game/LocalOperationHopeAdmission.cs
+@@ -104,7 +104,7 @@
+     public static LocalOperationHopeRemaining Remaining(LocalGameplayProfile profile,LocalOperationHopeQuota quota,DateTimeOffset now)
+     {
+         var current=Current(profile,quota,now);
+-        return new((byte)Math.Max(0,quota.Daily-current.DailyUsed),(byte)Math.Max(0,quota.Weekly-current.WeeklyUsed));
++        return new((byte)Math.Max(0,Spring95.EntryLimit(quota.Daily)-current.DailyUsed),(byte)Math.Max(0,Spring95.EntryLimit(quota.Weekly)-current.WeeklyUsed));
+     }
+ 
+     public static LocalGameplayProfile Enter(LocalGameplayProfile profile,LocalOperationHopeQuota quota,Guid runId,DateTimeOffset now)
+@@ -114,7 +114,7 @@
+     {
+         var current=Current(profile,quota,now);
+         if(runId==Guid.Empty||current.LastRun==runId)throw new InvalidDataException("Operation Hope admission requires a new run");
+-        if(current.DailyUsed>=quota.Daily||current.WeeklyUsed>=quota.Weekly)return null;
++        if(current.DailyUsed>=Spring95.EntryLimit(quota.Daily)||current.WeeklyUsed>=Spring95.EntryLimit(quota.Weekly))return null;
+         return profile with {OperationHopeEntries=current with {LastRun=runId,DailyUsed=checked((byte)(current.DailyUsed+1)),
+             WeeklyUsed=checked((byte)(current.WeeklyUsed+1))}};
+     }
+--- a/src/Serve100.Game/LocalOperationHopeMission.cs
++++ b/src/Serve100.Game/LocalOperationHopeMission.cs
+@@ -8,6 +8,9 @@
+ {
+     string Hash {get;}
+     LocalDungeonCardRewardPlan PlanCard(LocalAccountSnapshot account,LocalAssetsSnapshot assets,LocalDungeonState run);
++    // The mission is frozen by the route seed. Only personal card rolls use drawSeed.
++    LocalDungeonCardRewardPlan PlanCard(LocalAccountSnapshot account,LocalAssetsSnapshot assets,LocalDungeonState run,uint drawSeed)
++        =>PlanCard(account,assets,run);
+     ImmutableArray<LocalDungeonDropReward> PlanGround(LocalDungeonState run,ushort actor,LocalDungeonMonster monster,LocalCharacter character);
+ }
+ 
+--- a/src/Serve100.Game/LocalPartyWorld.Models.cs
++++ b/src/Serve100.Game/LocalPartyWorld.Models.cs
+@@ -91,7 +91,7 @@
+         {
+             0=>SemiRaidMode==0&&(!EvildomChallenge||Capacity==4),
+             5=>!EvildomChallenge&&SemiRaidMode is 0 or 1 or 2 or 4 or 6&&TitleStyle==0
+-                &&Difficulty==5&&DetailRaw6==0&&DetailRaw8==0&&Dungeon==0&&Capacity==(SemiRaidMode is 0 or 1?4:1),
++                &&Difficulty==5&&DetailRaw6==0&&DetailRaw8==0&&Dungeon==0&&LocalEvildomWarAdmissionRules.ValidSize(SemiRaidMode,Capacity),
+             7=>!EvildomChallenge&&SemiRaidMode is 0 or 2 or 6&&RaidOptions(),
+             8=>!EvildomChallenge&&SemiRaidMode is 0 or 2 or 5 or 6&&RaidOptions(),
+             >=1 and <=21=>!EvildomChallenge,
+--- a/src/Serve100.Game/LocalRaidMechanics.Fiendwar.cs
++++ b/src/Serve100.Game/LocalRaidMechanics.Fiendwar.cs
+@@ -757,6 +757,11 @@
+             2 => Math.Max(0, current - (int)value),
+             _ => current
+         };
++        // The stage owns the terminal state. A room report must never finish Rosen
++        // without an accepted kill or count as a second party's clear.
++        if (key is 92 or 93 && (nextVal is < 0 or >= 10
++            || run.Room.X != run.Prepared.Layout.BossX || run.Room.Y != run.Prepared.Layout.BossY))
++            return false;
+         newStageSymbolKey = intKey;
+         newStageSymbolValue = nextVal;
+         return true;
+--- a/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
++++ b/src/Serve100.Game/LocalRaidRecruiting.Runtime.cs
+@@ -585,7 +585,12 @@
+             if(input.DispatchOrdinal>0?distance<0:distance>=32768)throw RuntimeBad("Obsolete actual dispatch sequence");
+         }
+         runtime=runtime with {InputCursors=runtime.InputCursors.SetItem(actor,new LocalRaidSharedInputCursor(sequence,fingerprint){DispatchOrdinal=input.DispatchOrdinal})};
+-        if(input is LocalRaidSharedSelectInput select)return RuntimeSelect(state,runtime,actor,select);
++        if(input is LocalRaidSharedSelectInput select)
++        {
++            // A board transition has no C15 response to prepare the leader. Publish only the entered run.
++            if(select.FiendwarAreaEntry&&runtime.Stage.Scope.RaidType!=2)throw RuntimeBad("Area entry requires Fiendwar");
++            return RuntimeSelect(state,runtime,actor,select,enterImmediately:select.FiendwarAreaEntry);
++        }
+         if(input is LocalRaidSharedPreyTargetInput preyTarget)return RuntimePreyTarget(state,runtime,actor,preyTarget);
+         if(input is LocalRaidSharedFiendwarMoveAreaInput fwMove)return RuntimeFiendwarMoveArea(state,runtime,actor,fwMove);
+         var fence=input switch {LocalRaidSharedEnterInput v=>v.Fence,LocalRaidSharedLoadedInput v=>v.Fence,LocalRaidSharedMoveInput v=>v.Fence,
+@@ -678,8 +683,10 @@
+             ||prepared.Layout.Id!=select.Dungeon||!SourceIdentity(prepared.SourceHash)||!SourceIdentity(prepared.Layout.ResourceHash)
+             ||prepared.Layout.UsesOrdinaryRewards||prepared.Layout.UsesOrdinaryMonsterDrops||prepared.Layout.EntryFatigueCost!=0||prepared.Layout.RoomFatigueCost!=0)
+             throw RuntimeBad("Dungeon must be its exact prepared dedicated source without ordinary costs or rewards");
++        var minimumLevel=Spring95.Enabled&&prepared is {RaidType:0,Mode:LocalRaidMode.Normal,Layout.MinimumLevel:100}
++            ?AntonProgress.SpringMinimumLevel:prepared.Layout.MinimumLevel;
+         if(party.Members.Any(member=>!MemberInactive(member.Identity)
+-            &&(member.Identity.Session.Snapshot.Get<LocalAccountSnapshot>()?.Selected is not {} selected||selected.Level<prepared.Layout.MinimumLevel)))
++            &&(member.Identity.Session.Snapshot.Get<LocalAccountSnapshot>()?.Selected is not {} selected||selected.Level<minimumLevel)))
+             throw RuntimeBad("An actual party member does not meet the prepared dungeon level");
+         if(!_runtimeServices.Supports(LocalRaidSharedRuntimeEventKind.Enter,runtime.Reservation.Program,prepared))throw RuntimeBad("Missing source dungeon entry consumer");
+         var members=party.Members.Select(member=>new LocalRaidSharedRunMember(member.Identity,member.Slot,
+@@ -1138,7 +1145,11 @@
+     }
+     internal static bool CanMoveFromRoom(StageProgram program,IReadOnlyDictionary<int,int> symbols,LocalRaidSharedRun run,byte x,byte y)
+         =>LocalRaidOzmaModeRules.GuideThronePassage(program,symbols,run,x,y)
+-            ??(RoomCleared(run)||LocalRaidOzmaModeRules.AllowsOccupiedRoomNavigation(program,run));
++            ??(RoomCleared(run)||LocalRaidOzmaModeRules.AllowsOccupiedRoomNavigation(program,run)
++                // The two tremor rooms contain an unkillable blocking dummy. Only backtrack to a visited room.
++                ||program.RaidType==0&&run.Prepared is {RaidType:0,StageIndex:0,Dungeon:212 or 214}
++                    &&run.Room.X==run.Prepared.Layout.BossX&&run.Room.Y==run.Prepared.Layout.BossY
++                    &&run.Room.Monsters is [{Type:3,Dummy:true}]&&run.Visited.Contains((x,y)));
+     private static int SceneActor(LocalRaidSharedRun run)
+     {
+         int offset=0;foreach(var room in LocalDungeonNavigation.Scenes(LocalDungeonNavigation.OrderedRooms(run.Prepared.Layout)))
+@@ -1200,7 +1211,27 @@
+         if(ordinal<0||ordinal>=run.Room.Monsters.Length||run.Room.Monsters[ordinal].Dummy
+             &&!(LocalRaidOzmaModeRules.IsDeclaredGuideBossDeath(runtime.Reservation.Program,run,target,input.Report)
+                 ||LocalRaidOzmaModeRules.IsDeclaredGuideRoomTerminalDeath(runtime.Reservation.Program,run,target,input.Report)))throw RuntimeBad("Death target is not a live real monster in this shared room");
+-        var dead=run with {DeadActors=run.DeadActors.Add(target)};
++        if(run.Prepared is {RaidType:0,StageIndex:1,Dungeon:219}&&run.Room.Monsters[ordinal].Type==3
++            &&runtime.Mechanics.AntonDomain?.BarrierBrokenSymbol111!=true)
++            throw RuntimeBad("Black Volcano boss requires the current broken barrier");
++        // C39 can precede the final C654(212). Retain one complete same-life report,
++        // without recording a kill, HP change, participation or any clear event.
++        if(runtime.Stage.Scope is {RaidType:3,StageIndex:1}&&runtime.Stage.Symbols.GetValueOrDefault(212)>0
++            &&run.Prepared.Dungeon==LocalRaidModeRules.PreyBoss(run.Prepared.Mode)
++            &&run.Room.MapId==LocalRaidModeRules.PreyBossMap(run.Prepared.Mode)
++            &&run.Room.X==run.Prepared.Layout.BossX&&run.Room.Y==run.Prepared.Layout.BossY
++            &&run.Room.Monsters[ordinal] is {Type:3,Dummy:false,BlocksRoom:true}
++            &&input.Report?.Owner==actor.Uid&&LocalRaidSharedSourceServices.SharedBoss(run).Actor==target)
++        {
++            long now=_runtimeServices!.Time.GetTimestamp();
++            if(run.PendingIsysDeath is {} prior&&prior.Input.Fence==input.Fence&&prior.Reporter==actor
++                &&prior.Life==member.DeathCycle&&now>=prior.Tick&&now-prior.Tick<=runtime.Origin.TimestampFrequency)
++                return RuntimeEffect(state,null,LocalRaidSharedRuntimeStatus.DeathReplay,runtime,run,actor:actor);
++            var waiting=run with {PendingIsysDeath=(actor,member.DeathCycle,now,input)};
++            return PublishRuntime(state,runtime with {Runs=runtime.Runs.SetItem(run.PartyId,waiting)},
++                LocalRaidSharedRuntimeStatus.IsysDeathPending,waiting,actor);
++        }
++        var dead=run with {DeadActors=run.DeadActors.Add(target),PendingIsysDeath=null};
+         bool clear=!LocalRaidOzmaModeRules.IsNormalAreaDungeon(runtime.Reservation.Program,dead)
+             &&DeathClearsBossRoom(dead,run.Room.Monsters[ordinal]);
+         dead=dead with {Cleared=clear,ClearedAtTick=clear?run.ClearedAtTick??_runtimeServices!.Time.GetTimestamp():run.ClearedAtTick,
+@@ -1224,6 +1255,18 @@
+         if(!AllLoaded(run)||member.Life!=LocalRaidSharedMemberLife.Ready||!RuntimeQualified(state,actor,runtime))
+             throw RuntimeBad("Source threshold requires its living actual Ready member");
+         var planned=PlanRuntime(runtime,LocalRaidSharedRuntimeEventKind.SourceSymbol,run,run,actor,symbol:symbol);
++        // Re-enter the normal validated death path only after the source VM accepts zero HP.
++        // The original reporter, run, room, phase and life must still match within one second.
++        if(symbol is {Key:212,Value:0,Mode:0}&&planned.Stage.Scope is {RaidType:3,StageIndex:1}
++            &&planned.Phase==LocalRaidSharedRuntimePhase.Running&&!planned.Stage.Cleared
++            &&planned.Stage.Symbols.GetValueOrDefault(212,-1)==0
++            &&planned.Runs.GetValueOrDefault(run.PartyId) is {Occupies:true,Cleared:false} current
++            &&current.PendingIsysDeath is {} pending&&pending.Input.Fence==symbol.Fence
++            &&pending.Reporter==actor&&pending.Life==member.DeathCycle&&current.RunId==symbol.Fence.RunId
++            &&current.RoomGeneration==symbol.Fence.RoomGeneration&&current.Members.Contains(member)
++            &&planned.Stage.Scope.PhaseGeneration==symbol.Fence.PhaseGeneration
++            &&_runtimeServices!.Time.GetTimestamp()-pending.Tick is >=0 and var age&&age<=planned.Origin.TimestampFrequency)
++            return RuntimeMonsterDeath(state,planned,current,actor,pending.Input,member);
+         return PublishRuntime(state,planned,LocalRaidSharedRuntimeStatus.SourceSymbolApplied,run,actor);
+     }
+     private CommandEffect RuntimePlayerDeath(LocalRaidRecruitingState state,LocalRaidSharedRuntime runtime,LocalRaidSharedRun run,
+@@ -1275,7 +1318,9 @@
+         }
+         if(!run.Cleared&&!runtime.Stage.Cleared&&run.Members.Any(member=>member.Identity==actor&&member.Life==LocalRaidSharedMemberLife.Dead))
+         {
+-            bool soloRetreat=confirmedRetreat&&run is {Entered:true,Prepared:{RaidType:6,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide or LocalRaidMode.Hard}
++            bool soloRetreat=confirmedRetreat&&run is {Entered:true,Prepared:{RaidType:0 or 1,Mode:LocalRaidMode.Normal}
++                or {RaidType:2 or 3,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide}
++                or {RaidType:6,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide or LocalRaidMode.Hard}
+                 or {RaidType:7,Mode:LocalRaidMode.Normal}}
+                 &&run.Members.All(member=>member.Identity==actor||member.Life==LocalRaidSharedMemberLife.Exited);
+             if(!soloRetreat)throw RuntimeBad("A fallen member remains with the battle party until its collective return");
+@@ -1307,10 +1352,11 @@
+         bool allRetired=currentRaid is not null
+             ?currentRaid.Members.All(member=>retiredBindings.Contains(member.Identity))
+             :runtime.Reservation.Raid.Members.All(member=>retiredBindings.Contains(member.Identity));
+-        // An admitted Siroco or Ozma attempt (Normal, Guide or Hard) must reach the existing durable
++        // An admitted Anton, Siroco or Ozma attempt (Normal, Guide or Hard) must reach the existing durable
+         // failure close before the runtime can be discarded so attempt state closes and retry tickets are preserved.
+         bool closeAttempt=!retirement&&runtime.Phase==LocalRaidSharedRuntimePhase.Running
+-            &&currentRaid is {RaidType:6,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide or LocalRaidMode.Hard}
++            &&currentRaid is {RaidType:0,Mode:LocalRaidMode.Normal}
++                or {RaidType:6,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide or LocalRaidMode.Hard}
+                 or {RaidType:7,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide};
+         if(!closeAttempt&&runtime.Phase!=LocalRaidSharedRuntimePhase.DebitPending
+             &&!PendingRevival(runtime)&&!PendingSettlement(runtime)&&allRetired)
+--- a/src/Serve100.Game/LocalRaidSharedPlayerProjection.cs
++++ b/src/Serve100.Game/LocalRaidSharedPlayerProjection.cs
+@@ -275,8 +275,8 @@
+             }
+             var point=shared.Runtime?.Phase==LocalRaidSharedRuntimePhase.Running
+                 ?shared.Runtime.OpenPreyDeck
+-                    ??(returning.Stage.Scope.RaidType==2&&returning.Mechanics.FiendwarDomain is {} fwDom
+-                        ?ResolveFiendwarReturnPoint(returning,shared.Run??returning.Runs.Values.FirstOrDefault(r=>r.RunId==oldRun.RunId),fwDom,identity.Uid)
++                    ??(shared.Runtime.Stage.Scope.RaidType==2&&shared.Runtime.Mechanics.FiendwarDomain is {} fwDom
++                        ?ResolveFiendwarReturnPoint(shared.Runtime,shared.Run??returning.Runs.Values.FirstOrDefault(r=>r.RunId==oldRun.RunId),fwDom,identity.Uid)
+                         :returning.Reservation.Lobby.WaitingPoint)
+                 :returning.Reservation.Lobby.RecruitingPoint;
+             changes.Add(channel with {Position=point,LastTransition=null});
+--- a/src/Serve100.Game/LocalRaidSharedRuntime.Contracts.cs
++++ b/src/Serve100.Game/LocalRaidSharedRuntime.Contracts.cs
+@@ -8,7 +8,7 @@
+     Entered,EntryReplay,Loaded,LoadReplay,Moved,MoveReplay,MonsterDied,DeathReplay,PlayerDied,Returned,ReturnReplay,
+     Retired,RetireReplay,ClockAdvanced,ClockSkipped,SourceSymbolApplied,Read,Rejected,RevivalReserved,RevivalReservationReplay,
+     RevivalReplay,Revived,RevivalAborted,RewardSettled,RewardReplay,AttemptClosed,AttemptCloseReplay,
+-    Rejoined,RejoinReplay,PhaseBreakSkipped,PreyTargetUpdated,PreyTargetReplay,FiendwarAreaMoved,FiendwarAreaMoveReplay }
++    Rejoined,RejoinReplay,PhaseBreakSkipped,PreyTargetUpdated,PreyTargetReplay,FiendwarAreaMoved,FiendwarAreaMoveReplay,IsysDeathPending }
+ public enum LocalRaidSharedRuntimeEventKind { Activation,Enter,MapEntered,MonsterDeath,Clear,PlayerDeath,Return,Retire,Clock,SourceSymbol,Revival,PersonalScene,SirocoTerminal,MemberLoaded,MemberDisconnected,MemberRejoined,PhaseBreakSkipped,FiendwarMoveArea }
+ public sealed record LocalRaidDisconnectedMember(LocalPlayerIdentity LastIdentity,ushort Uid,byte GroupNumber,byte PreySlotCode,
+     long DisconnectedAtTick,long DeadlineTick,DateTimeOffset DisconnectedAtUtc,DateTimeOffset DeadlineUtc);
+@@ -21,7 +21,7 @@
+     // Supplied by the actual player GameSession dispatcher, never decoded from wire bytes.
+     public long DispatchOrdinal {get;init;}
+ }
+-public sealed record LocalRaidSharedSelectInput(Guid RaidId,long RuntimeGeneration,uint Dungeon,ushort Sequence):LocalRaidSharedRuntimeInput;
++public sealed record LocalRaidSharedSelectInput(Guid RaidId,long RuntimeGeneration,uint Dungeon,ushort Sequence):LocalRaidSharedRuntimeInput { public bool FiendwarAreaEntry {get;init;} }
+ public sealed record LocalRaidSharedPreyTargetInput(Guid RaidId,long RuntimeGeneration,uint Action,uint PartySlot,uint AreaKey,ushort Sequence):LocalRaidSharedRuntimeInput;
+ public sealed record LocalRaidSharedFiendwarMoveAreaInput(Guid RaidId,long RuntimeGeneration,int ToArea,ushort Sequence):LocalRaidSharedRuntimeInput;
+ public sealed record LocalRaidSharedEnterInput(LocalRaidSharedRunFence Fence,ushort Sequence):LocalRaidSharedRuntimeInput;
+@@ -67,6 +67,8 @@
+     public LocalRaidSharedSirocoTerminalWitness? SourceQualifiedTerminal {get;init;}
+     [System.Text.Json.Serialization.JsonIgnore]
+     public LocalRaidSharedPendingSirocoTerminal? PendingSirocoTerminal {get;init;}
++    [System.Text.Json.Serialization.JsonIgnore]
++    internal (LocalPlayerIdentity Reporter,uint Life,long Tick,LocalRaidSharedMonsterDeathInput Input)? PendingIsysDeath {get;init;}
+     [System.Text.Json.Serialization.JsonIgnore]
+     public ImmutableDictionary<ushort,LocalChannelState> EnteredScenes {get;init;}=ImmutableDictionary<ushort,LocalChannelState>.Empty;
+     public LocalRaidSharedRevivalBudget? RevivalBudget {get;init;}
+--- a/src/Serve100.Game/LocalRaidSharedSource.Facts.cs
++++ b/src/Serve100.Game/LocalRaidSharedSource.Facts.cs
+@@ -71,6 +71,19 @@
+                 if(context.BeforeRun is not {Entered:true} old||old.Cleared||run is {AreaTransition:true})return [];
+                 // A partial member retirement does not manufacture a whole-party GIVEUP.
+                 if(run is not null&&run.Members.Any(member=>member.Life!=LocalRaidSharedMemberLife.Exited))return [];
++                // R16 opens the storage room only on entering a throne boss map. A lone
++                // party can leave to fight there within the original detonation window.
++                // Death, retirement and multi-party GIVEUP retain the source reset.
++                if(Spring95.Enabled&&context.Stage.Scope is {RaidType:1,StageIndex:1}
++                    &&context.Kind==LocalRaidSharedRuntimeEventKind.Return&&context.Program.Mode==LocalRaidMode.Normal
++                    &&context.Runtime?.Reservation.Parties.Length==1
++                    &&old.Members.Any(m=>m.Identity==context.Member&&m.Life==LocalRaidSharedMemberLife.Ready)
++                    &&(old.Prepared.Dungeon,old.Room.MapId) is (5061,55845) or (5062,55846)
++                    &&context.Stage.Dungeons.TryGetValue(new(5066),out var storage)&&storage==StageDungeonState.Open
++                    &&context.Stage.Symbols.GetValueOrDefault(139)==1
++                    &&context.Stage.Timers.TryGetValue(new(StageTimerFamily.Ordinary,1,5066),out var countdown)
++                    &&context.Tick<countdown.DueTick)
++                    return [new StageClockFact()];
+                 if(context.Stage.Scope.RaidType==2&&!context.Stage.Dungeons.ContainsKey(new(checked((int)old.Prepared.Dungeon))))
+                 {
+                     var fwArea=context.Mechanics.FiendwarDomain is {} fwDom
+--- a/src/Serve100.Game/LocalRaidSharedSourceServices.cs
++++ b/src/Serve100.Game/LocalRaidSharedSourceServices.cs
+@@ -270,6 +270,22 @@
+                     }
+                     break;
+                 case StageDungeonStateChangedRequest dgnState:
++                    // Hiding a cleared energy room writes 0 over 0, so no symbol delta
++                    // resets the barrier snapshot inherited by the next map.
++                    if(plan.Scope is {RaidType:1,StageIndex:1}&&dgnState.After==StageDungeonState.Hidden
++                        &&mechanics.LukeDomain is {} luke)
++                    {
++                        if(dgnState.Dungeon.Value==5063&&luke.LightBarrierBroken113)
++                        {
++                            mechanics=mechanics with {LukeDomain=luke with {LightBarrierBroken113=false}};
++                            Native(LukeDomainPlanner.LightBarrier113,1,0,true);
++                        }
++                        if(dgnState.Dungeon.Value==5066&&luke.DarkBarrierBroken114)
++                        {
++                            mechanics=mechanics with {LukeDomain=luke with {DarkBarrierBroken114=false}};
++                            Native(LukeDomainPlanner.DarkBarrier114,1,0,true);
++                        }
++                    }
+                     if(plan.Scope.RaidType is 0 or 1&&dgnState.After==StageDungeonState.Hidden)hiddenDungeons.Add((uint)dgnState.Dungeon.Value);
+                     break;
+                 case LocalRaidSirocoSharedHpEffect shared:
+@@ -311,6 +327,11 @@
+             runs=runs.SetItem(liveLukeEnter.PartyId,liveLukeEnter with {Source=old with {Version=checked(old.Version+1),
+                 NativeSymbols=old.NativeSymbols.SetItem(113,val113).SetItem(114,val114)}});
+         }
++        // C654 may echo an earlier room. Only the energy room lifecycle can
++        // change these two raid-wide flags, including when a timer just fired.
++        if(plan.Scope is {RaidType:1,StageIndex:1}&&mechanics.LukeDomain is {} barriers
++            &&bonusNative is {Key:113 or 114} echo)
++            bonusNative=(echo.Key,(echo.Key==113?barriers.LightBarrierBroken113:barriers.DarkBarrierBroken114)?1:0);
+         if(bonusNative is { } nativeBonus)
+             Native(new StageSymbol(nativeBonus.Key,$"NATIVE_{nativeBonus.Key}"),runs.Values.Where(r=>r.Occupies).Select(r=>r.Source?.NativeSymbols.GetValueOrDefault(nativeBonus.Key)??0).FirstOrDefault(),nativeBonus.Value,true);
+         if(plan.Scope.RaidType is 0 or 1&&!nextStage.Cleared)
+@@ -364,6 +385,24 @@
+                         var applied=RunFiendwarFact(context,nextStage,mechanics,runs,effects,new StageOwnerSymbolValue(Symbol(context.Program,symKey),symVal));
+                         nextStage=applied.Stage;mechanics=applied.Mechanics;runs=applied.Runs;fwDom=mechanics.FiendwarDomain??fwDom;
+                         if(applied.Phase==LocalRaidSharedRuntimePhase.Ended||nextStage.Cleared)return applied with {Effects=effects.ToImmutable()};
++                    }
++                }
++                // Fiend War's native rules signal Rosen readiness with two symbols, without
++                // an explicit dungeon-open instruction. Publish both through the stage owner.
++                if(context.Program.Mode==LocalRaidMode.Normal
++                    &&FiendwarDomainPlanner.ParseAreaKind(clearArea) is FiendwarAreaKind.TopCommand or FiendwarAreaKind.MidCommand or FiendwarAreaKind.BotCommand
++                    &&nextStage.Symbols.GetValueOrDefault(86)==0&&nextStage.Symbols.GetValueOrDefault(87)==0
++                    &&nextStage.Symbols.GetValueOrDefault(88)==0&&nextStage.Symbols.GetValueOrDefault(92)==1
++                    &&nextStage.Symbols.GetValueOrDefault(93)==1)
++                {
++                    var phase=context.Program.Stages.Single(s=>s.WireIndex==nextStage.Scope.StageIndex);
++                    foreach(var area in phase.Areas.Where(FiendwarDomainPlanner.IsBossArea))
++                    {
++                        var id=new StageDungeonId(area.DungeonId);
++                        if(!nextStage.Dungeons.TryGetValue(id,out var current)||current!=StageDungeonState.Hidden)continue;
++                        var opened=RunFiendwarFact(context,nextStage,mechanics,runs,effects,new StageOwnerDungeonState(id,StageDungeonState.Open));
++                        nextStage=opened.Stage;mechanics=opened.Mechanics;runs=opened.Runs;fwDom=mechanics.FiendwarDomain??fwDom;
++                        if(opened.Phase==LocalRaidSharedRuntimePhase.Ended||nextStage.Cleared)return opened with {Effects=effects.ToImmutable()};
+                     }
+                 }
+                 if(context.Program.Mode==LocalRaidMode.Normal&&FiendwarDomainPlanner.IsBossArea(clearArea)&&!nextStage.Cleared)
+--- a/src/Serve100.Game/LocalRaids.cs
++++ b/src/Serve100.Game/LocalRaids.cs
+@@ -84,6 +84,7 @@
+     }
+     public static bool Eligible(LocalCharacter character,LocalRaidLobbyDefinition rules,bool relaxedClient110=false)=>character.Gameplay.Initialized
+         && (!Spring95.Enabled || rules.RaidType is not (6 or 7))
++        && (!Spring95.Enabled || rules.RaidType!=0 || character.Level>=AntonProgress.SpringMinimumLevel)
+         &&(rules.RaidType==0 || relaxedClient110
+             ? !LocalTutorialRules.Pending(character)&&character.Level>=1
+             : character.Level>=rules.MinimumLevel&&character.Level<=LocalProgressionRules.MaximumLevel
+--- a/src/Serve100.Game/Spring95.cs
++++ b/src/Serve100.Game/Spring95.cs
+@@ -4,6 +4,14 @@
+ public static class Spring95
+ {
+     public const byte Cap = 95;
++    // Load once after the host selects Spring95. Keep legacy receipt decoding on rollback.
++    public const byte TestEntries = 99;
++    public static bool TestEntryLimits { get; } = AppContext.TryGetSwitch("Serve100.Spring95", out bool live) && live
++        && Environment.GetEnvironmentVariable("SPRING95_ENTRY_LIMIT") == "99";
++    public static byte EntryLimit(byte normal) => TestEntryLimits ? TestEntries : normal;
++    public static bool RaidEntryExhausted(long daily, long weekly, int normalDay, uint normalWeek, bool unlimited) =>
++        TestEntryLimits ? daily >= TestEntries || weekly >= TestEntries :
++        !unlimited && (daily >= normalDay || weekly >= normalWeek);
+     public static bool Enabled { get; } = AppContext.TryGetSwitch("Serve100.Spring95", out bool enabled) && enabled;
+ 
+     public static bool ClosedTown(ushort town, ushort area) => Enabled
+--- a/src/Serve100.Game/Spring95Upgrade.cs
++++ b/src/Serve100.Game/Spring95Upgrade.cs
+@@ -5,7 +5,7 @@
+ 
+ public sealed partial class LocalClient110RecipeEnchantExecutor
+ {
+-    // All reviewed R16 recipes are deterministic. A rejected request never produces a write.
++    // Rejected requests never draw against a different or ambiguous base.
+     private static LocalItemAsset UniqueBase(LocalClient110RecipeDefinition design, ImmutableArray<LocalItemAsset> rows,DateTimeOffset now)
+     {
+         var expected=design.SpringBase!;
+--- /dev/null
++++ b/src/Serve100.Game/SpringRecipePity.cs
+@@ -0,0 +1,117 @@
++using System.Collections.Immutable;
++using System.Globalization;
++using System.Text.Json.Serialization;
++
++namespace Serve100.Game;
++
++public sealed partial record LocalGameplayProfile
++{
++    // A scalar preserves value equality during snapshot / transaction revalidation.
++    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
++    public string? SpringRecipeFailures {get;init;}
++}
++
++public sealed record SpringRecipeRule(uint Design, string Stage, uint Base, uint Product,
++    ImmutableArray<(uint Id,uint Count)> Costs, int First, int Second)
++{
++    public int Rate(int failures) => failures switch
++    {
++        0 => First, 1 => Second, 2 => 100, _ => throw new InvalidDataException("Invalid recipe counter")
++    };
++}
++
++public static class SpringRecipeRules
++{
++    private static readonly Lazy<ImmutableDictionary<(uint,uint),SpringRecipeRule>> Rules =
++        new(()=>Load(Path.Combine(AppContext.BaseDirectory,"spring95-recipes.rules")));
++    public static IEnumerable<SpringRecipeRule> All => Rules.Value.Values;
++    public static SpringRecipeRule Get(uint design,uint gear) =>
++        Rules.Value.GetValueOrDefault((design,gear)) ?? throw new InvalidDataException("Recipe pair is not approved");
++    public static string? Stage(uint id) => id switch
++    {
++        >=490007857 and <=490007874 => "C",
++        >=10306618 and <=10306620 or 490010268 or 490010269 or >=490010327 and <=490010331 => "D",
++        >=10317209 and <=10317233 => "E1",
++        >=10317153 and <=10317207 or 10340393 or 10341711 => "E2",
++        _ => null
++    };
++    private static ImmutableDictionary<(uint,uint),SpringRecipeRule> Load(string path)
++    {
++        var table=ImmutableDictionary.CreateBuilder<(uint,uint),SpringRecipeRule>();
++        var rates=new Dictionary<string,(int,int)>();
++        static uint Number(string s)=>uint.TryParse(s,NumberStyles.None,CultureInfo.InvariantCulture,out var n)
++            ? n : throw new InvalidDataException("Bad recipe number");
++        foreach(string line in File.ReadLines(path))
++        {
++            if(string.IsNullOrWhiteSpace(line)||line.TrimStart().StartsWith('#'))continue;
++            var f=line.Split(' ',StringSplitOptions.RemoveEmptyEntries);
++            if(f.Length==4 && f[0] is "C" or "D" or "E1" or "E2")
++            {
++                int a=checked((int)Number(f[1])), b=checked((int)Number(f[2]));
++                if(a<1||a>=b||b>=100||f[3]!="100"||!rates.TryAdd(f[0],(a,b)))
++                    throw new InvalidDataException("Invalid recipe rate steps");
++                continue;
++            }
++            if(f.Length<5||Stage(Number(f[0]))!=f[1]||!rates.TryGetValue(f[1],out var rate))
++                throw new InvalidDataException("Unexpected recipe stage");
++            uint id=Number(f[0]), gear=Number(f[2]), product=Number(f[3]);
++            var costs=f.Skip(4).Select(x=>x.Split(':')).Select(x=>x.Length==2?(Id:Number(x[0]),Count:Number(x[1])):
++                throw new InvalidDataException("Malformed recipe cost")).ToImmutableArray();
++            if((gear==0)!=(f[1] is "E1" or "E2")||product==0||product==gear||costs.Any(c=>c.Count==0||c.Id==0||c.Id==gear||c.Id==id||c.Id==product)
++                ||costs.DistinctBy(c=>c.Id).Count()!=costs.Length||table.ContainsKey((id,gear)))
++                throw new InvalidDataException("Ambiguous recipe costs or base");
++            table.Add((id,gear),new(id,f[1],gear,product,costs,rate.Item1,rate.Item2));
++        }
++        if(table.Count!=289||table.Values.Select(r=>r.Design).Distinct().Count()!=110)
++            throw new InvalidDataException("Incomplete Spring95 recipe script");
++        return table.ToImmutable();
++    }
++}
++
++public sealed record SpringRecipeResult(LocalCharacter Character,bool Failed,int Chance,int NextChance);
++
++public sealed partial class LocalClient110RecipeEnchantExecutor
++{
++    public static SpringRecipeResult ResolvePity(LocalAccountSnapshot account,LocalAssetsSnapshot before,
++        LocalClient110RecipeCommand request,DateTimeOffset now)
++    {
++        var d=request.Definition;
++        var character=account.Selected!;
++        if(!Spring95.Enabled || d.SpringStage!=6||request.Draw is <0 or >=10000)
++            throw new InvalidDataException("Missing server recipe draw");
++        var rule=SpringRecipeRules.Get(d.TemplateId,d.SpringBase?.TemplateId??0);
++        if(rule.Product!=d.Product.TemplateId||!rule.Costs.SequenceEqual(d.Materials))
++            throw new InvalidDataException("Unexpected recipe result or cost");
++        var instance=d.SpringBase is null?Guid.Empty:UniqueBase(d,LocalItemRules.All(before),now).InstanceId;
++        // No equipment is consumed on material-only designs. Their target ID is their identity.
++        string key=FormattableString.Invariant($"{rule.Stage}/{instance:N}/{rule.Product}");
++        var counters=new SortedDictionary<string,int>(StringComparer.Ordinal);
++        if(character.Gameplay.SpringRecipeFailures is {} data)
++        {
++            foreach(var pair in data.Split(';'))
++            {
++                var p=pair.Split('=');
++                if(p.Length!=2||p[1] is not ("1" or "2")||!counters.TryAdd(p[0],p[1][0]-'0'))
++                    throw new InvalidDataException("Invalid saved recipe progress");
++            }
++        }
++        int attempts=counters.GetValueOrDefault(key);
++        int chance=rule.Rate(attempts);
++        bool failed=request.Draw>=chance*100;
++        if(failed)counters[key]=attempts+1;
++        else if(instance!=Guid.Empty)
++        {
++            // The consumed item no longer exists. Leave every other instance untouched.
++            foreach(var old in counters.Keys.Where(x=>x.Contains("/"+instance.ToString("N")+"/",StringComparison.Ordinal)).ToArray())
++                counters.Remove(old);
++        }
++        else counters.Remove(key);
++        var saved=counters.Count==0?null:string.Join(';',counters.Select(x=>x.Key+"="+(x.Value==1?"1":"2")));
++        var next=character with {Gameplay=character.Gameplay with { SpringRecipeFailures=saved }};
++        return new(next,failed,chance,rule.Rate(failed?attempts+1:0));
++    }
++
++    public static LocalCharacter WorkshopCharacter(LocalAccountSnapshot account,LocalAssetsSnapshot before,LocalClient110WorkshopPlan plan)
++        => plan.Request is LocalClient110RecipeCommand {Definition.SpringStage:6} r
++            ? ResolvePity(account,before,r,plan.Time).Character : account.Selected!;
++}
+--- a/src/Serve100.Game/StageRuntimeKernel.cs
++++ b/src/Serve100.Game/StageRuntimeKernel.cs
+@@ -443,6 +443,9 @@
+                         if(program.RaidType==0&&a.State==StageDungeonState.Open&&dungeons.TryGetValue(a.Dungeon,out var curDgnState)&&curDgnState==StageDungeonState.Open
+                             &&stage.Dungeons.SingleOrDefault(d=>d.Id==a.Dungeon)?.HpBinding is {} resetHp&&Read(resetHp.Symbol)!=resetHp.InitialValueRaw)
+                             SymbolChanged(resetHp.Symbol,resetHp.InitialValueRaw);
++                        // Anton resets and the volcano clear hide side rooms permanently for this cycle.
++                        if(program.RaidType==0&&a.State==StageDungeonState.Hidden)
++                            deferred.RemoveAll(p=>p.Dungeon==a.Dungeon&&p.State==StageDungeonState.Open);
+                         StateChanged(a.Dungeon,a.State);break;
+                     case StageReserveDungeonState a:
+                         if(deferred.Count>=limits.MaximumDeferredStates)throw Fail("DeferredLimit","Deferred state capacity exceeded.");
+--- a/src/Serve100.Host/Client110GameplayRoutes.cs
++++ b/src/Serve100.Host/Client110GameplayRoutes.cs
+@@ -402,6 +402,11 @@
+         builder.AddRangeUnique(
+             Client110SocialModule.CommandRoutes(gmBridge110, parties110, guilds110, prepareGmItem110, bakalCoordinator110, raids110),
+             "Client110Social");
++        if(Spring95.Enabled&&services.GetService<LocalClient110WorkshopCatalog>() is {} pityCatalog)
++        {
++            _=SpringRecipeRules.All.Count();
++            builder.Wrap(RouteTableBuilder.GameKey(Client110SocialPackets.ChatOpcode),inner=>new SpringRecipeChat(inner,pityCatalog));
++        }
+         builder.AddRangeUnique(LocalUniqueAvatarActionModule.Routes(), "Client110UniqueAvatarAction");
+         builder.WrapManyGame([19,1786],
+             inner => Client110SocialModule.WrapAvatarAppearance(inner, parties110, bakalCoordinator110, raids110));
+--- a/src/Serve100.Host/Client110RecipeEnchantModule.cs
++++ b/src/Serve100.Host/Client110RecipeEnchantModule.cs
+@@ -51,7 +51,8 @@
+                     var source = Find(0, req.Slot);
+                     var definition = await Task.Run(() => catalog.ReadRecipe(source.Template.TemplateId), token);
+                     command = new LocalClient110RecipeCommand(packet.Sequence, req.Slot, req.Count, source, definition,
+-                        (uint)System.Security.Cryptography.RandomNumberGenerator.GetInt32(1, 999999999));
++                        (uint)System.Security.Cryptography.RandomNumberGenerator.GetInt32(1, 999999999))
++                        { Draw=definition.SpringStage==6?System.Security.Cryptography.RandomNumberGenerator.GetInt32(10000):-1 };
+                 }
+                 else
+                 {
+@@ -82,6 +83,15 @@
+ 
+             if (recipe)
+             {
++                if(outcome.RecipeResult is {Failed:true} miss)
++                {
++                    // No product was granted. Close the native dialog, then reconcile the absolute bag.
++                    await Reply(Client110RecipeEnchantPackets.Rejected(4));
++                    await Client110FestivalItemsModule.SendOrdinaryBag188Async(context,packet.Sequence,saved,token);
++                    await Client110FestivalItemsModule.SendNoticeAsync(context,LocalServerNoticePackets.Opcode,packet.Sequence,
++                        LocalServerNoticePackets.Announcement($"制作失败，仅扣材料，图纸和原装备保留。下次成功率 {miss.NextChance}%。"),token);
++                    return new("SpringRecipeMiss",$"rate={miss.Chance}; next={miss.NextChance}");
++                }
+                 var existing = LocalItemRules.All(before!).Where(row => row.Template.TemplateId == outcome.ProductId)
+                     .ToDictionary(row => row.InstanceId, row => row.Count);
+                 var products = LocalItemRules.All(saved).Where(row => row.Location == 0
+--- a/src/Serve100.Host/Client110WeeklyDungeonModule.cs
++++ b/src/Serve100.Host/Client110WeeklyDungeonModule.cs
+@@ -12,7 +12,7 @@
+ /// </summary>
+ public static class Client110WeeklyDungeonModule
+ {
+-    private static readonly LocalOperationHopeQuota OperationHopeQuota = new(3, 6, DayOfWeek.Thursday);
++    private static readonly LocalOperationHopeQuota OperationHopeQuota = new(Spring95.EntryLimit(3), Spring95.EntryLimit(6), DayOfWeek.Thursday);
+ 
+     private static readonly int[] Level100Types =
+     [
+--- a/src/Serve100.Host/LocalDeathLifecycle.cs
++++ b/src/Serve100.Host/LocalDeathLifecycle.cs
+@@ -113,8 +113,8 @@
+                     finally{projectionGate.Release();}
+                 }
+                 await LocalCrystalCycleModule.AdvanceAsync(context,_time,token);
+-                if(!context.Client110Bridge&&evildomWar is not null&&await evildomWar.TickAsync(context,token))continue;
+-                if(!context.Client110Bridge&&evildomChallenge is not null&&await evildomChallenge.TickAsync(context,token))continue;
++                if((!context.Client110Bridge||Spring95.Enabled&&context.ChannelId==54)&&evildomWar is not null&&await evildomWar.TickAsync(context,token))continue;
++                if((!context.Client110Bridge||Spring95.Enabled&&context.ChannelId==66)&&evildomChallenge is not null&&await evildomChallenge.TickAsync(context,token))continue;
+                 if(raids is not null)await raids.TickAsync(context,token);
+                 var snapshot=context.Session.Snapshot;
+                 if(context.Client110Bridge&&snapshot.Get<LocalDungeonState>() is
+--- a/src/Serve100.Host/LocalEvildomChallengeHost.cs
++++ b/src/Serve100.Host/LocalEvildomChallengeHost.cs
+@@ -94,11 +94,13 @@
+             if(member.Outcome is LocalDungeonOutcome scene)
+             {
+                 var packet=(request??throw new ProtocolException("CN scene lost native request")) with {Sequence=sequence};
+-                if(scene.Result==LocalDungeonStatus.EntryStarted)await LocalDungeonFlow.SendSharedEntryAsync(scene,capture,sequence,sender,token);
++                if(recipient.Client110Bridge)
++                    await LocalPartyDungeonHost.SendClient110DungeonAsync(packet,scene,capture,sequence,sender,false,result.Roster,source,token);
++                else if(scene.Result==LocalDungeonStatus.EntryStarted)await LocalDungeonFlow.SendSharedEntryAsync(scene,capture,sequence,sender,token);
+                 else await LocalDungeonFlow.SendAsync(packet,scene,capture,token);
+                 if(scene.Result==LocalDungeonStatus.Loaded&&scene.Run.DungeonCleared)
+-                    frames.Add(Frame(0,31,sequence,LocalDungeonSettlementPackets.Entry()));
+-                if(scene.Result==LocalDungeonStatus.SelectorOpened&&result.Roster is {} roster)
++                    frames.Add(Frame(0,31,sequence,recipient.Client110Bridge?Client110DungeonPackets.DungeonClearedNoticeN31():LocalDungeonSettlementPackets.Entry()));
++                if(!recipient.Client110Bridge&&scene.Result==LocalDungeonStatus.SelectorOpened&&result.Roster is {} roster)
+                 {
+                     int at=frames.FindIndex(raw=>PacketCodec.Decode(raw,TransportKind.Game,PacketDirection.ServerToClient).Opcode==27);
+                     frames.InsertRange(at,roster.Members.Select(m=>Frame(0,3,sequence,LocalDungeonPackets.State(m.Identity.Character)))
+@@ -112,11 +114,13 @@
+                 var inputRoom=source.Session.Snapshot.Get<LocalDungeonState>()?.Scene;
+                 bool sees=combat.Run.Phase==LocalDungeonPhase.Ready&&combat.Run.Scene is {} actual&&inputRoom is not null
+                     &&actual.X==inputRoom.X&&actual.Y==inputRoom.Y&&actual.MapId==inputRoom.MapId;
+-                if(sees)await LocalDungeonCombatModule.ProjectDeathAsync(combat,coordinator.Quests,capture,sequence,token,drainPending:false);
++                if(sees&&recipient.Client110Bridge)
++                    await Client110DungeonModule.ProjectCombatAsync(combat,coordinator.Quests,capture,sequence,token,drainPending:false);
++                else if(sees)await LocalDungeonCombatModule.ProjectDeathAsync(combat,coordinator.Quests,capture,sequence,token,drainPending:false);
+                 if(combat.DungeonClearCommitted)
+                 {
+-                    if(!sees&&combat.Assets is {} assets)frames.Add(Frame(0,13,sequence,LocalAssetsModule.BagPacket(assets)));
+-                    if(combat.Run.Phase==LocalDungeonPhase.Ready)frames.Add(Frame(0,31,sequence,LocalDungeonSettlementPackets.Entry()));
++                    if(!sees&&combat.Assets is {} assets)frames.Add(Frame(0,13,sequence,recipient.Client110Bridge?Client110DungeonModule.BuildBagN13(assets):LocalAssetsModule.BagPacket(assets)));
++                    if((!sees||!recipient.Client110Bridge)&&combat.Run.Phase==LocalDungeonPhase.Ready)frames.Add(Frame(0,31,sequence,recipient.Client110Bridge?Client110DungeonPackets.DungeonClearedNoticeN31():LocalDungeonSettlementPackets.Entry()));
+                 }
+             }
+             else if(member.Outcome is LocalEvildomChallengeOutcome outcome)
+@@ -131,12 +135,12 @@
+                     case "PlayResult":case "ResultReplay":
+                         frames.Add(Frame(0,34,sequence,LocalDungeonSettlementPackets.PlayResult(character.Id,outcome.Run.ClearElapsedMilliseconds,outcome.RankPoint)));
+                         frames.Add(Frame(0,37,sequence,LocalEntryModule.CharacterState(character)));
+-                        frames.Add(Frame(0,35,sequence,LocalDungeonSettlementPackets.ClearReward(0,0,0,0,member:slot)));
+-                        frames.Add(Frame(0,36,sequence,LocalEntryPackets.Fatigue(LocalEntryModule.View(character))));break;
++                        frames.Add(Frame(0,35,sequence,recipient.Client110Bridge?Client110DungeonPackets.SettlementCardsN35(0,0,0,0,member:slot):LocalDungeonSettlementPackets.ClearReward(0,0,0,0,member:slot)));
++                        frames.Add(Frame(0,36,sequence,recipient.Client110Bridge?Client110EntryPackets.Fatigue(LocalEntryModule.View(character)):LocalEntryPackets.Fatigue(LocalEntryModule.View(character))));break;
+                     case "Scroll":frames.Add(Frame(1,69,sequence,LocalDungeonSettlementPackets.Scroll()));break;
+-                    case "Layout":frames.Add(Frame(1,70,sequence,LocalDungeonSettlementPackets.CardLayout(character.Gameplay.Progression.Fatigue,slot)));
++                    case "Layout":frames.Add(Frame(1,70,sequence,recipient.Client110Bridge?Client110DungeonPackets.CardLayoutMultiSeat110([(slot,character.Gameplay.Progression.Fatigue)]):LocalDungeonSettlementPackets.CardLayout(character.Gameplay.Progression.Fatigue,slot)));
+                         frames.Add(Frame(0,261,sequence,LocalDungeonSettlementPackets.Rechallenge(true)));break;
+-                    case "FreeCard":frames.Add(Frame(1,71,sequence,LocalDungeonSettlementPackets.FreeCard(member:slot)));break;
++                    case "FreeCard":frames.Add(Frame(1,71,sequence,recipient.Client110Bridge?Client110DungeonPackets.PartyCardSnapshotAck71(true,[new(slot,true,false)]):LocalDungeonSettlementPackets.FreeCard(member:slot)));break;
+                     case "ChoicePreview":frames.Add(Frame(1,72,sequence,LocalDungeonSettlementPackets.Exit(2,outcome.ExitOption)));break;
+                     case "CardSkip":break;
+                     case "Exited":
+@@ -144,7 +148,7 @@
+                         if(outcome.Assets is {} recovered)
+                         {
+                             frames.Add(Frame(0,37,sequence,LocalEntryModule.CharacterState(character)));
+-                            frames.Add(Frame(0,13,sequence,LocalAssetsModule.BagPacket(recovered)));
++                            frames.Add(Frame(0,13,sequence,recipient.Client110Bridge?Client110DungeonModule.BuildBagN13(recovered):LocalAssetsModule.BagPacket(recovered)));
+                         }
+                         Lobby(outcome.Account,recipient,sequence,frames);break;
+                 }
+@@ -155,9 +159,11 @@
+                 {
+                     var account=life.Personal.Account;
+                     frames.Add(Frame(0,37,sequence,LocalEntryModule.CharacterState(account.Selected!)));
+-                    if(life.Personal.Assets is {} assets)frames.Add(Frame(0,13,sequence,LocalAssetsModule.BagPacket(assets)));
++                    if(life.Personal.Assets is {} assets)frames.Add(Frame(0,13,sequence,recipient.Client110Bridge?Client110DungeonModule.BuildBagN13(assets):LocalAssetsModule.BagPacket(assets)));
+                     Lobby(account,recipient,sequence,frames);
+                 }
++                else if(life.Subject&&recipient.Client110Bridge)
++                    await LocalPartyDungeonHost.SendClient110RevivalAsync(life.Personal,capture,sequence,request?.Opcode??0,token);
+                 else if(life.Subject)await LocalRevivalModule.SendAsync(life.Personal,capture,sequence,request?.Opcode??0,token);
+                 else if(life.Personal.Result is LocalRevivalStatus.Dead or LocalRevivalStatus.Revived
+                     &&recipient.Session.Snapshot.Get<LocalDungeonState>() is {Phase:LocalDungeonPhase.Ready,Scene:{} room}
+@@ -176,7 +182,12 @@
+             bool free=current?.Windows.GetValueOrDefault(source.Session.Id)?.FreeRevealed==true;
+             if(!ack)frames.AddRange(pending.Opcode switch
+             {
+-                16=>[Frame(1,16,pending.Sequence,LocalDungeonPackets.EntryRejected())],
++                15 when source.Client110Bridge=>[Frame(1,15,pending.Sequence,Client110DungeonPackets.SelectRejected(4))],
++                16=>[Frame(1,16,pending.Sequence,source.Client110Bridge?Client110DungeonPackets.EnterRejected(4):LocalDungeonPackets.EntryRejected())],
++                39 when source.Client110Bridge=>[Frame(1,39,pending.Sequence,Client110DungeonPackets.MonsterDeathRejected(4,(ushort)Client110DungeonPackets.ReadMonsterDeath(pending.Body).ActorKey))],
++                41 when source.Client110Bridge=>[Frame(1,41,pending.Sequence,Client110DungeonPackets.ReviveRejected())],
++                71 when source.Client110Bridge=>[Frame(1,71,pending.Sequence,Client110DungeonPackets.PartyCardSnapshotAck71(false,[new(slot,free,false)]))],
++                72 when source.Client110Bridge=>[Frame(1,72,pending.Sequence,Client110DungeonPackets.ExitRejected110(Client110DungeonPackets.ReadExit110(pending.Body).Option))],
+                 39=>[Frame(1,39,pending.Sequence,LocalDungeonPackets.DeathRejected(LocalDungeonPackets.ReadDeathReport(pending.Body).ActorKey))],
+                 41=>[Frame(1,41,pending.Sequence,LocalRevivalPackets.Rejected())],
+                 71=>[Frame(1,71,pending.Sequence,LocalDungeonSettlementPackets.PaidCardRejected(free,slot))],
+@@ -195,7 +206,7 @@
+         var point=recipient.Session.Snapshot.Get<LocalChannelState>()?.Position;
+         if(point is not {Town:124,Area:2})return;
+         var actor=LocalEntryModule.View(account.Selected!) with {Town=124,Area=2,X=point.X,Y=point.Y,Direction=point.Direction,AreaState=0};
+-        frames.Add(Frame(0,23,sequence,LocalEntryPackets.Area(actor)));frames.Add(Frame(0,24,sequence,LocalEntryPackets.Town(actor)));
++        frames.Add(Frame(0,23,sequence,recipient.Client110Bridge?Client110EntryPackets.Area(actor):LocalEntryPackets.Area(actor)));frames.Add(Frame(0,24,sequence,recipient.Client110Bridge?Client110EntryPackets.Town(actor):LocalEntryPackets.Town(actor)));
+     }
+     private static void Queue(RouteContext recipient,IReadOnlyList<byte[]> frames,Func<bool> guard)
+     {
+@@ -211,19 +222,19 @@
+             case 15:if(packet.Body.Length!=4)throw new ProtocolException("CN native selector requires its complete U32 dungeon");return new LocalDungeonSelectCommand(LocalDungeonPackets.ReadSelector(packet.Body));
+             case 16:var enter=RequestParser.Enter(packet.Body);return new LocalDungeonEnterCommand(enter.Dungeon,client110Bridge?Client110DungeonModule.SupportedOptions110(enter):LocalDungeonPackets.SupportedOptions(enter),enter.QuestHint){Difficulty=enter.Difficulty,ChallengeStage=enter.Field5};
+             case 37:LocalDungeonPackets.ReadLoaded(packet.Body);return new LocalDungeonLoadedCommand();
+-            case 39:var death=LocalDungeonPackets.ReadDeathReport(packet.Body);return new LocalDungeonDeathCommand(death.ActorKey,death.ReportedOwnerKey,death.CompleteBody);
+-            case 40:var player=LocalRevivalPackets.ReadDeath(packet.Body);return new LocalPlayerDeathCommand(player.X,player.Y,player.Related);
++            case 39:if(client110Bridge)return LocalEvildomWarHost.BridgeDeath(packet.Body);var death=LocalDungeonPackets.ReadDeathReport(packet.Body);return new LocalDungeonDeathCommand(death.ActorKey,death.ReportedOwnerKey,death.CompleteBody);
++            case 40:if(client110Bridge)return LocalEvildomWarHost.BridgePlayerDeath(packet.Body);var player=LocalRevivalPackets.ReadDeath(packet.Body);return new LocalPlayerDeathCommand(player.X,player.Y,player.Related);
+             case 41:return new LocalCoinRevivalCommand(LocalRevivalPackets.ReadRevive(packet.Body));
+             case 42:LocalEntryPackets.ReadEmptyRequest(packet.Body);return new LocalDungeonReturnCommand();
+-            case 45:var move=LocalDungeonPackets.ReadMove(packet.Body);return new LocalDungeonMoveCommand(move.X,move.Y){Layer=move.Layer,Sequence=packet.Sequence};
++            case 45:if(client110Bridge)return PartyDungeonWire.Client110.Move(packet);var move=LocalDungeonPackets.ReadMove(packet.Body);return new LocalDungeonMoveCommand(move.X,move.Y){Layer=move.Layer,Sequence=packet.Sequence};
+             case 191:var control=LocalDungeonPackets.ReadSceneControl(packet.Body);return new LocalDungeonSceneControlCommand(control.State,control.Kind);
+             case 117:var confirm=LocalDungeonSettlementPackets.ReadBossConfirmation(packet.Body);return new LocalDungeonBossConfirmationCommand(confirm.Actor,confirm.ReportedOwnerKey,confirm.CompleteBody);
+             case 46:var result=LocalDungeonSettlementPackets.ReadPlayResult(packet.Body);return new LocalDungeonPlayResultCommand(result.RankPoint,result.CompleteBody);
+             case 69:LocalDungeonSettlementPackets.ReadEmpty(packet.Body);return new LocalDungeonCardScrollCommand();
+             case 70:LocalDungeonSettlementPackets.ReadEmpty(packet.Body);return new LocalDungeonCardLayoutCommand();
+             case 1426:LocalDungeonSettlementPackets.ReadEmpty(packet.Body);return new LocalDungeonCardSkipCommand();
+-            case 71:var card=LocalDungeonSettlementPackets.ReadMemberCard(packet.Body,member);return card.Paid?new LocalDungeonPaidCardCommand(card.Member,card.CompleteBody):new LocalDungeonFreeCardCommand(card.Member,card.Automatic,card.CompleteBody);
+-            case 72:var exit=LocalDungeonSettlementPackets.ReadExit(packet.Body);return new LocalDungeonSettlementExitCommand(exit.Action,exit.Option,exit.CompleteBody);
++            case 71:var card=client110Bridge?Client110DungeonPackets.ReadCardSelection(packet.Body,member):LocalDungeonSettlementPackets.ReadMemberCard(packet.Body,member);return card.Paid?new LocalDungeonPaidCardCommand(card.Member,card.CompleteBody):new LocalDungeonFreeCardCommand(card.Member,card.Automatic,card.CompleteBody);
++            case 72:var exit=client110Bridge?Client110DungeonPackets.ReadExit110(packet.Body):LocalDungeonSettlementPackets.ReadExit(packet.Body);return new LocalDungeonSettlementExitCommand(exit.Action,exit.Option,exit.CompleteBody);
+             case 132:LocalEntryPackets.ReadEmptyRequest(packet.Body);return new LocalDungeonSelectionReturnCommand();
+             default:return null;
+         }
+--- a/src/Serve100.Host/LocalEvildomWarHost.Rewards.cs
++++ b/src/Serve100.Host/LocalEvildomWarHost.Rewards.cs
+@@ -5,10 +5,10 @@
+ 
+ public sealed partial class LocalEvildomWarHost
+ {
+-    private static void ProjectReward(LocalEvildomWarRewardOutcome reward,LocalEvildomWarResult result,ushort sequence,List<byte[]> frames)
++    private static void ProjectReward(LocalEvildomWarRewardOutcome reward,LocalEvildomWarResult result,ushort sequence,List<byte[]> frames,bool bridge)
+     {
+         LocalAssetsRules.Validate(reward.Assets,reward.Account);
+-        frames.Add(Frame(0,13,sequence,LocalAssetsModule.BagPacket(reward.Assets)));
++        frames.Add(Frame(0,13,sequence,bridge?Client110DungeonModule.BuildBagN13(reward.Assets):LocalAssetsModule.BagPacket(reward.Assets)));
+         if(!reward.Bundle.Specials.IsEmpty)
+             foreach(var packet in LocalSpecialAssetsModule.BuildProjection(reward.Account.Selected!,reward.Assets))
+                 frames.Add(Frame(0,packet.Opcode,sequence,packet.Body));
+@@ -21,6 +21,7 @@
+                 .Select(item=>new LocalEvildomWarItemRewardView(item.Card,item.ItemId,item.Count,0)).ToArray();
+             return new LocalEvildomWarMemberRewardView(slot,items);
+         }).ToArray();
++        if(bridge)frames.Add(Frame(0,1660,sequence,[]));
+         frames.Add(Frame(0,1661,sequence,LocalEvildomWarPackets.Rewards(reward.ElapsedMilliseconds,members)));
+     }
+ }
+--- a/src/Serve100.Host/LocalEvildomWarHost.cs
++++ b/src/Serve100.Host/LocalEvildomWarHost.cs
+@@ -35,8 +35,8 @@
+             SessionCommand? command=packet.Opcode switch
+             {
+                 1644=>Start(packet.Body),1645=>MovieCompleted(packet.Body),1735=>Fail(packet.Body),15=>Select(packet.Body),16=>Enter(packet.Body,source.Client110Bridge),
+-                37=>Loaded(packet.Body),39=>Death(packet.Body),45=>Move(packet),191=>Control(packet.Body),72=>Retreat(packet.Body,captured?.Run.RunId??Guid.Empty),
+-                40=>PlayerDeath(packet.Body),41=>new LocalCoinRevivalCommand(LocalRevivalPackets.ReadRevive(packet.Body)),117=>Confirm(packet.Body),42 or 132=>Return(packet.Body),_=>null
++                37=>Loaded(packet.Body),39=>source.Client110Bridge?BridgeDeath(packet.Body):Death(packet.Body),45=>source.Client110Bridge?PartyDungeonWire.Client110.Move(packet):Move(packet),191=>Control(packet.Body),72=>Retreat(packet.Body,captured?.Run.RunId??Guid.Empty,source.Client110Bridge),
++                40=>source.Client110Bridge?BridgePlayerDeath(packet.Body):PlayerDeath(packet.Body),41=>new LocalCoinRevivalCommand(LocalRevivalPackets.ReadRevive(packet.Body)),117=>Confirm(packet.Body),42 or 132=>Return(packet.Body),_=>null
+             };
+             LocalEvildomWarResult result;
+             var current=coordinator.ForSession(source.Session.Id);
+@@ -115,17 +115,19 @@
+             var capture=recipient with {SendAsync=(bytes,_)=>{frames.Add(bytes);return ValueTask.CompletedTask;},RecordResultAsync=(_,_)=>ValueTask.CompletedTask};
+             if(sender&&request is {} generic&&RequiresAck(generic.Opcode,result.Accepted)
+                 &&(member.Outcome is LocalEvildomWarOutcome||generic.Opcode is 1644 or 1735 or 72))
+-            {frames.Add(Ack(generic,result.Accepted,member.Identity.Character));acknowledged=true;}
++            {frames.Add(Ack(generic,result.Accepted,member.Identity.Character,recipient.Client110Bridge));acknowledged=true;}
+             if(member.Outcome is LocalDungeonOutcome dungeon)
+             {
+                 var packet=request??throw new InvalidDataException("Evildom scene projection has no native request");
+                 packet=packet with {Sequence=sequence};
+-                if(dungeon.Result==LocalDungeonStatus.EntryStarted)
++                if(recipient.Client110Bridge)
++                    await LocalPartyDungeonHost.SendClient110DungeonAsync(packet,dungeon,capture,sequence,sender,false,result.Roster,source,token);
++                else if(dungeon.Result==LocalDungeonStatus.EntryStarted)
+                     await LocalDungeonFlow.SendSharedEntryAsync(dungeon,capture,sequence,sender,token);
+                 else await LocalDungeonFlow.SendAsync(packet,dungeon,capture,token);
+                 if(!sender)frames.RemoveAll(raw=>PacketCodec.Decode(raw,TransportKind.Game,PacketDirection.ServerToClient).Class==1);
+                 if(sender&&frames.Any(raw=>PacketCodec.Decode(raw,TransportKind.Game,PacketDirection.ServerToClient) is {Class:1}))acknowledged=true;
+-                if(dungeon.Result==LocalDungeonStatus.SelectorOpened&&result.Roster is {} roster)
++                if(!recipient.Client110Bridge&&dungeon.Result==LocalDungeonStatus.SelectorOpened&&result.Roster is {} roster)
+                 {
+                     int at=frames.FindIndex(raw=>PacketCodec.Decode(raw,TransportKind.Game,PacketDirection.ServerToClient).Opcode==27);
+                     if(at<0)throw new InvalidDataException("Evildom selector lost native loader preparation");
+@@ -137,16 +139,20 @@
+                     frames.Add(Frame(0,1659,sequence,Progress(entered)));
+             }
+             else if(member.Outcome is LocalDungeonCombatOutcome combat)
+-                await LocalDungeonCombatModule.ProjectDeathAsync(combat,coordinator.CombatQuests,capture,sequence,token,drainPending:false);
++                if(recipient.Client110Bridge)
++                    await Client110DungeonModule.ProjectCombatAsync(combat,coordinator.CombatQuests,capture,sequence,token,drainPending:false);
++                else await LocalDungeonCombatModule.ProjectDeathAsync(combat,coordinator.CombatQuests,capture,sequence,token,drainPending:false);
+             else if(member.Outcome is LocalEvildomWarRewardOutcome reward)
+-                ProjectReward(reward,result,sequence,frames);
++                ProjectReward(reward,result,sequence,frames,recipient.Client110Bridge);
+             else if(member.Outcome is LocalEvildomWarConfirmationOutcome confirmation)
+                 frames.Add(Frame(0,115,sequence,LocalDungeonSettlementPackets.ObjectConfirmed(confirmation.Actor)));
+             else if(member.Outcome is LocalEvildomWarLifeOutcome life)
+             {
+                 if(life.Personal.Account.OwnerGuid==recipient.Session.Id)
+                 {
+-                    await LocalRevivalModule.SendAsync(life.Personal,capture,sequence,sender?request?.Opcode??0:(ushort)0,token);
++                    if(recipient.Client110Bridge)
++                        await LocalPartyDungeonHost.SendClient110RevivalAsync(life.Personal,capture,sequence,sender?request?.Opcode??0:(ushort)0,token);
++                    else await LocalRevivalModule.SendAsync(life.Personal,capture,sequence,sender?request?.Opcode??0:(ushort)0,token);
+                     if(sender&&frames.Any(raw=>PacketCodec.Decode(raw,TransportKind.Game,PacketDirection.ServerToClient).Class==1))acknowledged=true;
+                 }
+                 else if(life.Personal.Result is LocalRevivalStatus.Dead or LocalRevivalStatus.Revived)
+@@ -154,7 +160,10 @@
+             }
+             else if(member.Outcome is LocalEvildomWarSceneClearOutcome cleared)
+             {
+-                await LocalDungeonCombatModule.ProjectDeathAsync(cleared.Combat,coordinator.CombatQuests,capture,sequence,token,drainPending:false);
++                // Type 54 progresses via N1659, not the ordinary result window.
++                if(recipient.Client110Bridge)
++                    await Client110DungeonModule.ProjectCombatAsync(cleared.Combat with {DungeonClearCommitted=false},coordinator.CombatQuests,capture,sequence,token,drainPending:false);
++                else await LocalDungeonCombatModule.ProjectDeathAsync(cleared.Combat,coordinator.CombatQuests,capture,sequence,token,drainPending:false);
+                 frames.Add(Frame(0,1659,sequence,Progress(result.Runtime??throw new InvalidDataException("Evildom scene clear lost canonical progress"))));
+                 if(cleared.ReturnToLobby)Lobby(cleared.Combat.Account,recipient,sequence,frames);
+             }
+@@ -164,7 +173,7 @@
+                 {
+                     var counts=LocalEvildomWarAdmissionRules.Read(assets,_time.GetUtcNow(),coordinator.UnlimitedChallenges);
+                     frames.Add(Frame(0,537,sequence,LocalEvildomWarPackets.Counters(5428,counts.DailyRemaining,counts.WeeklyRemaining)));
+-                    frames.Add(Frame(0,36,sequence,LocalEntryPackets.Fatigue(LocalEntryModule.View(war.Account.Selected!))));
++                    frames.Add(Frame(0,36,sequence,recipient.Client110Bridge?Client110EntryPackets.Fatigue(LocalEntryModule.View(war.Account.Selected!)):LocalEntryPackets.Fatigue(LocalEntryModule.View(war.Account.Selected!))));
+                 }
+                 if(war.Status=="Retreated")Lobby(war.Account,recipient,sequence,frames);
+                 if(result.Runtime is {} running)frames.Add(Frame(0,1659,sequence,Progress(running)));
+@@ -185,7 +194,7 @@
+         if(request is {} pending&&!acknowledged)
+         {
+             var frames=new List<byte[]>();
+-            if(RequiresAck(pending.Opcode,result.Accepted))frames.Add(Ack(pending,result.Accepted,source.Session.Snapshot.Get<LocalAccountSnapshot>()?.Selected?.Id??0));
++            if(RequiresAck(pending.Opcode,result.Accepted))frames.Add(Ack(pending,result.Accepted,source.Session.Snapshot.Get<LocalAccountSnapshot>()?.Selected?.Id??0,source.Client110Bridge));
+             if(pending.Opcode==117&&!result.Accepted)frames.Add(Frame(0,115,pending.Sequence,LocalDungeonSettlementPackets.ConfirmationRejected()));
+             if(!result.Accepted)frames.Add(Frame(0,488,pending.Sequence,LocalServerNoticePackets.Announcement(
+                 "当前无法执行魔界大战操作，请确认队伍、等候室、入场资格和场景状态。")));
+@@ -216,10 +225,15 @@
+         var point=recipient.Session.Snapshot.Get<LocalChannelState>()?.Position;
+         if(point is not {Town:67,Area:2})throw new InvalidDataException("Evildom return lacks its actual waiting-area position");
+         var actor=LocalEntryModule.View(account.Selected!) with {Town=67,Area=2,X=point.X,Y=point.Y,Direction=point.Direction,AreaState=0};
+-        frames.Add(Frame(0,23,sequence,LocalEntryPackets.Area(actor)));frames.Add(Frame(0,24,sequence,LocalEntryPackets.Town(actor)));
+-    }
+-    private static byte[] Ack(WirePacket packet,bool accepted,ushort character)=>Frame(1,packet.Opcode,packet.Sequence,packet.Opcode switch
+-    {
++        frames.Add(Frame(0,23,sequence,recipient.Client110Bridge?Client110EntryPackets.Area(actor):LocalEntryPackets.Area(actor)));frames.Add(Frame(0,24,sequence,recipient.Client110Bridge?Client110EntryPackets.Town(actor):LocalEntryPackets.Town(actor)));
++    }
++    private static byte[] Ack(WirePacket packet,bool accepted,ushort character,bool bridge)=>Frame(1,packet.Opcode,packet.Sequence,packet.Opcode switch
++    {
++        15 when bridge=>accepted?Client110DungeonPackets.SelectAccepted():Client110DungeonPackets.SelectRejected(4),
++        16 when bridge=>accepted?Client110DungeonPackets.EnterAccepted():Client110DungeonPackets.EnterRejected(4),
++        39 when bridge=>Client110DungeonPackets.MonsterDeathRejected(4,(ushort)Client110DungeonPackets.ReadMonsterDeath(packet.Body).ActorKey),
++        41 when bridge=>Client110DungeonPackets.ReviveRejected(),
++        72 when bridge&&!accepted=>Client110DungeonPackets.ExitRejected110(Client110DungeonPackets.ReadExit110(packet.Body).Option),
+         16=>accepted?LocalDungeonPackets.EntryAccepted(character):LocalDungeonPackets.EntryRejected(),
+         72=>accepted?LocalDungeonSettlementPackets.Exit(1,2):LocalDungeonSettlementPackets.ExitRejected(LocalDungeonSettlementPackets.ReadExit(packet.Body).Option),
+         1644 or 1735=>accepted?LocalOculusPackets.CommandAccepted():LocalOculusPackets.CommandRejected(4),
+@@ -251,6 +265,17 @@
+             {Difficulty=dto.Difficulty,ChallengeStage=dto.Field5};
+     }
+     private static SessionCommand Loaded(byte[] body){LocalDungeonPackets.ReadLoaded(body);return new LocalDungeonLoadedCommand();}
++    internal static LocalDungeonDeathCommand BridgeDeath(byte[] body)
++    {
++        var report=Client110DungeonPackets.ReadMonsterDeath(body);
++        var canonical=report.OpaqueTrailer.IsEmpty?report.CompleteBody.AddRange(new byte[4]):report.CompleteBody;
++        return new(report.ActorKey,report.ReportedOwnerKey,canonical);
++    }
++    internal static LocalPlayerDeathCommand BridgePlayerDeath(byte[] body)
++    {
++        var (x,y,related)=Client110DungeonPackets.ReadPlayerDeath(body);
++        return new(x,y,related);
++    }
+     private static SessionCommand Death(byte[] body)
+     {var dto=LocalDungeonPackets.ReadDeathReport(body);return new LocalDungeonDeathCommand(dto.ActorKey,dto.ReportedOwnerKey,dto.CompleteBody);}
+     private static SessionCommand PlayerDeath(byte[] body)
+@@ -261,7 +286,7 @@
+     {var dto=LocalDungeonPackets.ReadMove(packet.Body);return new LocalDungeonMoveCommand(dto.X,dto.Y){Layer=dto.Layer,Sequence=packet.Sequence};}
+     private static SessionCommand Control(byte[] body)
+     {var dto=LocalDungeonPackets.ReadSceneControl(body);return new LocalDungeonSceneControlCommand(dto.State,dto.Kind);}
+-    private static SessionCommand? Retreat(byte[] body,Guid sceneRunId)
+-    {var dto=LocalDungeonSettlementPackets.ReadExit(body);return dto.Action==1&&dto.Option==2&&dto.CompleteBody.AsSpan().SequenceEqual(new byte[]{1,2,1})?new LocalEvildomWarRetreatCommand(sceneRunId):null;}
++    private static SessionCommand? Retreat(byte[] body,Guid sceneRunId,bool bridge)
++    {var dto=bridge?Client110DungeonPackets.ReadExit110(body):LocalDungeonSettlementPackets.ReadExit(body);return dto.Action==1&&dto.Option==2&&dto.CompleteBody.AsSpan().SequenceEqual(new byte[]{1,2,1})?new LocalEvildomWarRetreatCommand(sceneRunId):null;}
+     private static SessionCommand Return(byte[] body){LocalEntryPackets.ReadEmptyRequest(body);return new LocalDungeonSelectionReturnCommand();}
+ }
+--- a/src/Serve100.Host/LocalPartyDungeonHost.Client110.cs
++++ b/src/Serve100.Host/LocalPartyDungeonHost.Client110.cs
+@@ -6,7 +6,7 @@
+ 
+ public sealed partial class LocalPartyDungeonHost
+ {
+-    private static async ValueTask SendClient110DungeonAsync(
++    internal static async ValueTask SendClient110DungeonAsync(
+         WirePacket packet,
+         LocalDungeonOutcome outcome,
+         RouteContext context,
+@@ -231,7 +231,7 @@
+         }
+     }
+ 
+-    private static async ValueTask SendClient110RevivalAsync(
++    internal static async ValueTask SendClient110RevivalAsync(
+         LocalRevivalOutcome outcome,
+         RouteContext context,
+         ushort sequence,
+--- a/src/Serve100.Host/LocalRaidModule.cs
++++ b/src/Serve100.Host/LocalRaidModule.cs
+@@ -65,7 +65,11 @@
+             recruiting??=LocalRaidRecruitDelivery.ResolveRecruiting(context,delivery);
+             if(recruiting is not null&&recruiting.TryGetIdentity(context.Session.Id,out var identity))
+             {
+-                var outcome=await recruiting.RejoinRuntimeAsync(identity,wireRaidId,token);
++                // N823 includes the bridge server group. The shared owner compares channel + raid index.
++                // Leave legacy zero and unknown groups untouched so the owner still rejects foreign IDs.
++                uint ownerId=context.Client110Bridge&&(wireRaidId>>24)==Client110ChannelDirectoryPackets.DefaultServerGroup
++                    ?wireRaidId&0x00FF_FFFFu:wireRaidId;
++                var outcome=await recruiting.RejoinRuntimeAsync(identity,ownerId,token);
+                 if(outcome.Result is LocalRaidSharedRuntimeStatus.Rejoined or LocalRaidSharedRuntimeStatus.RejoinReplay)
+                 {
+                     await LocalRaidSharedModule.SynchronizeAsync(context.Session,token);
+--- a/src/Serve100.Host/LocalRaidSharedModule.cs
++++ b/src/Serve100.Host/LocalRaidSharedModule.cs
+@@ -406,7 +406,12 @@
+                                     {Entered:true,Cleared:false,Prepared:{RaidType:6,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide or LocalRaidMode.Hard}} sirocoRetreatRun
+                                     &&sirocoRetreatRun.Members.Any(m=>m.Identity==identity
+                                         &&m.Life is not (LocalRaidSharedMemberLife.Waiting or LocalRaidSharedMemberLife.Exited));
+-                                bool confirmedRetreat=ozmaRetreat||sirocoRetreat;
++                                bool legacyRetreat=exit.Option==2&&projection.Run is
++                                    {Entered:true,Cleared:false,Prepared:{RaidType:0 or 1,Mode:LocalRaidMode.Normal}
++                                        or {RaidType:2 or 3,Mode:LocalRaidMode.Normal or LocalRaidMode.Guide}} legacyRun
++                                    &&legacyRun.Members.Any(m=>m.Identity==identity
++                                        &&m.Life is LocalRaidSharedMemberLife.Ready or LocalRaidSharedMemberLife.Loading or LocalRaidSharedMemberLife.Dead);
++                                bool confirmedRetreat=ozmaRetreat||sirocoRetreat||legacyRetreat;
+                                 bool boardDungeonTransition=exit.Option==1&&projection.Run is {Entered:true} boardRun
+                                     &&LocalRaidOzmaModeRules.SupportsBoardDungeonTransition(runtime.Reservation.Program,boardRun);
+                                 bool validExitTarget=fence is not null&&(projection.Run is {Cleared:true}||confirmedRetreat||boardDungeonTransition);
+@@ -807,10 +812,15 @@
+             if(leader!=identity)return;
+             if(!FiendwarDomainPlanner.CanEnterAreaDungeon(runtime.Reservation.Program,runtime.Stage,fwDom,areaDef,out _,out _))return;
+             var selectEffect=await context.Session.SubmitAsync(new LocalRaidSharedForwardCommand(
+-                new LocalRaidSharedSelectInput(runtime.RaidId,runtime.Generation,(uint)areaDef.DungeonId,sequence)),token);
++                new LocalRaidSharedSelectInput(runtime.RaidId,runtime.Generation,(uint)areaDef.DungeonId,sequence) {FiendwarAreaEntry=context.Client110Bridge}),token);
+             if((selectEffect.Outcome as LocalRaidSharedForwardOutcome)?.Shared is not {} selectOutcome
+                 ||selectOutcome.Result==LocalRaidSharedRuntimeStatus.Rejected)return;
+             publish|=selectOutcome.Changed;
++            if(context.Client110Bridge)
++            {
++                if(selectOutcome.Changed)await SynchronizeAsync(context.Session,token);
++                return;
++            }
+             await SynchronizeAsync(context.Session,token);
+             projection=context.Session.Snapshot.Get<LocalRaidSharedPlayerProjection>();
+             if(projection?.Fence is not {} enterFence)return;
+--- a/src/Serve100.Host/Program.Services.cs
++++ b/src/Serve100.Host/Program.Services.cs
+@@ -666,8 +666,8 @@
+             nativeTownProfile140:!bridge110&&gameplay.NativeTownProfile140,cloudAdmission:cloudAdmission,socialTownPresence:!bridge110&&gameplay.LocalAccountEnabled,
+             partyWorld:gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalPartyWorld>():null,
+             partyDungeons:gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalPartyDungeonCoordinator>():null,
+-            evildomWar:!bridge110&&gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalEvildomWarHost>():null,
+-            evildomChallenge:!bridge110&&gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalEvildomChallengeHost>():null,
++            evildomWar:(!bridge110||Spring95.Enabled)&&gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalEvildomWarHost>():null,
++            evildomChallenge:(!bridge110||Spring95.Enabled)&&gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalEvildomChallengeHost>():null,
+             raids:sp.GetService<LocalBlackExileModule>(),cloudDirectAdmission:cloudDirectAdmission,
+             playerConnections:gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalPlayerConnections>():null,
+             expertShops:gameplay.LocalAccountEnabled?sp.GetRequiredService<LocalExpertJobShopModule>():null,
+--- a/src/Serve100.Host/Serve100.Host.csproj
++++ b/src/Serve100.Host/Serve100.Host.csproj
+@@ -4,6 +4,7 @@
+     <PublishReadyToRun Condition="'$(PublishReadyToRun)' == '' and '$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+   </PropertyGroup>
+   <ItemGroup>
++    <Content Include="spring95-recipes.rules" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+     <EmbeddedResource Include="ChinaOperatorIp/*.txt" LogicalName="ChinaOperatorIp.%(Filename)" />
+     <Content Include="GmWeb/**/*" CopyToOutputDirectory="PreserveNewest" />
+     <Content Include="../../Data/110CN/festival_catalog_110.json"
+--- /dev/null
++++ b/src/Serve100.Host/SpringRecipeChat.cs
+@@ -0,0 +1,94 @@
++using System.Runtime.CompilerServices;
++using System.Security.Cryptography;
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++using Serve100.Protocol;
++
++namespace Serve100.Host;
++
++// The set tickets have multiple outputs and are not C25 items. Quote a single
++// concrete selection before spending anything. Never route these commands to peers.
++internal sealed class SpringRecipeChat(IFrameHandler inner,LocalClient110WorkshopCatalog catalog):IFrameHandler
++{
++    private sealed record Offer(ushort Character, long Epoch,long Revision,long AccountRevision,
++        LocalClient110RecipeCommand Request,Guid Gear,string Code,long Expires);
++    private readonly ConditionalWeakTable<object,Offer> offers=new();
++
++    public ValueTask<RouteResult> HandleAsync(WirePacket packet,RouteContext context,CancellationToken token)
++    {
++        var message=LocalChatPackets.Read(packet.Body);
++        var args=message.Text.Split(' ',StringSplitOptions.RemoveEmptyEntries);
++        if(message.Kind!=0||args.Length==0||args[0] is not ("#图纸" or "#制作"))
++            return inner.HandleAsync(packet,context,token);
++        return LocalSessionProjectionGate.RunAsync(context,token,()=>Handle(packet,context,args,token));
++    }
++
++    private async ValueTask<RouteResult> Handle(WirePacket packet,RouteContext context,string[] args,CancellationToken token)
++    {
++        async ValueTask<RouteResult> Reply(string text)
++        {
++            await Client110FestivalItemsModule.SendAckAsync(context,packet.Opcode,packet.Sequence,LocalChatPackets.Reply(true),token);
++            await Client110FestivalItemsModule.SendNoticeAsync(context,LocalServerNoticePackets.Opcode,packet.Sequence,
++                LocalServerNoticePackets.Announcement(text),token);
++            return new("SpringRecipeChat");
++        }
++        var session=context.Session;
++        if(context.NativeRequestIsNew==false || context.NativeRequestPosition is {} pos &&
++            (pos<0||unchecked((ushort)pos)!=packet.Sequence))
++            return await Reply("重复请求已忽略。");
++        var snapshot=session.Snapshot;
++        var account=snapshot.Get<LocalAccountSnapshot>();
++        var bag=snapshot.Get<LocalAssetsSnapshot>();
++        if(bag==null||account?.Selected is not {} actor||actor.Id!=bag.CharacterId||!LocalEntryRules.Owns(account,session.Id)||account.Phase!=LocalEntryPhase.TownReady)
++            return await Reply("请回城后再使用图纸。");
++        var rows=LocalItemRules.All(bag).Where(r=>r.Location==0).OrderBy(r=>r.Slot).ToArray();
++        offers.TryGetValue(session,out var offer);
++        offers.Remove(session);
++        if(args[0]=="#制作")
++        {
++            if(args.Length!=2||offer==null||args[1]!=offer.Code||offer.Expires<Environment.TickCount64||
++                actor.Id!=offer.Character||account.Epoch!=offer.Epoch||bag.Revision!=offer.Revision||
++                bag.AccountRevision!=offer.AccountRevision||!rows.Any(x=>LocalItemRules.Same(x,offer.Request.Source))||
++                (offer.Gear!=Guid.Empty&&!rows.Any(x=>x.InstanceId==offer.Gear)))
++                return await Reply("确认码已失效。请发送 #图纸 重新查看。");
++            var request=offer.Request with {Sequence=packet.Sequence,Draw=RandomNumberGenerator.GetInt32(10000),
++                QualitySeed=(uint)RandomNumberGenerator.GetInt32(1,999999999)};
++            var effect=await session.SubmitAsync(request,token);
++            if(effect.Outcome is not LocalClient110WorkshopOutcome outcome||outcome.Status=="LeaseLost")
++                throw new ProtocolException("Recipe owner retired");
++            if(outcome.Status!="Used"||outcome.Assets is not {} saved||outcome.RecipeResult is not {} result)
++                return await Reply("未制作，请检查材料、等级、背包空间和装备锁定状态。");
++            await Client110FestivalItemsModule.SendOrdinaryBag188Async(context,packet.Sequence,saved,token);
++            return await Reply(result.Failed?$"制作失败，只扣材料。下次成功率 {result.NextChance}%。":"制作成功，成品已放入背包。");
++        }
++        int page=1;
++        if(args.Length>2||args.Length==2&&(!int.TryParse(args[1],out page)||page<1))
++            return await Reply("输入 #图纸 或 #图纸 2 查看可制作的装备。");
++        var choices=(from r in SpringRecipeRules.All
++                     let source=rows.FirstOrDefault(x=>x.Template.TemplateId==r.Design)
++                     where source!=null && (r.Base==0||rows.Any(x=>x.Template.TemplateId==r.Base))
++                     orderby source.Slot,r.Base
++                     select (source,r)).ToArray();
++        if(page>choices.Length)
++            return await Reply(choices.Length==0?"请将对应的图纸、底装放进普通背包。":$"当前共 {choices.Length} 项，请用 #图纸 1 查看。");
++        var (design,rule)=choices[page-1];
++        var bases=rows.Where(x=>x.Template.TemplateId==rule.Base).ToArray();
++        if(bases.Length>1)return await Reply($"底装 {rule.Base} 有多件，请仅在背包保留要升级的一件。");
++        try
++        {
++            var def=await Task.Run(()=>catalog.ReadPityRecipe(rule.Design,rule.Base),token);
++            var req=new LocalClient110RecipeCommand(packet.Sequence,design.Slot,1,design,def){Draw=0};
++            var chance=LocalClient110RecipeEnchantExecutor.ResolvePity(account,bag,req,DateTimeOffset.UtcNow).Chance;
++            string code=RandomNumberGenerator.GetInt32(100000,1000000).ToString();
++            string cost=string.Join("、",rule.Costs.Select(x=>catalog.PityName(x.Id,false)+"x"+x.Count));
++            string gearText=rule.Base==0?"无需底装":$"底装 {catalog.PityName(rule.Base,true)}";
++            string product=catalog.PityName(rule.Product,true);
++            offers.Add(session,new(actor.Id,account.Epoch,bag.Revision,bag.AccountRevision,req,
++                bases.FirstOrDefault()?.InstanceId??Guid.Empty,code,Environment.TickCount64+60000));
++            return await Reply($"[{page}/{choices.Length}] {gearText}，制作{product}，成功率 {chance}%。消耗{cost}，失败仅扣材料。60秒内输入 #制作 {code} 确认。"+
++                (choices.Length>1?$" 输入 #图纸 {page%choices.Length+1} 翻页。":""));
++        }
++        catch(Exception ex)when(ex is InvalidDataException or FormatException or OverflowException)
++        {return await Reply("请检查图纸、底装和锁定状态。");}
++    }
++}
+--- a/src/Serve100.Host/TcpServer.cs
++++ b/src/Serve100.Host/TcpServer.cs
+@@ -1107,7 +1107,9 @@
+                             result=new("LocalPartyDungeonRejected",refusal.Message);
+                         }
+                         ObserveAradPresence();
+-                        if(!_server._options.Client110BridgeEnabled&&_server._evildomWar is {} counters)await counters.SyncCountersAsync(packet,context,_closed.Token);
++                        if((!_server._options.Client110BridgeEnabled || (Spring95.Enabled && _channelId==54))
++                            && _server._evildomWar is {} counters)
++                            await counters.SyncCountersAsync(packet,context,_closed.Token);
+                         if(packet.Class==1&&packet.Opcode==19)_appearance.MoveCompleted();
+                         if(_kind==TransportKind.Game&&beforeDispatch.Get<LocalAccountSnapshot>() is {} priorAdventure
+                             &&_session.Snapshot.Get<LocalAccountSnapshot>() is {} afterAdventure&&priorAdventure.Epoch==afterAdventure.Epoch
+--- /dev/null
++++ b/src/Serve100.Host/spring95-recipes.rules
+@@ -0,0 +1,295 @@
++# stage first second third (percent)
++C 75 95 100
++D 70 90 100
++E1 65 85 100
++E2 65 85 100
++# design stage base product costId:count ...
++10306618 D 100300908 100300947 10309021:17 10158964:38 10000224:1
++10306618 D 100312602 100312641 10309021:17 10158964:38 10000224:1
++10306618 D 100322494 100322534 10309021:17 10158964:38 10000224:1
++10306619 D 100344527 100344897 10309021:3 10158964:5
++10306619 D 100344904 100344897 10309021:3 10158964:5
++10306619 D 100344905 100344897 10309021:3 10158964:5
++10306619 D 400340232 100344897 10309021:3 10158964:5
++10306619 D 100352839 100353080 10309021:3 10158964:5
++10306619 D 100353087 100353080 10309021:3 10158964:5
++10306619 D 100353088 100353080 10309021:3 10158964:5
++10306619 D 400350151 100353080 10309021:3 10158964:5
++10306619 D 100390011 100390020 10309021:3 10158964:5
++10306619 D 100390027 100390020 10309021:3 10158964:5
++10306619 D 100390028 100390020 10309021:3 10158964:5
++10306619 D 400390019 100390020 10309021:3 10158964:5
++10306620 D 100344527 100344898 10309021:3 10158964:5
++10306620 D 100344906 100344898 10309021:3 10158964:5
++10306620 D 100352839 100353081 10309021:3 10158964:5
++10306620 D 100353089 100353081 10309021:3 10158964:5
++10306620 D 100390011 100390021 10309021:3 10158964:5
++10306620 D 100390029 100390021 10309021:3 10158964:5
++10317153 E2 0 100301034 10309021:5 10158964:20
++10317154 E2 0 100301035 10309021:5 10158964:20
++10317155 E2 0 100301036 10309021:5 10158964:20
++10317156 E2 0 100312744 10309021:5 10158964:20
++10317157 E2 0 100312745 10309021:5 10158964:20
++10317158 E2 0 100312746 10309021:5 10158964:20
++10317159 E2 0 100322623 10309021:5 10158964:20
++10317160 E2 0 100322624 10309021:5 10158964:20
++10317161 E2 0 100322625 10309021:5 10158964:20
++10317162 E2 0 100345109 10309021:5 10158964:20
++10317163 E2 0 100345110 10309021:5 10158964:20
++10317164 E2 0 100345111 10309021:5 10158964:20
++10317165 E2 0 100353290 10309021:5 10158964:20
++10317166 E2 0 100353291 10309021:5 10158964:20
++10317167 E2 0 100353292 10309021:5 10158964:20
++10317168 E2 0 100390249 10309021:5 10158964:20
++10317169 E2 0 100390250 10309021:5 10158964:20
++10317170 E2 0 100390251 10309021:5 10158964:20
++10317171 E2 0 101000805 10309021:5 10158964:20
++10317172 E2 0 101010950 10309021:5 10158964:20
++10317173 E2 0 101020754 10309021:5 10158964:20
++10317174 E2 0 101030827 10309021:5 10158964:20
++10317175 E2 0 101040548 10309021:5 10158964:20
++10317176 E2 0 102000569 10309021:5 10158964:20
++10317177 E2 0 102010632 10309021:5 10158964:20
++10317178 E2 0 102020538 10309021:5 10158964:20
++10317179 E2 0 102030537 10309021:5 10158964:20
++10317180 E2 0 102040600 10309021:5 10158964:20
++10317181 E2 0 104000608 10309021:5 10158964:20
++10317182 E2 0 104010592 10309021:5 10158964:20
++10317183 E2 0 104020586 10309021:5 10158964:20
++10317184 E2 0 104030592 10309021:5 10158964:20
++10317185 E2 0 104040606 10309021:5 10158964:20
++10317186 E2 0 106000555 10309021:5 10158964:20
++10317187 E2 0 106010584 10309021:5 10158964:20
++10317188 E2 0 106020629 10309021:5 10158964:20
++10317189 E2 0 106030659 10309021:5 10158964:20
++10317190 E2 0 106040532 10309021:5 10158964:20
++10317191 E2 0 109040355 10309021:5 10158964:20
++10317192 E2 0 109000524 10309021:5 10158964:20
++10317193 E2 0 109010481 10309021:5 10158964:20
++10317194 E2 0 109030453 10309021:5 10158964:20
++10317195 E2 0 114000284 10309021:5 10158964:20
++10317196 E2 0 114010266 10309021:5 10158964:20
++10317197 E2 0 114020175 10309021:5 10158964:20
++10317198 E2 0 114030175 10309021:5 10158964:20
++10317199 E2 0 108010546 10309021:5 10158964:20
++10317200 E2 0 108020462 10309021:5 10158964:20
++10317201 E2 0 108030567 10309021:5 10158964:20
++10317202 E2 0 108040515 10309021:5 10158964:20
++10317203 E2 0 116010161 10309021:5 10158964:20
++10317204 E2 0 116020163 10309021:5 10158964:20
++10317205 E2 0 116000187 10309021:5 10158964:20
++10317206 E2 0 116030201 10309021:5 10158964:20
++10317207 E2 0 108000558 10309021:5 10158964:20
++10317209 E1 0 100050817 10309021:5 10158964:20
++10317210 E1 0 100250681 10309021:5 10158964:20
++10317211 E1 0 100150687 10309021:5 10158964:20
++10317212 E1 0 100100718 10309021:5 10158964:20
++10317213 E1 0 100200662 10309021:5 10158964:20
++10317214 E1 0 100060676 10309021:5 10158964:20
++10317215 E1 0 100260643 10309021:5 10158964:20
++10317216 E1 0 100160603 10309021:5 10158964:20
++10317217 E1 0 100110662 10309021:5 10158964:20
++10317218 E1 0 100210627 10309021:5 10158964:20
++10317219 E1 0 100070630 10309021:5 10158964:20
++10317220 E1 0 100270594 10309021:5 10158964:20
++10317221 E1 0 100170597 10309021:5 10158964:20
++10317222 E1 0 100120622 10309021:5 10158964:20
++10317223 E1 0 100220597 10309021:5 10158964:20
++10317224 E1 0 100080654 10309021:5 10158964:20
++10317225 E1 0 100280598 10309021:5 10158964:20
++10317226 E1 0 100180603 10309021:5 10158964:20
++10317227 E1 0 100130635 10309021:5 10158964:20
++10317228 E1 0 100230603 10309021:5 10158964:20
++10317229 E1 0 100090459 10309021:5 10158964:20
++10317230 E1 0 100290445 10309021:5 10158964:20
++10317231 E1 0 100190425 10309021:5 10158964:20
++10317232 E1 0 100140454 10309021:5 10158964:20
++10317233 E1 0 100240432 10309021:5 10158964:20
++10340393 E2 0 117000116 10309021:5 10158964:20
++10341711 E2 0 117010127 10309021:5 10158964:20
++490007857 C 100300733 400300070 10309021:2 10158964:3
++490007858 C 100300221 400300070 10309021:2 10158964:3
++490007859 C 100300732 400300070 10309021:2 10158964:3
++490007860 C 100300733 400300071 10309021:2 10158964:3
++490007861 C 100300221 400300071 10309021:2 10158964:3
++490007862 C 100300732 400300071 10309021:2 10158964:3
++490007863 C 100312425 400310070 10309021:2 10158964:3
++490007864 C 100312103 400310070 10309021:2 10158964:3
++490007865 C 100312424 400310070 10309021:2 10158964:3
++490007866 C 100312425 400310071 10309021:2 10158964:3
++490007867 C 100312103 400310071 10309021:2 10158964:3
++490007868 C 100312424 400310071 10309021:2 10158964:3
++490007869 C 100322294 400320074 10309021:2 10158964:3
++490007870 C 100321962 400320074 10309021:2 10158964:3
++490007871 C 100322293 400320074 10309021:2 10158964:3
++490007872 C 100322294 400320075 10309021:2 10158964:3
++490007873 C 100321962 400320075 10309021:2 10158964:3
++490007874 C 100322293 400320075 10309021:2 10158964:3
++490010268 D 400300070 100300946 10309021:3 10158964:5
++490010268 D 400300134 100300946 10309021:3 10158964:5
++490010268 D 100300953 100300946 10309021:3 10158964:5
++490010268 D 100300954 100300946 10309021:3 10158964:5
++490010268 D 400310070 100312640 10309021:3 10158964:5
++490010268 D 400310135 100312640 10309021:3 10158964:5
++490010268 D 100312647 100312640 10309021:3 10158964:5
++490010268 D 100312648 100312640 10309021:3 10158964:5
++490010268 D 400320074 100322533 10309021:3 10158964:5
++490010268 D 400320139 100322533 10309021:3 10158964:5
++490010268 D 100322541 100322533 10309021:3 10158964:5
++490010268 D 100322540 100322533 10309021:3 10158964:5
++490010269 D 400300071 100300947 10309021:3 10158964:5
++490010269 D 100300955 100300947 10309021:3 10158964:5
++490010269 D 400310071 100312641 10309021:3 10158964:5
++490010269 D 100312649 100312641 10309021:3 10158964:5
++490010269 D 400320075 100322534 10309021:3 10158964:5
++490010269 D 100322542 100322534 10309021:3 10158964:5
++490010327 D 100050698 100050792 10309021:3 10158964:5
++490010327 D 100100610 100100693 10309021:3 10158964:5
++490010327 D 100150579 100150662 10309021:3 10158964:5
++490010327 D 100200554 100200637 10309021:3 10158964:5
++490010327 D 100250573 100250656 10309021:3 10158964:5
++490010327 D 100060660 100060650 10309021:3 10158964:5
++490010327 D 100260627 100260617 10309021:3 10158964:5
++490010327 D 100160587 100160577 10309021:3 10158964:5
++490010327 D 100110646 100110636 10309021:3 10158964:5
++490010327 D 100210611 100210601 10309021:3 10158964:5
++490010327 D 100070613 100070603 10309021:3 10158964:5
++490010327 D 100270577 100270567 10309021:3 10158964:5
++490010327 D 100170580 100170570 10309021:3 10158964:5
++490010327 D 100120605 100120595 10309021:3 10158964:5
++490010327 D 100220580 100220570 10309021:3 10158964:5
++490010327 D 100080636 100080626 10309021:3 10158964:5
++490010327 D 100280580 100280570 10309021:3 10158964:5
++490010327 D 100180585 100180575 10309021:3 10158964:5
++490010327 D 100130617 100130607 10309021:3 10158964:5
++490010327 D 100230585 100230575 10309021:3 10158964:5
++490010327 D 100050802 100050792 10309021:3 10158964:5
++490010327 D 100250666 100250656 10309021:3 10158964:5
++490010327 D 100150672 100150662 10309021:3 10158964:5
++490010327 D 100100703 100100693 10309021:3 10158964:5
++490010327 D 100200647 100200637 10309021:3 10158964:5
++490010327 D 100090440 100090430 10309021:3 10158964:5
++490010327 D 100290426 100290416 10309021:3 10158964:5
++490010327 D 100190406 100190396 10309021:3 10158964:5
++490010327 D 100140435 100140425 10309021:3 10158964:5
++490010327 D 100240413 100240403 10309021:3 10158964:5
++490010328 D 100060599 100060651 10309021:3 10158964:5
++490010328 D 100110585 100110637 10309021:3 10158964:5
++490010328 D 100160526 100160578 10309021:3 10158964:5
++490010328 D 100210550 100210602 10309021:3 10158964:5
++490010328 D 100260566 100260618 10309021:3 10158964:5
++490010328 D 100060661 100060651 10309021:3 10158964:5
++490010328 D 100260628 100260618 10309021:3 10158964:5
++490010328 D 100160588 100160578 10309021:3 10158964:5
++490010328 D 100110647 100110637 10309021:3 10158964:5
++490010328 D 100210612 100210602 10309021:3 10158964:5
++490010328 D 100070614 100070604 10309021:3 10158964:5
++490010328 D 100270578 100270568 10309021:3 10158964:5
++490010328 D 100170581 100170571 10309021:3 10158964:5
++490010328 D 100120606 100120596 10309021:3 10158964:5
++490010328 D 100220581 100220571 10309021:3 10158964:5
++490010328 D 100080637 100080627 10309021:3 10158964:5
++490010328 D 100280581 100280571 10309021:3 10158964:5
++490010328 D 100180586 100180576 10309021:3 10158964:5
++490010328 D 100130618 100130608 10309021:3 10158964:5
++490010328 D 100230586 100230576 10309021:3 10158964:5
++490010328 D 100050803 100050793 10309021:3 10158964:5
++490010328 D 100250667 100250657 10309021:3 10158964:5
++490010328 D 100150673 100150663 10309021:3 10158964:5
++490010328 D 100100704 100100694 10309021:3 10158964:5
++490010328 D 100200648 100200638 10309021:3 10158964:5
++490010328 D 100090441 100090431 10309021:3 10158964:5
++490010328 D 100290427 100290417 10309021:3 10158964:5
++490010328 D 100190407 100190397 10309021:3 10158964:5
++490010328 D 100140436 100140426 10309021:3 10158964:5
++490010328 D 100240414 100240404 10309021:3 10158964:5
++490010329 D 100070551 100070605 10309021:3 10158964:5
++490010329 D 100120544 100120597 10309021:3 10158964:5
++490010329 D 100170519 100170572 10309021:3 10158964:5
++490010329 D 100220519 100220572 10309021:3 10158964:5
++490010329 D 100270515 100270569 10309021:3 10158964:5
++490010329 D 100060662 100060652 10309021:3 10158964:5
++490010329 D 100260629 100260619 10309021:3 10158964:5
++490010329 D 100160589 100160579 10309021:3 10158964:5
++490010329 D 100110648 100110638 10309021:3 10158964:5
++490010329 D 100210613 100210603 10309021:3 10158964:5
++490010329 D 100070615 100070605 10309021:3 10158964:5
++490010329 D 100270579 100270569 10309021:3 10158964:5
++490010329 D 100170582 100170572 10309021:3 10158964:5
++490010329 D 100120607 100120597 10309021:3 10158964:5
++490010329 D 100220582 100220572 10309021:3 10158964:5
++490010329 D 100080638 100080628 10309021:3 10158964:5
++490010329 D 100280582 100280572 10309021:3 10158964:5
++490010329 D 100180587 100180577 10309021:3 10158964:5
++490010329 D 100130619 100130609 10309021:3 10158964:5
++490010329 D 100230587 100230577 10309021:3 10158964:5
++490010329 D 100050804 100050794 10309021:3 10158964:5
++490010329 D 100250668 100250658 10309021:3 10158964:5
++490010329 D 100150674 100150664 10309021:3 10158964:5
++490010329 D 100100705 100100695 10309021:3 10158964:5
++490010329 D 100200649 100200639 10309021:3 10158964:5
++490010329 D 100090442 100090432 10309021:3 10158964:5
++490010329 D 100290428 100290418 10309021:3 10158964:5
++490010329 D 100190408 100190398 10309021:3 10158964:5
++490010329 D 100140437 100140427 10309021:3 10158964:5
++490010329 D 100240415 100240405 10309021:3 10158964:5
++490010330 D 100080526 100080629 10309021:3 10158964:5
++490010330 D 100130512 100130610 10309021:3 10158964:5
++490010330 D 100180480 100180578 10309021:3 10158964:5
++490010330 D 100230480 100230578 10309021:3 10158964:5
++490010330 D 100280475 100280573 10309021:3 10158964:5
++490010330 D 100060663 100060653 10309021:3 10158964:5
++490010330 D 100260630 100260620 10309021:3 10158964:5
++490010330 D 100160590 100160580 10309021:3 10158964:5
++490010330 D 100110649 100110639 10309021:3 10158964:5
++490010330 D 100210614 100210604 10309021:3 10158964:5
++490010330 D 100070616 100070606 10309021:3 10158964:5
++490010330 D 100270580 100270570 10309021:3 10158964:5
++490010330 D 100170583 100170573 10309021:3 10158964:5
++490010330 D 100120608 100120598 10309021:3 10158964:5
++490010330 D 100220583 100220573 10309021:3 10158964:5
++490010330 D 100080639 100080629 10309021:3 10158964:5
++490010330 D 100280583 100280573 10309021:3 10158964:5
++490010330 D 100180588 100180578 10309021:3 10158964:5
++490010330 D 100130620 100130610 10309021:3 10158964:5
++490010330 D 100230588 100230578 10309021:3 10158964:5
++490010330 D 100050805 100050795 10309021:3 10158964:5
++490010330 D 100250669 100250659 10309021:3 10158964:5
++490010330 D 100150675 100150665 10309021:3 10158964:5
++490010330 D 100100706 100100696 10309021:3 10158964:5
++490010330 D 100200650 100200640 10309021:3 10158964:5
++490010330 D 100090443 100090433 10309021:3 10158964:5
++490010330 D 100290429 100290419 10309021:3 10158964:5
++490010330 D 100190409 100190399 10309021:3 10158964:5
++490010330 D 100140438 100140428 10309021:3 10158964:5
++490010330 D 100240416 100240406 10309021:3 10158964:5
++490010331 D 100090368 100090434 10309021:3 10158964:5
++490010331 D 100140363 100140429 10309021:3 10158964:5
++490010331 D 100190334 100190400 10309021:3 10158964:5
++490010331 D 100240341 100240407 10309021:3 10158964:5
++490010331 D 100290354 100290420 10309021:3 10158964:5
++490010331 D 100060664 100060654 10309021:3 10158964:5
++490010331 D 100260631 100260621 10309021:3 10158964:5
++490010331 D 100160591 100160581 10309021:3 10158964:5
++490010331 D 100110650 100110640 10309021:3 10158964:5
++490010331 D 100210615 100210605 10309021:3 10158964:5
++490010331 D 100070617 100070607 10309021:3 10158964:5
++490010331 D 100270581 100270571 10309021:3 10158964:5
++490010331 D 100170584 100170574 10309021:3 10158964:5
++490010331 D 100120609 100120599 10309021:3 10158964:5
++490010331 D 100220584 100220574 10309021:3 10158964:5
++490010331 D 100080640 100080630 10309021:3 10158964:5
++490010331 D 100280584 100280574 10309021:3 10158964:5
++490010331 D 100180589 100180579 10309021:3 10158964:5
++490010331 D 100130621 100130611 10309021:3 10158964:5
++490010331 D 100230589 100230579 10309021:3 10158964:5
++490010331 D 100050806 100050796 10309021:3 10158964:5
++490010331 D 100250670 100250660 10309021:3 10158964:5
++490010331 D 100150676 100150666 10309021:3 10158964:5
++490010331 D 100100707 100100697 10309021:3 10158964:5
++490010331 D 100200651 100200641 10309021:3 10158964:5
++490010331 D 100090444 100090434 10309021:3 10158964:5
++490010331 D 100290430 100290420 10309021:3 10158964:5
++490010331 D 100190410 100190400 10309021:3 10158964:5
++490010331 D 100140439 100140429 10309021:3 10158964:5
++490010331 D 100240417 100240407 10309021:3 10158964:5
+--- a/src/Serve100.Infrastructure/Resources/LocalClient110WorkshopCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalClient110WorkshopCatalog.cs
+@@ -24,6 +24,11 @@
+     public LocalClient110RecipeDefinition ReadRecipe(uint id)
+     {
+         var script = new GiftResourceScript(_texts.Text(_texts.Resolve("stackable", id)));
++        if(Spring95.Enabled && _texts.BudgetPolicy.IsClient110 && SpringRecipeRules.Stage(id) is {} stage)
++        {
++            if(stage=="D")throw new InvalidDataException("Select a specific base for a set design");
++            return ReadPityRecipe(id,stage=="C"?SpringRecipeRules.All.Single(r=>r.Design==id).Base:0);
++        }
+         if(Spring95.Enabled && _texts.BudgetPolicy.IsClient110 && SpringFamily(id) is >0 and var family)
+             return SpringRecipe(id,script,family);
+         if (script.Section("stackable type") != "`[recipe]` 1"
+--- a/src/Serve100.Infrastructure/Resources/LocalOperationHopeRewardCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalOperationHopeRewardCatalog.cs
+@@ -126,12 +126,15 @@
+     }
+ 
+     public LocalDungeonCardRewardPlan PlanCard(LocalAccountSnapshot account,LocalAssetsSnapshot assets,LocalDungeonState run)
++        =>PlanCard(account,assets,run,run.Seed);
++
++    public LocalDungeonCardRewardPlan PlanCard(LocalAccountSnapshot account,LocalAssetsSnapshot assets,LocalDungeonState run,uint drawSeed)
+     {
+         if(!run.Current(account)||!assets.Current(account)||run.Definition?.OperationHope is null||run.Definition.Id!=8523
+             ||!run.DungeonCleared||run.Phase!=LocalDungeonPhase.Ready||run.Death is not null||account.Selected is not {} character)
+             throw new InvalidDataException("Operation Hope reward requires its current committed clear");
+         var source=Prepared;
+-        var draw=new LocalDungeonDropCatalog.StableDraw(run.Seed,run.RunId,0,new(8523,0,0),source.Hash);
++        var draw=new LocalDungeonDropCatalog.StableDraw(drawSeed,run.RunId,0,new(8523,0,0),source.Hash);
+         var result=ImmutableArray.CreateBuilder<LocalDungeonPaidCardItemReward>();
+         void Add(LocalItemTemplate template,uint count)
+         {
+--- /dev/null
++++ b/src/Serve100.Infrastructure/Resources/SpringPityCatalog.cs
+@@ -0,0 +1,69 @@
++using System.Globalization;
++using Serve100.Game;
++
++namespace Serve100.Infrastructure.Resources;
++
++public sealed partial class LocalClient110WorkshopCatalog
++{
++    public string PityName(uint code,bool equipmentItem)
++    {
++        var script=new GiftResourceScript(_texts.Text(_texts.Resolve(equipmentItem?"equipment":"stackable",code)));
++        var text=script.Section("name").Trim((char)96);
++        return text.Length is >0 and <=32 && !text.Any(char.IsControl)?text:code.ToString(CultureInfo.InvariantCulture);
++    }
++    public LocalClient110RecipeDefinition ReadPityRecipe(uint id,uint gear)
++    {
++        if(!Spring95.Enabled||!_texts.BudgetPolicy.IsClient110)throw new InvalidDataException("Spring95 only");
++        var rule=SpringRecipeRules.Get(id,gear);
++        var script=new GiftResourceScript(_texts.Text(_texts.Resolve("stackable",id)));
++        bool grouped=rule.Stage=="D";
++        if(script.Section("stackable type")!=(grouped?"`[etc]` 1":"`[recipe]` 1")||
++            script.Section("usable job")!="`[all]`"||script.Section("need skill")!=""||script.Section("success rate")!=""||
++            script.Section("fail output")!=""||script.Section("minimum level")!=(rule.Stage=="C"?"84":"95"))
++            throw new InvalidDataException("Unexpected Spring95 design");
++        if(!grouped)
++        {
++            var input=ReadPairs(script.Section("input item"));
++            var output=ReadPairs(script.Section("output item"));
++            if(script.Section("maintain ability")!="`normal`"||output.Length!=1||output[0]!=(rule.Product,1u)
++                ||(gear!=0&&(input.Length<2||input[0]!=(gear,1u)))||!input.Skip(gear==0?0:1).SequenceEqual(rule.Costs))
++                throw new InvalidDataException("Recipe no longer matches the approved PVF");
++        }
++        else
++        {
++            if(script.Section("emancipate ticket")!="21"||(id!=10306618 && !script.Fields.Any(x=>x.Name=="maintain socket stat")))
++                throw new InvalidDataException("Invalid selection design");
++            int matches=0;
++            var fields=script.Fields;
++            for(int i=0;i<fields.Count;i++)
++            {
++                if(fields[i].Name!="emancipate group")continue;
++                if(i+5>=fields.Count||fields[i+1].Name!="input item"||fields[i+2].Name!="/input item"
++                    ||fields[i+3].Name!="output item"||fields[i+4].Name!="/output item"||fields[i+5].Name!="/emancipate group")
++                    throw new InvalidDataException("Invalid recipe group");
++                var parts=GiftResourceScript.Integers(fields[i+1].Value);
++                if(parts.Length%3!=0)throw new InvalidDataException("Invalid recipe input");
++                var rows=parts.Chunk(3).ToArray();
++                if(!rows.Any(r=>r[0]==gear&&r[1]==1&&r[2]==0))continue;
++                var costs=rows.Where(r=>r[2]!=0).ToArray();
++                if(costs.DistinctBy(r=>r[2]).Count()!=costs.Length||!costs.Select(r=>(r[0],r[1])).SequenceEqual(rule.Costs)
++                   ||!GiftResourceScript.Integers(fields[i+3].Value).SequenceEqual(new uint[]{rule.Product,1}))
++                    throw new InvalidDataException("Recipe group does not match configured result");
++                matches++;
++            }
++            if(matches!=1)throw new InvalidDataException("Missing or ambiguous upgrade");
++        }
++        templates.Prepare(rule.Costs.Select(c=>c.Id).Append(id).Append(rule.Product).Append(gear).Where(x=>x!=0));
++        LocalItemTemplate Item(uint code)=>templates.Get(code)??throw new InvalidDataException($"Missing recipe item {code}");
++        var product=Item(rule.Product);
++        var source=Item(id);
++        LocalItemTemplate? original=gear==0?null:Item(gear);
++        if(source.Kind!=LocalItemKind.Stackable||product.Kind is not(LocalItemKind.Weapon or LocalItemKind.Equipment)
++           ||product.AccountCommonInventory||LocalItemRules.BagLocation(product)!=0||product.TradePolicy!=null||product.InitialSealed
++           ||original!=null&&(original.Kind!=product.Kind||original.WornSlot!=product.WornSlot)
++           ||rule.Costs.Any(c=>Item(c.Id).Kind!=LocalItemKind.Stackable))
++            throw new InvalidDataException("Unsupported Spring95 inventory or equipment type");
++        return new(id,int.Parse(script.Section("minimum level"),CultureInfo.InvariantCulture),rule.Costs,product,1)
++            {SpringBase=original,SpringStage=6,DesignHash=source.ResourceHash};
++    }
++}
+--- a/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalAssets.cs
++++ b/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalAssets.cs
+@@ -37,7 +37,7 @@
+                 ?OrdinaryMoveScope(expected,before,character,next,scene is not null):ScopedAssetRead.Full);
+     public ValueTask<IPreparedLocalAssetsWrite> PrepareClient110WorkshopAsync(LocalAccountSnapshot expected,
+         LocalAssetsSnapshot before, LocalClient110WorkshopPlan plan, CancellationToken token)
+-        =>PrepareGameplayChangeCore(expected,before,expected.Selected!,plan.Assets,null,token,
++        =>PrepareGameplayChangeCore(expected,before,LocalClient110RecipeEnchantExecutor.WorkshopCharacter(expected,before,plan),plan.Assets,null,token,
+             townScene:plan.TownScene,workshop110:plan);
+     public ValueTask<IPreparedLocalAssetsWrite> PrepareAncientHeroLuckyBoxAsync(LocalAccountSnapshot expected,LocalAssetsSnapshot before,
+         LocalAncientHeroLuckyBoxPlan plan,ILocalTownRoutes towns,CancellationToken token)
+@@ -240,6 +240,10 @@
+         try
+         {
+         LocalAssetsRules.Validate(before,expected);
++        if(Spring95.Enabled && expected.Selected is {} prior95 &&
++            nextCharacter.Gameplay.SpringRecipeFailures!=(workshop110 is null?prior95:
++                LocalClient110RecipeEnchantExecutor.WorkshopCharacter(expected,before,workshop110)).Gameplay.SpringRecipeFailures)
++            throw new InvalidDataException("Unverified recipe counter change");
+         if(Spring95.Enabled&&expected.Selected is {} owner95&&
+             (owner95.Gameplay.SpringVictory!=before.SpringVictory||nextCharacter.Gameplay.SpringVictory!=next.SpringVictory||
+             springGift==null&&before.SpringVictory!=next.SpringVictory))
+@@ -402,6 +406,8 @@
+         if(emblemCompound is not null)LocalEmblemCompoundRules.ValidatePlan(expected,before,emblemCompound);
+         if(skillStyle is not null)LocalSkillStyles.ValidatePurchase(expected,before,nextCharacter,next,skillStyle,premiumCatalog!,freeTemplates!,premiumAvatars,skillCatalog!);
+         var verifiedCharacter=communicator is null?nextCharacter:LocalCommunicatorRules.RestoreOrigin(nextCharacter,expected.Selected!);
++        if(workshop110 is not null)verifiedCharacter=verifiedCharacter with
++            { Gameplay=verifiedCharacter.Gameplay with { SpringRecipeFailures=expected.Selected!.Gameplay.SpringRecipeFailures } };
+         if(crystalSelection is not null)verifiedCharacter=LocalCrystalContractRules.RestoreSelection(verifiedCharacter,expected.Selected!);
+         if(dye is not null)verifiedCharacter=LocalAvatarDyeRules.RestoreDetails(verifiedCharacter,expected.Selected!);
+         if(runeReconfiguration is not null||runeSynthesis is not null)verifiedCharacter=LocalAvatarDyeRules.RestoreDetails(verifiedCharacter,expected.Selected!);
+@@ -596,7 +602,13 @@
+             if(damageFont is not null)LocalDamageFontRules.ValidatePlan(current,actual,damageFont);
+             if(cargoTransport is not null)LocalCargoTransportRules.ValidatePlan(current,actual,cargoTransport);
+             if(epicDesign is not null)LocalEpicDesignRules.ValidatePlan(current,actual,epicDesign);
+-            if(workshop110 is not null)LocalClient110RecipeEnchantExecutor.ValidatePlan(current,actual,workshop110);
++            if(workshop110 is not null)
++            {
++                LocalClient110RecipeEnchantExecutor.ValidatePlan(current,actual,workshop110);
++                if(LocalClient110RecipeEnchantExecutor.WorkshopCharacter(current,actual,workshop110).Gameplay.SpringRecipeFailures
++                    !=nextCharacter.Gameplay.SpringRecipeFailures)
++                    throw new InvalidDataException("Recipe counter changed while locking");
++            }
+             if(auraEmblemMove is not null)LocalAuraEmblemMoveRules.ValidatePlan(current,actual,auraEmblemMove);
+             if(tutorial is not null)LocalTutorialRules.Validate(current,actual,tutorial);
+             else if(nextCharacter.Gameplay.Tutorial!=current.Selected!.Gameplay.Tutorial)
+--- a/src/Serve100.Infrastructure/Storage/MySqlStateStore.RaidRewards.cs
++++ b/src/Serve100.Infrastructure/Storage/MySqlStateStore.RaidRewards.cs
+@@ -48,7 +48,7 @@
+         if(replay||verifyOnly)return;
+         foreach(var member in request.Members)
+         {
+-            if(!source.Reset.UnlimitedChallenges&&source.DailyAccountEntryLimit is {} accountLimit)
++            if((Spring95.TestEntryLimits||!source.Reset.UnlimitedChallenges)&&source.DailyAccountEntryLimit is {} accountLimit)
+             {
+                 if(accountLimit<=0)throw new InvalidDataException("Actual daily account entry limit is invalid");
+                 using var accountQuota=db.CreateCommand();accountQuota.Transaction=tx;
+@@ -56,7 +56,7 @@
+                 accountQuota.Parameters.AddWithValue("@account",member.Identity.Account);accountQuota.Parameters.AddWithValue("@uid",member.Identity.Uid);
+                 accountQuota.Parameters.AddWithValue("@type",request.Raid.RaidType);accountQuota.Parameters.AddWithValue("@day",buckets.Day);
+                 using var accounts=await accountQuota.ExecuteReaderAsync(token);
+-                if(!await accounts.ReadAsync(token)||accounts.GetInt64(1)==0&&accounts.GetInt64(0)>=accountLimit)
++                if(!await accounts.ReadAsync(token)||accounts.GetInt64(1)==0&&accounts.GetInt64(0)>=(Spring95.TestEntryLimits?Spring95.TestEntries:accountLimit))
+                     throw new InvalidDataException("Source daily account raid entry quota is exhausted");
+             }
+             using var quota=db.CreateCommand();quota.Transaction=tx;
+@@ -72,9 +72,9 @@
+             quota.Parameters.AddWithValue("@day",buckets.Day);quota.Parameters.AddWithValue("@week",buckets.Week);
+             using(var counts=await quota.ExecuteReaderAsync(token))
+             {
+-                if(!await counts.ReadAsync(token)||counts.GetInt64(2)!=0||!source.Reset.UnlimitedChallenges
+-                    &&(counts.GetInt64(0)>=source.Reset.DailyClearLimit||counts.GetInt64(1)>=source.Reset.WeeklyClearLimit
+-                        ||!source.Reset.RetryAfterFailure&&counts.GetInt64(3)!=0))
++                if(!await counts.ReadAsync(token)||counts.GetInt64(2)!=0
++                    ||Spring95.RaidEntryExhausted(counts.GetInt64(0),counts.GetInt64(1),source.Reset.DailyClearLimit,source.Reset.WeeklyClearLimit,source.Reset.UnlimitedChallenges)
++                    ||!source.Reset.UnlimitedChallenges&&!source.Reset.RetryAfterFailure&&counts.GetInt64(3)!=0)
+                     throw new InvalidDataException("A real raid member has exhausted count eligibility or owns an unresolved attempt");
+             }
+             using var insert=db.CreateCommand();insert.Transaction=tx;

@@ -44,3 +44,5 @@
 - 2026-12-28 [弓箭手 128 款分色礼包与原路径贴图修复](2026-12-28/01-spring95-k17.md) · [spring95-k17](../versions/spring95-k17/README.md)
 
 - 2026-12-28 [恢复商城道具页并移除两个 Esc 入口](2026-12-28/02-spring95-k17.1.md) · [spring95-k17.1](../versions/spring95-k17.1/README.md)
+
+- 2026-12-28 [R17b 团本基础修复与重连校验](2026-12-28/03-spring95-r17b.md) · [spring95-r17b](../versions/spring95-r17b/README.md)

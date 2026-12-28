@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "spring95-r17b",
+  "date": "2026-12-28",
+  "status": "historical",
+  "title": "R17b 团本基础修复与重连校验",
+  "record": "records/2026-12-28/03-spring95-r17b.md",
+  "parent": "spring95-k17.1",
+  "client": {
+    "sha256": "388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747",
+    "bytes": 473378485
+  },
+  "server": {
+    "baseline": "spring95-r16-archer-colors-items01",
+    "deployment": "spring95-r17-dispatch01",
+    "files": {
+      "Serve100.Game.dll": "db0580f78885e18b02da02b74cbc7edb87eab37047bd0fa0114bec669bdd7bfd",
+      "Serve100.Host.dll": "309d8fca0def3674260817cf59c6cecee21ed704d53531db475dffefd311ed76",
+      "Serve100.Infrastructure.dll": "26889bd131a334e373e0eed430eae2b9f982796fc92cfeb78e98cf395fd39674",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d"
+    },
+    "baseline_files": {
+      "Serve100.Game.dll": "67fdd27f1fd187bc3c50e52e25db413855f87e1a79536d669cbdd1a66d74d294",
+      "Serve100.Host.dll": "c19b28131375b61e27c2be915a9e563a37817d85b36b0cf4b7821ae2d6d4be65",
+      "Serve100.Infrastructure.dll": "e5425858dc44b49a8dab23ed5e99961ec215c209d8672ba3b33f96a186a6c172",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-r17b.patch": "f037e3a9b69eeb74c4753b0a1e206122aea7b8323d2b69081061495925386d1a"
+  },
+  "supplemental_records": []
+}
