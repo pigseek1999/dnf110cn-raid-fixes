@@ -1,0 +1,40 @@
+--- a/src/Serve100.Host/LocalChannelCatalog.cs
++++ b/src/Serve100.Host/LocalChannelCatalog.cs
+@@ -188,7 +188,7 @@
+             // 110CN 桥接模式：8 地区 + 交易-拍卖行 + 2 决斗 + 洞察(63) + 云上(69)/流放(72)/黑鸦(73) + 100 级团本(23/32/45/50/67/68/76/78) + 110CN 专属(9)，满编共 32 个频道。
+             foreach(var sourceTown in Client110TownChannels)
+             {
+-                if(Spring95.Enabled && sourceTown.Id is HigherSeonId or WahrheitId or DeLosEmpireId)continue;
++                if(Spring95.Enabled && sourceTown.Id is HigherSeonId or WahrheitId)continue;
+                 var town=Spring95.Enabled && sourceTown.Id==TownId
+                     ? sourceTown with {Name="阿拉德",CategoryTag="[elven_guard]"} : sourceTown;
+                 entries110List.Add(new(town.Id,town.Type,town.Name));
+@@ -235,8 +235,15 @@
+     {
+         var row=PublishRow(source,new(channel.Id,channel.Type,channel.Name));
+         row=ReplaceCategoryTag(row,channel.CategoryTag);
+-        return Regex.Replace(row,@"^(\d+\s+`[^`]*`\s+\d+\s+`[^`]*`(?:\s+-?\d+){5}\s+)-?\d+(\s+)-?\d+(?=\s|$)",
+-            match=>match.Groups[1].Value+"1"+match.Groups[2].Value+"110");
++        var limits=Regex.Match(row,@"^(\d+\s+`[^`]*`\s+\d+\s+`[^`]*`(?:\s+-?\d+){5}\s+)-?\d+(\s+)-?\d+(?=\s|$)");
++        bool deLos95=Spring95.Enabled && channel.Id==DeLosEmpireId;
++        if(!limits.Success)
++        {
++            if(deLos95)throw new InvalidDataException("Channel 15 town template level limits are missing or malformed");
++            return row;
++        }
++        return limits.Groups[1].Value+(deLos95?"90":"1")+limits.Groups[2].Value
++            +(deLos95?"99":"110")+row[limits.Length..];
+     }
+ 
+     // 110CN DNF.exe 0x3a95c37 -> 0x3aa4b10 classifies special-section channels by exact CategoryTag whitelist
+--- a/src/Serve100.Host/ServerOptions.cs
++++ b/src/Serve100.Host/ServerOptions.cs
+@@ -80,7 +80,7 @@
+                     if(AdditionalGameChannels.Remove(previous,out var port))
+                         AdditionalGameChannels.TryAdd(current,port);
+             foreach(var id in AdditionalGameChannels.Keys.ToArray())
+-                if(id is not (11 or 12 or 13 or 14 or 23 or 32 or 36 or 45 or 50 or 52 or 54 or 66 or 251 or 252))
++                if(id is not (11 or 12 or 13 or 14 or 15 or 23 or 32 or 36 or 45 or 50 or 52 or 54 or 66 or 251 or 252))
+                     AdditionalGameChannels.Remove(id);
+         }
+         foreach(var channel in LocalChannelCatalog.PublishedLobbies(includeSpecialLobbies,includeRaids,includeClient110:Client110BridgeEnabled))

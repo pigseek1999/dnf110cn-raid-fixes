@@ -55,3 +55,4 @@
 - 2026-12-28 [安徒恩频道选择无反应的排查边界](2026-12-28/08-r17l-channel.md) · [spring95-r17l](../versions/spring95-r17l/README.md)
 - 2026-12-28 [安徒恩第23类任务索引离线复核](2026-12-28/09-r17l-anton.md) · [spring95-r17l](../versions/spring95-r17l/README.md)
 - 2026-12-28 [卢克地区15候选离线审查（暂缓补丁）](2026-12-28/10-r17l-luke-region15.md) · [spring95-r17l](../versions/spring95-r17l/README.md)
+- 2026-12-28 [卢克地区15二版推荐90～99（未部署）](2026-12-28/11-r17l-luke-region15-v2.md) · [spring95-r17l](../versions/spring95-r17l/README.md)
