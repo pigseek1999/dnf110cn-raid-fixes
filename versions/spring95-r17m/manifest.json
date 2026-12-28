@@ -25,5 +25,8 @@
   },
   "artifacts": {
     "patches/server/spring95-region15-90-99.patch": "42972002016199738120b252803813caf5405dbc35edb2c42d08e2a7fa79d71e"
-  }
+  },
+  "supplemental_records": [
+    "records/2026-12-28/14-r17m-quest-gates.md"
+  ]
 }
