@@ -1,5 +1,7 @@
 # 协作联调清单
 
+> **Spring95 下一批候选（未部署）**　[六项集成、同版三件及回退](../records/2026-12-28/28-integration.md)。使用同批 Game、Host、Infrastructure，勿混用旧候选。
+
 > **Spring95 组队验收**　[16 项分环节台账](../records/2026-12-28/24-party-acceptance.md) · 按实际版本逐项登记多人实测。
 
 > **Spring95 客户端更新源**　[安徒恩全流程85级（更新源已发布，待双人实测）](../versions/spring95-anton85/README.md) · [版本验证](../records/2026-12-28/21-anton85.md)。右门中间版未发布。
