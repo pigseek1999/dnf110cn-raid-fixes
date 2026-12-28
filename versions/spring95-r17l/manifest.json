@@ -26,6 +26,7 @@
     "patches/server/spring95-r17l.patch": "311fb64e1971e6cacd9ad93ba80096ca7a69080024553ec6804caba085584ba2"
   },
   "supplemental_records": [
-    "records/2026-12-28/08-r17l-channel.md"
+    "records/2026-12-28/08-r17l-channel.md",
+    "records/2026-12-28/09-r17l-anton.md"
   ]
 }
