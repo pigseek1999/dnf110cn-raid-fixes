@@ -7,3 +7,4 @@
 后续构建保留 LocalCommerceExecutor 的 WardrobeSource 及调用点，勿重复应用补丁或用旧 Game 覆盖。合入其他改动后重新验证并记录新摘要。服务端已恢复，客户端开盒待验收。
 
 K17.1 仅作参考基线，SHA256 为 388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747。本次未更新客户端。
+- [护石与符文90级首版审查（旧装名望待修）](../../records/2026-12-28/17-talisman90-review.md)

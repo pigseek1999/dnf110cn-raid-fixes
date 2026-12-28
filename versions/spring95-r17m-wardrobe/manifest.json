@@ -26,5 +26,8 @@
   },
   "artifacts": {
     "patches/server/spring95-wardrobe.patch": "881d4cd5636b72ed8044bcdd319c2d788a2c860c0dbe4f0a49d32d7b4aa29794"
-  }
+  },
+  "supplemental_records": [
+    "records/2026-12-28/17-talisman90-review.md"
+  ]
 }
