@@ -9,3 +9,4 @@
 K17.1 仅作参考基线，SHA256 为 388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747。本次未更新客户端。
 - [护石与符文90级首版审查（旧装名望待修）](../../records/2026-12-28/17-talisman90-review.md)
 - [护石与符文90级二版（待合并）](../../records/2026-12-28/18-talisman90-v2.md)
+- [赛丽亚六种小晶块金币直购（待合并）](../../records/2026-12-28/19-seria-crystals.md)

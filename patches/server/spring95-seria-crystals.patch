@@ -1,0 +1,59 @@
+--- a/src/Serve100.Game/Spring95.cs
++++ b/src/Serve100.Game/Spring95.cs
+@@ -34,7 +34,7 @@
+         if (shop is 100000334 or 100000372 or 100000692 or 276 or 101298) return false;
+         if (npc == 2 && shop == uint.MaxValue) return false;
+         if (shop == 15) return item is 1106 or 1107 or 1108 or 1112 or 1113 or 1114
+-            or 3033 or 3034 or 3035 or 3036 or 2680313 or 2680314 or 2680328 or 2680329;
++            or 3033 or 3034 or 3035 or 3036 or 3037 or 3262 or 2680313 or 2680314 or 2680328 or 2680329;
+         if (shop == 100000694) return item is 3137 or 3141 or 3146 or 3150 or 3155 or 3160;
+         return shop is not (100000690 or 400000093 or 400000094 or 400000248 or 400001482 or 400001494 or 400001497 or 400001499
+             or 400001475 or 400001481 or 400001493 or 100000034 or 100000044 or 100000788);
+--- a/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.Towns.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalCommerceCatalog.Towns.cs
+@@ -42,6 +42,23 @@
+         400001493u, 400001494u, 400001495u, 400001496u, 400001497u // 2023金秋 奥特曼战令商店 0~4 (400001484..400001488)
+     ];
+ 
++    // Quote only this shelf. Keep the original item templates, hashes and other merchants intact.
++    internal static LocalNpcOffer Spring95CrystalOffer(uint id,string definition)
++    {
++        var script=new GiftResourceScript(definition);
++        bool color=id is >=3033 and <=3036;
++        if(!color && id is not (3037 or 3262)
++            ||script.Section("value")!=(color?"40":id==3262?"400":"")
++            ||script.Section("price")!=(id==3037?"100":"")
++            ||script.Section("need material")!=(color?"3037 5":"")
++            ||script.Section("stackable type")!=(color?"`[material]` 4":id==3262?"`[material]` 8":"`[material]` 2"))
++            throw new InvalidDataException("Spring95 crystal terms changed");
++        if(color)
++            definition=Regex.Replace(definition,@"(?m)^\[need material\]\s+3037\s+5\s+\[/need material\][ \t]*\r?$","[price]\n40");
++        if(id==3262)definition+="\n[price]\n600\n";
++        return new(id,checked((uint)LocalPvfNpcShopCatalog.GoldPrice(definition,id)),false);
++    }
++
+     private void PrepareTownMerchants(HashSet<uint> supported)
+     {
+         bool isClient110=_resources.BudgetPolicy.IsClient110;
+@@ -226,6 +243,21 @@
+                             foreach(var payment in purchase.Payments)supported.Add(payment.Template.TemplateId);
+                     }
+                 }
++                if(Spring95.Enabled && isClient110 && npc==2 && owner==2 && shop==15 && failure is null
++                    && resolvedShopPath.Equals("itemshop/(r)equipmentshop7.shp",StringComparison.OrdinalIgnoreCase))
++                {
++                    foreach(uint crystal in new uint[]{3033,3034,3035,3036,3037,3262})
++                    {
++                        var quote=Spring95CrystalOffer(crystal,_resources.Text(_resources.Resolve("stackable",crystal)));
++                        foreach(var (job,ids) in jobProductLists)
++                        {
++                            if(!ids.Contains(3033L)||!ids.Contains(3034L)||!ids.Contains(3035L)||!ids.Contains(3036L))
++                                throw new InvalidDataException("Spring95 Seria shelf changed");
++                            _npc[(owner,shop,job,crystal)]=quote;
++                        }
++                        supported.Add(crystal);
++                    }
++                }
+                 if(failure is not null)_townGaps.Add(new(npc,shop,resolvedShopPath,failure,Stage:"ShopRules",References:fullChain));
+             }
+         }
