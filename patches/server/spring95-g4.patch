@@ -1,0 +1,21 @@
+--- a/src/Serve100.Game/LocalEvildomChallengeCoordinator.cs
++++ b/src/Serve100.Game/LocalEvildomChallengeCoordinator.cs
+@@ -183,8 +183,16 @@
+                 LocalDungeonRoom destination;
+                 try
+                 {
+-                    if(room.Monsters.Any(m=>m.BlocksRoom)&&!run.ClearedRooms.Contains((room.X,room.Y)))throw new InvalidDataException("Actual room still has live canonical blockers");
+-                    destination=definition.Warps.Any(w=>w.SourceX==room.X&&w.SourceY==room.Y&&w.DestinationX==move.X&&w.DestinationY==move.Y)
++                    bool warp=definition.Warps.Any(w=>w.SourceX==room.X&&w.SourceY==room.Y&&w.DestinationX==move.X&&w.DestinationY==move.Y);
++                    // R16 declares one side room off the final boss. Its outbound warp
++                    // cannot wait for a boss kill, which ends the entire run. Moving
++                    // creates no kill/clear facts. The return still needs the guard.
++                    bool bossSideRoom=Spring95.Enabled&&warp&&definition.Id==400000105
++                        &&room is {X:12,Y:0,MapId:400000524}&&move is {X:12,Y:1}
++                        &&room.Monsters is [{Code:407000556,Type:3,BlocksRoom:true,Dummy:false}]
++                        &&definition.Rooms.Any(r=>r is {X:12,Y:1,MapId:400000525}&&r.Monsters is [{Code:407000558,BlocksRoom:true,Dummy:false}]);
++                    if(!bossSideRoom&&room.Monsters.Any(m=>m.BlocksRoom)&&!run.ClearedRooms.Contains((room.X,room.Y)))throw new InvalidDataException("Actual room still has live canonical blockers");
++                    destination=warp
+                         ?LocalDungeonNavigation.OrderedRooms(definition).Single(r=>r.X==move.X&&r.Y==move.Y):LocalDungeonNavigation.Destination(run,move.X,move.Y);
+                 }
+                 catch(InvalidDataException error){return Rejected(roster,error.Message);}

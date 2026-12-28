@@ -70,3 +70,4 @@
 - 2026-12-28 [奈恩时空石双支付与缔造者合并回归（待部署）](2026-12-28/23-naen-creator.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
 - 2026-12-28 [Spring95 组队全流程待验收](2026-12-28/24-party-acceptance.md)
 - 2026-12-28 [八图回城保护与代号希望前置（集成候选）](2026-12-28/25-team-routes.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
+- 2026-12-28 [魔界大战挑战支路与守卫反例（集成候选）](2026-12-28/26-g4.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)
