@@ -64,3 +64,9 @@
 [R17L 安徒恩名望不足时回城](versions/spring95-r17l/README.md) · [过程记录](records/2026-12-28/07-spring95-r17l.md)
 
 低名望回城修复已部署，双人模拟通过。安徒恩卡片点击无响应仍未解决。
+
+## spring95-r17m · 2026-12-28
+
+[R17M 恢复德洛斯帝国频道 15](versions/spring95-r17m/README.md) · [部署记录](records/2026-12-28/13-spring95-r17m.md)
+
+服务端已部署，频道推荐 90～99，角色上限 95。目录与 TCP 验证通过，客户端入场待测。

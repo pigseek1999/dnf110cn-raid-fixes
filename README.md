@@ -1,6 +1,6 @@
 # DNF 110CN 团本修复协作
 
-> **95 级分支**　[当前 R17L 服务端](versions/spring95-r17l/README.md) · [实机记录](records/2026-12-28/05-r17-field.md) · [双人模拟](records/2026-12-28/06-r17-pair.md) · [安徒恩频道待查](records/2026-12-28/08-r17l-channel.md)。下文 V3 为早期 110CN 基线。
+> **95 级分支**　[当前 R17M 服务端](versions/spring95-r17m/README.md) · [部署验证](records/2026-12-28/13-spring95-r17m.md) · [实机记录](records/2026-12-28/05-r17-field.md) · [双人模拟](records/2026-12-28/06-r17-pair.md) · [安徒恩本机修订待实测](records/2026-12-28/12-r17l-anton-client.md)。下文 V3 为早期 110CN 基线。
 
 **接手起点为 V3 四页客户端和已回退的服务端。** 目前没有可用的安徒恩、卢克新增入口。不要部署七卡布局或 V4 赛季页，多次点击 V4 曾导致客户端黑屏。
 

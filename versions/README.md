@@ -39,3 +39,5 @@
 - 2026-12-28 [spring95-r17k](spring95-r17k/README.md) · historical · [R17k 漩涡、普雷进图与结算修复](../records/2026-12-28/04-spring95-r17k.md)
 
 - 2026-12-28 [spring95-r17l](spring95-r17l/README.md) · candidate · [R17L 安徒恩名望不足时回城](../records/2026-12-28/07-spring95-r17l.md)
+
+- 2026-12-28 [spring95-r17m](spring95-r17m/README.md) · candidate · [R17M 恢复德洛斯帝国频道 15（已部署，待实测）](../records/2026-12-28/13-spring95-r17m.md)

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "spring95-r17m",
+  "date": "2026-12-28",
+  "status": "candidate",
+  "title": "R17M 恢复德洛斯帝国频道 15",
+  "record": "records/2026-12-28/13-spring95-r17m.md",
+  "parent": "spring95-r17l",
+  "client": {
+    "sha256": "388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747",
+    "bytes": 473378485,
+    "role": "reference-only"
+  },
+  "server": {
+    "baseline": "spring95-r17l",
+    "deployment": "spring95-r17-dispatch09",
+    "files": {
+      "Serve100.Game.dll": "e771e268eb832427d9b2c1ca6d486676d39f12718c6e3a83463cf6e56d07e24b",
+      "Serve100.Host.dll": "9b840637d0310876ce54ea8557623e965a9f70d7c3f3ce33212e180781757553",
+      "Serve100.Infrastructure.dll": "5f31fc00f9fe3855daa8d14dcc6ea536829f8e4e3bbb9d25c8c5527ad4a2784d",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-region15-90-99.patch": "42972002016199738120b252803813caf5405dbc35edb2c42d08e2a7fa79d71e"
+  }
+}
