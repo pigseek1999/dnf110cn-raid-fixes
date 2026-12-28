@@ -58,3 +58,9 @@
 [R17k 漩涡、普雷进图与结算修复](versions/spring95-r17k/README.md) · [过程记录](records/2026-12-28/04-spring95-r17k.md)
 
 归档 R17b 到 R17k 的有效变更，分开记录早期引导实机、失败复现和双人模拟。
+
+## spring95-r17l · 2026-12-28
+
+[R17L 安徒恩名望不足时回城](versions/spring95-r17l/README.md) · [过程记录](records/2026-12-28/07-spring95-r17l.md)
+
+低名望回城修复已部署，双人模拟通过。安徒恩卡片点击无响应仍未解决。

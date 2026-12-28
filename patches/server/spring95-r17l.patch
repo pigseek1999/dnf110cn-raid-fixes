@@ -1,0 +1,67 @@
+--- a/src/Serve100.Game/LocalEntry.cs
++++ b/src/Serve100.Game/LocalEntry.cs
+@@ -27,6 +27,7 @@
+     public bool PendingPlacement {get;init;}
+     public bool RelaxedClient110Admission { get; init; }
+     public bool LukeTownFallback {get;init;}
++    public bool AntonTownFallback {get;init;}
+ }
+ public static class LocalDuelEntryRules
+ {
+@@ -404,6 +405,8 @@
+             token.ThrowIfCancellationRequested();
+             var channel=context.Snapshot.Get<LocalChannelState>() ?? new(LocalChannelKind.Town);
+             // Re-evaluate each newly selected character against the original channel.
++            if(channel.AntonTownFallback && command is LocalSelectCommand)
++                channel=channel with {Kind=LocalChannelKind.Anton,AntonTownFallback=false,Ready=false,Position=null,LastTransition=null};
+             if(channel.LukeTownFallback && command is LocalSelectCommand)
+                 channel=channel with {Kind=LocalChannelKind.Luke,LukeTownFallback=false,Ready=false,Position=null,LastTransition=null};
+             bool duel=channel.Kind is LocalChannelKind.FreeDuel or LocalChannelKind.RankedDuel;
+@@ -509,6 +512,23 @@
+                     if(isRaidChannel&&(raidRules is null||!LocalRaidLobbyRules.Valid(raidRules)||!LocalRaidLobbyRules.Eligible(selected,raidRules,channel.RelaxedClient110Admission)
+                         ||towns is null||!towns.AllowsPosition(selected,raidRules.RecruitingPoint)))
+                         return Result(LocalEntryStatus.RaidSelectionUnavailable);
++                    // Check the chosen character before the client leaves the selection flow.
++                    // The original check on town sync remains authoritative for admission.
++                    if(Spring95.Enabled && isRaidChannel && raidRules!.RaidType==0
++                        && store is IClient110AdvancedDungeonStore roster && raidFame is not null)
++                    {
++                        var scoped=current with {Selected=selected};
++                        var preview=await roster.ReadAccountCharacterAssetsAsync(current.Account,selected.Id,token);
++                        if(preview is null || !preview.Current(scoped) || preview.AccountRevision!=scoped.AssetRevision)
++                            return Result(LocalEntryStatus.LeaseLost);
++                        if(!AntonProgress.Accepts(raidFame(scoped,selected,preview)))
++                        {
++                            if(towns is null || LocalTutorialRules.Pending(selected) || towns.RoomEntry(selected) is null)
++                                return Result(LocalEntryStatus.RaidSelectionUnavailable);
++                            channel=new LocalChannelState(LocalChannelKind.Town)
++                                {SelectionGeneration=channel.SelectionGeneration,RelaxedClient110Admission=channel.RelaxedClient110Admission,AntonTownFallback=true};
++                        }
++                    }
+                     if(isRaidChannel && raidRules!.RaidType==1)
+                     {
+                         if(store is not IAntonProgress history)return Result(LocalEntryStatus.RaidSelectionUnavailable);
+--- a/src/Serve100.Host/LocalEntryModule.cs
++++ b/src/Serve100.Host/LocalEntryModule.cs
+@@ -597,6 +597,10 @@
+                 RequestedTown=command is LocalTownChangeCommand rtc3?(ushort?)rtc3.Town:null,
+                 RequestedArea=command is LocalTownChangeCommand rtc4?(ushort?)rtc4.Area:null,
+                 TransitionKind=command is LocalTownChangeCommand rtc5?(byte?)rtc5.TransitionKind:null,
++                EntryChannel=command is LocalSelectCommand or LocalTownSyncCommand ? (int?)context.ChannelId : null,
++                EntryDestination=command is LocalSelectCommand or LocalTownSyncCommand ? outcome.Channel?.Kind.ToString() : null,
++                EntryFallback=outcome.Channel is {LukeTownFallback:true} ? "LukeRequiresAnton" :
++                    outcome.Channel is {AntonTownFallback:true} ? "AntonFame" : null,
+                 TargetNpcId=command is LocalTownChangeCommand rtc6?(uint?)rtc6.TargetNpcId:null};
+             string detail;
+             if (townTiming is null) detail = System.Text.Json.JsonSerializer.Serialize(evidence);
+@@ -807,6 +811,10 @@
+                     await Wallet();
+                     await Notice(24,TownBody(loading));
+                     if(outcome.Status==LocalEntryStatus.RaidEntered)await RaidList();
++                    if(context.Client110Bridge && Spring95.Enabled && outcome.Status is LocalEntryStatus.TownEntered or LocalEntryStatus.TownLoading
++                        && outcome.Channel is {Kind:LocalChannelKind.Town,AntonTownFallback:true})
++                        await Notice(LocalServerNoticePackets.Opcode,LocalServerNoticePackets.Announcement(
++                            $"已返回赛丽亚房间。进入安徒恩频道需要冒险家名望达到{AntonProgress.MinimumFame}，请检查当前穿戴的装备。"));
+                     if(context.Client110Bridge && Spring95.Enabled && outcome.Status is LocalEntryStatus.TownEntered or LocalEntryStatus.TownLoading
+                         && outcome.Channel is {Kind:LocalChannelKind.Town,LukeTownFallback:true})
+                         await Notice(LocalServerNoticePackets.Opcode,LocalServerNoticePackets.Announcement(

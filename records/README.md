@@ -50,3 +50,6 @@
 - 2026-12-28 [R17k 漩涡、普雷进图与结算修复](2026-12-28/04-spring95-r17k.md) · [spring95-r17k](../versions/spring95-r17k/README.md)
 - 2026-12-28 [R17 分阶段实机、失败与撤回记录](2026-12-28/05-r17-field.md) · [spring95-r17k](../versions/spring95-r17k/README.md)
 - 2026-12-28 [四团本双人隔离模拟与翻牌对照](2026-12-28/06-r17-pair.md) · [spring95-r17k](../versions/spring95-r17k/README.md)
+
+- 2026-12-28 [R17L 安徒恩名望不足时回城](2026-12-28/07-spring95-r17l.md) · [spring95-r17l](../versions/spring95-r17l/README.md)
+- 2026-12-28 [安徒恩频道选择无反应的排查边界](2026-12-28/08-r17l-channel.md) · [spring95-r17l](../versions/spring95-r17l/README.md)

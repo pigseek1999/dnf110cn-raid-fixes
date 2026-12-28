@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "spring95-r17l",
+  "date": "2026-12-28",
+  "status": "candidate",
+  "title": "R17L 安徒恩名望不足时回城",
+  "record": "records/2026-12-28/07-spring95-r17l.md",
+  "parent": "spring95-r17k",
+  "client": {
+    "sha256": "388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747",
+    "bytes": 473378485
+  },
+  "server": {
+    "baseline": "spring95-r17k",
+    "deployment": "spring95-r17-dispatch08",
+    "files": {
+      "Serve100.Game.dll": "e771e268eb832427d9b2c1ca6d486676d39f12718c6e3a83463cf6e56d07e24b",
+      "Serve100.Host.dll": "52bfddaea1c4ea762e34c9a4ec7f11faac1f8048203e08ea3a16d6838e03c291",
+      "Serve100.Infrastructure.dll": "5f31fc00f9fe3855daa8d14dcc6ea536829f8e4e3bbb9d25c8c5527ad4a2784d",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d"
+    }
+  },
+  "artifacts": {
+    "patches/server/spring95-r17l.patch": "311fb64e1971e6cacd9ad93ba80096ca7a69080024553ec6804caba085584ba2"
+  },
+  "supplemental_records": [
+    "records/2026-12-28/08-r17l-channel.md"
+  ]
+}

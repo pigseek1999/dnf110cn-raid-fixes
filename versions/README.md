@@ -37,3 +37,5 @@
 - 2026-12-28 [spring95-r17b](spring95-r17b/README.md) · historical · [R17b 团本基础修复与重连校验](../records/2026-12-28/03-spring95-r17b.md)
 
 - 2026-12-28 [spring95-r17k](spring95-r17k/README.md) · historical · [R17k 漩涡、普雷进图与结算修复](../records/2026-12-28/04-spring95-r17k.md)
+
+- 2026-12-28 [spring95-r17l](spring95-r17l/README.md) · candidate · [R17L 安徒恩名望不足时回城](../records/2026-12-28/07-spring95-r17l.md)
