@@ -1,0 +1,23 @@
+--- a/src/Serve100.Game/LocalPartyDungeonCoordinator.Guild.cs
++++ b/src/Serve100.Game/LocalPartyDungeonCoordinator.Guild.cs
+@@ -44,6 +44,20 @@
+         bool weiyang=LocalOperationHopeAdmission.IsWeiyangPartyRun(previous.Run);
+         if(command is LocalDungeonDrainWeiyangResultCommand&&!weiyang)
+             return Rejected(previous.Roster,"No shared Weiyang result is pending");
++        // A leader's confirmed group exit must not retire a peer's active free-card timer.
++        // The existing per-session timer remains responsible for the actual grant.
++        if(Spring95.Enabled && command is LocalDungeonSettlementExitCommand {Action:1}
++            && previous.Run.Definition?.Id is (LocalNormalFiendwar.Dungeon or LocalOperationHopeLayout.Dungeon
++                or 7300 or 7304 or 7308 or 7312 or 7316 or 7327)
++            && participants.Any(p=>p.Member.Identity!=sender && p.Run.Death is null
++                && p.Snapshot.Get<LocalDungeonSettlementState>() is {ResultSent:true,LayoutSent:true,
++                    EmptyCardRevealed:false,FreeCardTimeoutBlocked:false,FreeCardOpenedAt:{} opened,ExitOption:null} pendingCard
++                && pendingCard.RunId==previous.Run.RunId
++                // Allow one selection interval for the existing timeout handler after it becomes due.
++                // A lost timer or missing claim must never hold the entire group indefinitely.
++                && _clock.GetTimestamp()>=opened
++                && _clock.GetElapsedTime(opened)<LocalDungeonSettlementRules.FreeCardSelectionTime*2))
++            return Rejected(previous.Roster,"队友正在翻牌，请等免费牌结算后再返回或重试。");
+         if(weiyang&&command is LocalDungeonSettlementExitCommand {Action:1}&&participants.Any(member=>!HasWeiyangResult(member.Snapshot,previous.Run.RunId)))
+             return Rejected(previous.Roster,"等待全体队员完成未央结算后再返回城镇。");
+         if(weiyang&&command is LocalDungeonPickupCommand pickup)

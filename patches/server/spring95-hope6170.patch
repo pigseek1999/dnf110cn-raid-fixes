@@ -1,0 +1,14 @@
+--- a/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
++++ b/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
+@@ -280,6 +280,11 @@
+                 try {fixedIdentity=fixedIdentity with {StormLaneRoute=LocalStormLaneRules.ChooseExcluding(previous.Run.Permissions,recent,fixedIdentity.Seed)};}
+                 catch(Exception error) when(error is InvalidDataException or JsonException){return Rejected(roster,error.Message);}
+             }
++            // Match the durable party writer before creating any per-member plans.
++            if(Spring95.Enabled && command is LocalDungeonEnterCommand {Dungeon:LocalOperationHopeLayout.Dungeon}
++                && previous?.Run.Gate==LocalOperationHopeLayout.Gate
++                && participants.Any(p=>p.Account!.Selected!.Gameplay.Quests.Cleared.GetValueOrDefault(LocalOperationHopeLayout.UnlockQuest)==0))
++                return Rejected(roster,"Operation Hope requires every member to complete quest 6170");
+             if(command is LocalDungeonEnterCommand {Dungeon:LocalNormalFiendwar.Dungeon}&&guildEventPlannerFactory is null)
+                 return Rejected(roster,"Normal Fiend War requires shared party combat");
+             var plans=new List<Planned>();
