@@ -1,0 +1,276 @@
+diff --git a/src/Serve100.Game/LocalEntry.cs b/src/Serve100.Game/LocalEntry.cs
+--- a/src/Serve100.Game/LocalEntry.cs
++++ b/src/Serve100.Game/LocalEntry.cs
+@@ -483,7 +483,7 @@
+                     if(current.Characters.Length>=LocalCharacterSlots.Capacity(current.Premium))return Result(LocalEntryStatus.CapacityReached);
+                     if(current.Characters.Any(c=>LocalEntryRules.NameKey(c.Name)==LocalEntryRules.NameKey(create.Name)))return Result(LocalEntryStatus.NameTaken);
+                     var template=templates.Get(create.Job,create.GrowType);
+-                    if(template==null || template.Job!=create.Job || template.Gameplay.Progression.GrowType!=create.GrowType)
++                    if(template==null || template.Job!=create.Job || template.Gameplay.Progression.GrowType!=(SpringFirstJob.Required(create.Job)?0:create.GrowType))
+                         return Result(LocalEntryStatus.JobUnavailable);
+                     if(create.CompleteOpening&&template.Gameplay.Tutorial is {Completed:false} openingTutorial)
+                         template=template with {Gameplay=template.Gameplay with {Tutorial=openingTutorial with {Completed=true,ReturnPoint=new(38,1,450,234,5)}}};
+diff --git a/src/Serve100.Game/LocalClassChange.cs b/src/Serve100.Game/LocalClassChange.cs
+--- a/src/Serve100.Game/LocalClassChange.cs
++++ b/src/Serve100.Game/LocalClassChange.cs
+@@ -12,8 +12,10 @@
+         byte current=character.Gameplay.Progression.GrowType;
+         if(current==grow)return character;
+         if(current!=0)throw new InvalidDataException("First class change cannot replace an existing branch or awakening");
++        if(SpringFirstJob.Pending(character)&&(!SpringFirstJob.Listed(character.Job,grow)||character.Level<15||character.Gameplay.FirstJobTrial!=SpringTrial.Ready))
++            throw new InvalidDataException("Complete the Spring95 trial first");
+         var profile=LocalSkillsRules.Advance(character.Job,character.Level,character.Gameplay,grow,skills);
+-        return character with {Gameplay=profile,Stats=progression.Growth(character.Job,character.Level,grow,character.Stats)};
++        return character with {Gameplay=SpringFirstJob.Pending(character)?profile with {FirstJobTrial=SpringTrial.Completed}:profile,Stats=progression.Growth(character.Job,character.Level,grow,character.Stats)};
+     }
+ }
+ 
+@@ -22,7 +24,7 @@
+ {
+     public async ValueTask<CommandEffect> ExecuteAsync(SessionCommand command,CommandContext context,CancellationToken token)
+     {
+-        if(command is not (LocalClassChangeCommand or LocalClassReplacementCommand))return await inner.ExecuteAsync(command,context,token);
++        if(command is not (LocalClassChangeCommand or LocalClassReplacementCommand or SpringAcceptTrial))return await inner.ExecuteAsync(command,context,token);
+         var account=context.Snapshot.Get<LocalAccountSnapshot>()??LocalAccountSnapshot.Empty(context.SessionId);
+         var snapshot=context.Snapshot.Get<LocalAssetsSnapshot>();
+         CommandEffect Reject(LocalGameplayStatus status,string? reason=null,ushort error=7)=>new("LocalClassChange",new LocalGameplayOutcome(status,account,snapshot,Reason:reason,Error:error));
+@@ -32,7 +34,9 @@
+         try
+         {
+             var before=await store.ReadAssetsAsync(account,token);token.ThrowIfCancellationRequested();LocalAssetsRules.Validate(before,account);
+-            var plan=command is LocalClassReplacementCommand replacement
++            var plan=command is SpringAcceptTrial
++                ?new LocalClassReplacementPlan(SpringFirstJob.Accept(account.Selected!),before)
++                :command is LocalClassReplacementCommand replacement
+                 ?LocalClassReplacementRules.Plan(account.Selected!,before,replacement,skills,progression)
+                 :new LocalClassReplacementPlan(LocalClassChangeRules.Change(account.Selected!,((LocalClassChangeCommand)command).Grow,skills,progression),before);
+             var character=plan.Character;
+@@ -42,7 +46,7 @@
+                 return new("LocalClassChange",new LocalGameplayOutcome(LocalGameplayStatus.Unchanged,account,before,Apply:true));
+             var write=await store.PrepareGameplayChangeAsync(account,before,character,plan.Assets,token);
+             try{return new("LocalClassChange",Prepared:new LocalGameplayPrepared(write,account,before,character,plan.Assets,
+-                (next,assets)=>new LocalGameplayOutcome(LocalGameplayStatus.ClassChanged,next,assets,Apply:true)));}
++                (next,assets)=>new LocalGameplayOutcome(command is SpringAcceptTrial?LocalGameplayStatus.Accepted:LocalGameplayStatus.ClassChanged,next,assets,Apply:true)));}
+             catch{write.Dispose();throw;}
+         }
+         catch(LocalEntryLeaseException){return Reject(LocalGameplayStatus.LeaseLost);}
+diff --git a/src/Serve100.Game/LocalDungeonSettlement.Executor.cs b/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
+--- a/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
++++ b/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
+@@ -573,7 +573,7 @@
+                             ?LocalDungeonSettlementRules.Rechallenge(account.Selected!,assets,run.Definition,_time.GetUtcNow()):null,
+                         PendingConfirmation=confirmation is not null && pending is {Confirmations.IsDefaultOrEmpty:false}?LocalDungeonPendingConfirmationState.Empty:null});
+             }
+-            var resultCharacter=nextCharacter;
++            var resultCharacter=SpringFirstJob.Settle(nextCharacter,status,run.DungeonCleared);
+             var unlockedPermissions=ImmutableArray<(uint DungeonId, sbyte WireLevel)>.Empty;
+             if(command is LocalDungeonPlayResultCommand&&run.Definition is {} clearDefinition)
+                 (resultCharacter,unlockedPermissions)=LocalDungeonDifficultyRules.AdvanceOnClear(resultCharacter,clearDefinition);
+diff --git a/src/Serve100.Game/LocalGameplayExecution.cs b/src/Serve100.Game/LocalGameplayExecution.cs
+--- a/src/Serve100.Game/LocalGameplayExecution.cs
++++ b/src/Serve100.Game/LocalGameplayExecution.cs
+@@ -76,6 +76,8 @@
+     {
+         if(growType>5 || growType!=0 && !skills.SupportsBranch(job,growType))return null;
+         var template=Get(job);
++        if(SpringFirstJob.Required(job)&&template!=null)
++            return template with {Gameplay=template.Gameplay with {FirstJobTrial=SpringTrial.Available}};
+         // Explicit new-character policy: level one in the selected profession.
+         // Reuse resource grants at that level; do not grant awakening, quest
+         // completion, level15 rewards or alter existing characters.
+diff --git a/src/Serve100.Game/LocalLevel100Capsule.cs b/src/Serve100.Game/LocalLevel100Capsule.cs
+--- a/src/Serve100.Game/LocalLevel100Capsule.cs
++++ b/src/Serve100.Game/LocalLevel100Capsule.cs
+@@ -41,7 +41,7 @@
+         byte growType=before.Progression.GrowType;
+         if(character.Job is not (9 or 10)&&branch==0)
+         {
+-            if(growType!=0||selectedGrow is <1 or >5||!skills.SupportsBranch(character.Job,(byte)selectedGrow))
++            if(SpringFirstJob.Pending(character)||growType!=0||selectedGrow is <1 or >5||!skills.SupportsBranch(character.Job,(byte)selectedGrow))
+                 throw new InvalidDataException("Capsule profession selection is not a supported current job branch");
+             branch=checked((byte)selectedGrow);growType=branch;
+         }
+diff --git a/src/Serve100.Game/LocalQuests.cs b/src/Serve100.Game/LocalQuests.cs
+--- a/src/Serve100.Game/LocalQuests.cs
++++ b/src/Serve100.Game/LocalQuests.cs
+@@ -1527,7 +1527,9 @@
+         byte packed=c.Gameplay.Progression.GrowType;int grow=packed&15;
+         if(c.Job>16||packed>0x3f||grow>5)throw new InvalidDataException("Quest reward character branch is invalid");
+         bool Matches(LocalQuestRewardRow r)=>r.Job==-1||r.Job==c.Job&&(r.Grow==-1||r.Grow==grow);
+-        var rewards=q.RewardRows.IsEmpty?q.Rewards:q.RewardRows.Where(Matches).Select(r=>r.Item).ToImmutableArray();
++        var rewards=q.RewardRows.IsEmpty?q.Rewards:q.RewardRows.Where(Matches).Select(r=>r.Item).ToImmutableArray();
++        if(q.Id is 3145 or 3149 or 3154 && SpringFirstJob.Pending(c))
++            rewards=rewards.AddRange(SpringFirstJob.Starter(c,q));
+         if(q.SelectionRewardRows.IsEmpty)
+         {
+             if(selection!=ushort.MaxValue)throw new InvalidDataException("Quest has no selectable reward");
+diff --git a/src/Serve100.Game/SpringFirstJob.cs b/src/Serve100.Game/SpringFirstJob.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Serve100.Game/SpringFirstJob.cs
+@@ -0,0 +1,75 @@
++namespace Serve100.Game;
++
++// The PVF's 999 is a disabled description. Keep this server quest outside
++// Quests.Cleared so story skips, inherited clears and tickets cannot grant it.
++public enum SpringTrial : byte { Legacy, Available, Active, Ready, Completed }
++public sealed partial record LocalGameplayProfile
++{
++    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
++    public SpringTrial FirstJobTrial {get;init;}
++}
++public sealed record SpringAcceptTrial : SessionCommand;
++
++public static class SpringFirstJob
++{
++    public static bool Required(byte job)=>Spring95.Enabled && job is <=16 and not (9 or 10);
++    public static bool Pending(LocalCharacter c)=>Required(c.Job)&&c.Gameplay.Initialized
++        &&c.Gameplay.Progression.GrowType==0&&c.Gameplay.FirstJobTrial!=SpringTrial.Legacy;
++    public static LocalCharacter Accept(LocalCharacter c)
++    {
++        if(!Pending(c)||c.Level<15||c.Gameplay.FirstJobTrial!=SpringTrial.Available)
++            throw new InvalidDataException("Trial is unavailable");
++        return c with {Gameplay=c.Gameplay with {FirstJobTrial=SpringTrial.Active}};
++    }
++    // Participating in a valid level-15+ clear also accepts the trial.
++    // Called after settlement validation and duplicate receipt handling only.
++    public static LocalCharacter Settle(LocalCharacter c,LocalDungeonSettlementStatus status,bool cleared)
++    {
++        if(status!=LocalDungeonSettlementStatus.Completed||!cleared||!Pending(c)||c.Level<15)return c;
++        return Cleared(c.Gameplay.FirstJobTrial==SpringTrial.Available?Accept(c):c);
++    }
++
++    // Q3145, Q3149 and Q3154 lack a grow-zero kit. Pick one existing
++    // same-job starter set by weapon ID. Never write a temporary branch.
++    public static IEnumerable<LocalQuestItemRequirement> Starter(LocalCharacter c,LocalQuestDefinition q)
++    {
++        if(!q.Client110Verified||!Pending(c)||q.RewardRows.Any(r=>r.Job==c.Job&&r.Grow<=0))return [];
++        ReadOnlySpan<uint> weapons=q.Id switch
++        {
++            3145=>[101010438,402000093,104010230,106020186,108000198,104010230,109000203,402000093,106020186,0,0,101010438,101030473,114000021,108000198,116000005,117000145],
++            3149=>[101010440,402000096,104010232,106020188,108000200,104010232,109000205,402000096,106020188,0,0,101010440,101030477,114000024,108000200,116000007,117000146],
++            3154=>[101010373,102000231,104010184,106020135,108000148,104010184,109000151,102000231,106020135,0,0,101010373,101030286,114000042,108000148,116000044,117000009],
++            _=>[]
++        };
++        if(weapons.IsEmpty)return [];
++        uint weapon=weapons[c.Job];
++        var row=q.RewardRows.FirstOrDefault(r=>r.Job==c.Job&&r.Item.Template==weapon);
++        if(row==null)return [];
++        var kit=q.RewardRows.Where(r=>r.Job==c.Job&&r.Grow==row.Grow).Select(r=>r.Item).ToArray();
++        return kit.Length==6&&kit.All(i=>i.Count==1)&&kit.Distinct().Count()==6?kit:[];
++    }
++    public static LocalCharacter Cleared(LocalCharacter c)=>Pending(c)&&c.Level>=15&&c.Gameplay.FirstJobTrial==SpringTrial.Active
++        ?c with {Gameplay=c.Gameplay with {FirstJobTrial=SpringTrial.Ready}}:c;
++
++    // Display only. Authorization always uses the prepared PVF skill catalog.
++    private static readonly string[] Names=[
++        "剑魂 鬼泣 狂战士 阿修罗 剑影","气功师 散打 街霸 柔道家","漫游枪手 枪炮师 机械师 弹药专家 合金战士",
++        "元素师 召唤师 战斗法师 魔道学者 小魔女","光明骑士 蓝拳使者 驱魔师 惩戒者","漫游枪手 枪炮师 机械师 弹药专家",
++        "暗星 黑夜术士 忍者 影舞者","气功师 散打 街霸 柔道家","元素爆破师 冰结师 猩红法师 逐风者 次元行者",
++        "","","驭剑士 暗殿骑士 契魔者 流浪武士 刃影","精灵骑士 混沌魔灵 帕拉丁 龙骑士","征战者 决战者 狩猎者 暗枪士",
++        "光明骑士 正义审判者 驱魔师 除恶者","暗刃 特工 战线佣兵 源能专家","缪斯 旅人"];
++    public static bool Listed(byte job,byte grow)=>Required(job)&&grow>=1&&grow<=Names[job].Split(' ').Length;
++    public static SessionCommand? Request(LocalCharacter c,string[] args)
++    {
++        if(!Pending(c)||c.Level<15||args.Length!=2||args[0]!="#转职")return null;
++        if(c.Gameplay.FirstJobTrial==SpringTrial.Available&&args[1]=="接取")return new SpringAcceptTrial();
++        return c.Gameplay.FirstJobTrial==SpringTrial.Ready&&args[1] is [>= '1' and <= '5']
++            &&Listed(c.Job,(byte)(args[1][0]-'0'))?new LocalClassChangeCommand((byte)(args[1][0]-'0')):null;
++    }
++    public static string Hint(LocalCharacter c)=>!Pending(c)?"当前角色无需首次转职。":c.Gameplay.FirstJobTrial switch
++    {
++        SpringTrial.Active=>"转职试炼已接取。通关一次地下城并结算，回城输入 #转职 查看分支。",
++        SpringTrial.Ready=>"试炼完成！若有转职面板可直接选择，或普通聊天输入 #转职 空格 编号。"+string.Join(" ",Names[c.Job].Split(' ').Select((n,i)=>$"{i+1}{n}")),
++        _=>"转职试炼：达到15级后通关一次地下城并结算即可选职业。也可在城镇普通聊天输入 #转职 接取。"
++    };
++}
+diff --git a/src/Serve100.Host/Client110GameplayRoutes.cs b/src/Serve100.Host/Client110GameplayRoutes.cs
+--- a/src/Serve100.Host/Client110GameplayRoutes.cs
++++ b/src/Serve100.Host/Client110GameplayRoutes.cs
+@@ -402,6 +402,9 @@
+         builder.AddRangeUnique(
+             Client110SocialModule.CommandRoutes(gmBridge110, parties110, guilds110, prepareGmItem110, bakalCoordinator110, raids110),
+             "Client110Social");
++        if(Spring95.Enabled && quests110 is not null)
++            builder.Wrap(RouteTableBuilder.GameKey(Client110SocialPackets.ChatOpcode),
++                inner=>new SpringTrialChat(inner,quests110,unlockSpecialChannelQuests110));
+         if(Spring95.Enabled&&services.GetService<LocalClient110WorkshopCatalog>() is {} pityCatalog)
+         {
+             _=SpringRecipeRules.All.Count();
+diff --git a/src/Serve100.Host/Client110QuestsCommerceModule.cs b/src/Serve100.Host/Client110QuestsCommerceModule.cs
+--- a/src/Serve100.Host/Client110QuestsCommerceModule.cs
++++ b/src/Serve100.Host/Client110QuestsCommerceModule.cs
+@@ -372,7 +372,7 @@
+         return (primary.ToArray(), growthGuide.ToArray());
+     }
+ 
+-    private static async ValueTask<(LocalCharacter Character, LocalAssetsSnapshot? Assets, bool Synced)> EnsureGrowthGuideSyncedAsync(
++    internal static async ValueTask<(LocalCharacter Character, LocalAssetsSnapshot? Assets, bool Synced)> EnsureGrowthGuideSyncedAsync(
+         RouteContext context,
+         LocalCharacter character,
+         LocalAssetsSnapshot? assets,
+diff --git a/src/Serve100.Host/LocalEntryModule.cs b/src/Serve100.Host/LocalEntryModule.cs
+--- a/src/Serve100.Host/LocalEntryModule.cs
++++ b/src/Serve100.Host/LocalEntryModule.cs
+@@ -810,7 +810,10 @@
+                     await Notice(22,PositionBody(loading));await Notice(23,AreaBody(loading));
+                     await Wallet();
+                     await Notice(24,TownBody(loading));
+-                    if(outcome.Status==LocalEntryStatus.RaidEntered)await RaidList();
++                    if(outcome.Status==LocalEntryStatus.RaidEntered)await RaidList();
++                    if(context.Client110Bridge && outcome.Status is LocalEntryStatus.TownEntered or LocalEntryStatus.TownLoading
++                        && state.Selected is {} trialActor && SpringFirstJob.Pending(trialActor))
++                        await Notice(LocalServerNoticePackets.Opcode,LocalServerNoticePackets.Announcement(SpringFirstJob.Hint(trialActor)));
+                     if(context.Client110Bridge && Spring95.Enabled && outcome.Status is LocalEntryStatus.TownEntered or LocalEntryStatus.TownLoading
+                         && outcome.Channel is {Kind:LocalChannelKind.Town,AntonTownFallback:true})
+                         await Notice(LocalServerNoticePackets.Opcode,LocalServerNoticePackets.Announcement(
+diff --git a/src/Serve100.Host/SpringTrialChat.cs b/src/Serve100.Host/SpringTrialChat.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Serve100.Host/SpringTrialChat.cs
+@@ -0,0 +1,45 @@
++using Serve100.Game;
++using Serve100.Protocol;
++
++namespace Serve100.Host;
++
++internal sealed class SpringTrialChat(IFrameHandler inner,ILocalQuestCatalog quests,bool unlock):IFrameHandler
++{
++    public ValueTask<RouteResult> HandleAsync(WirePacket packet,RouteContext context,CancellationToken token)
++    {
++        var message=LocalChatPackets.Read(packet.Body);
++        var args=message.Text.Split(' ',StringSplitOptions.RemoveEmptyEntries);
++        if(message.Kind!=0||args.Length==0||args[0]!="#转职")return inner.HandleAsync(packet,context,token);
++        return LocalSessionProjectionGate.RunAsync(context,token,()=>Handle(packet,context,args,token));
++    }
++    private static async ValueTask<RouteResult> Reply(WirePacket packet,RouteContext context,string text,CancellationToken token)
++    {
++        await Client110FestivalItemsModule.SendAckAsync(context,packet.Opcode,packet.Sequence,LocalChatPackets.Reply(true),token);
++        await Client110FestivalItemsModule.SendNoticeAsync(context,LocalServerNoticePackets.Opcode,packet.Sequence,
++            LocalServerNoticePackets.Announcement(text),token);
++        return new("SpringTrialChat");
++    }
++    private async ValueTask<RouteResult> Handle(WirePacket packet,RouteContext context,string[] args,CancellationToken token)
++    {
++        ValueTask<RouteResult> Say(string text)=>Reply(packet,context,text,token);
++        if(context.NativeRequestIsNew==false||context.NativeRequestPosition is {} pos&&(pos<0||unchecked((ushort)pos)!=packet.Sequence))
++            return await Say("重复请求已忽略。");
++        var account=context.Session.Snapshot.Get<LocalAccountSnapshot>();
++        if(account?.Selected is not {} actor||!LocalEntryRules.Owns(account,context.Session.Id)||account.Phase!=LocalEntryPhase.TownReady)
++            return await Say("请回城后再转职。");
++        SessionCommand? cmd=SpringFirstJob.Request(actor,args);
++        if(cmd is null)return await Say(SpringFirstJob.Hint(actor));
++        var result=await context.Session.SubmitAsync(cmd,token);
++        if(result.Outcome is not LocalGameplayOutcome outcome||outcome.Result==LocalGameplayStatus.LeaseLost)
++            throw new ProtocolException("Trial owner unavailable");
++        if(outcome.Account.Selected is not {} c||c.Id!=actor.Id)return await Say("角色已变更。");
++        if(outcome.Result==LocalGameplayStatus.Accepted)return await Say(SpringFirstJob.Hint(c));
++        if(outcome.Result!=LocalGameplayStatus.ClassChanged)return await Say("转职请求未生效，请输入 #转职 查看进度。");
++        await Client110FestivalItemsModule.SendNoticeAsync(context,2,packet.Sequence,
++            LocalActorProjection.Mode0(context,LocalEntryModule.View(c)),token);
++        await LocalSkillsModule.ProjectAsync(context,packet.Sequence,c,token);
++        var (synced,bag,changed)=await Client110QuestsCommerceModule.EnsureGrowthGuideSyncedAsync(context,c,outcome.Assets,quests,token);
++        await Client110QuestsCommerceModule.ProjectQuestsInternalAsync(context,packet.Sequence,synced,quests,bag,token,unlock,triggerGrowthGuideScan:changed);
++        return await Say("转职成功，已更新职业和技能。");
++    }
++}
