@@ -1,5 +1,7 @@
 # DNF 110CN 团本修复协作
 
+> **Spring95 下次维护**　[衣柜外盒待发布清单](records/2026-12-28/15-r17m-wardrobe.md) · 随其他修改合并，不单独重启。必须带上更新的 Serve100.Game.dll，只换 Host 不生效。
+
 > **95 级分支**　[当前 R17M 服务端](versions/spring95-r17m/README.md) · [部署验证](records/2026-12-28/13-spring95-r17m.md) · [实机记录](records/2026-12-28/05-r17-field.md) · [双人模拟](records/2026-12-28/06-r17-pair.md) · [安徒恩本机修订待实测](records/2026-12-28/12-r17l-anton-client.md)。下文 V3 为早期 110CN 基线。
 
 **接手起点为 V3 四页客户端和已回退的服务端。** 目前没有可用的安徒恩、卢克新增入口。不要部署七卡布局或 V4 赛季页，多次点击 V4 曾导致客户端黑屏。

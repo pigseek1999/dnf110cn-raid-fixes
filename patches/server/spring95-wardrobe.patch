@@ -1,0 +1,44 @@
+--- a/src/Serve100.Game/LocalCommerceExecutor.cs
++++ b/src/Serve100.Game/LocalCommerceExecutor.cs
+@@ -186,6 +186,33 @@
+     ILocalOculusCatalog? oculus=null,TimeProvider? timeProvider=null,ILocalSkillCatalog? skills=null,ILocalMidsummer2021Catalog? midsummer=null,
+     ILocalClient110GrowthCatalog? growth110=null,ILocalExpertJobCatalog? salvageExpert=null,ILocalEpicPieceCatalog? epicPieces=null) : ICommandExecutor
+ {
++    // Spring95 sells these 128 wardrobe parents as cash packages. Only adapt the
++    // comparison copy for the verified fixed gift. Never rewrite the saved row.
++    private static LocalGiftBoxDefinition WardrobeSource(ILocalCommerceCatalog catalog,ILocalItemTemplates templates,
++        LocalCharacter character,LocalItemTemplate saved,LocalGiftBoxDefinition gift)
++    {
++        uint id=saved.TemplateId;
++        if(!Spring95.Enabled || character.Job!=16 || id is <490960000 or >490960254 || (id&1)!=0
++            || saved is not {Kind:LocalItemKind.Stackable,CashPackage:true,PvfGiftItem:false,CashPackageReward:false}
++            || gift is not {Client110Verified:true,RequestOpcode:510,SelectionCount:-1,Materials:[],Usage:null,
++                Template:{CashPackage:false,PvfGiftItem:true},Categories:[{Rewards:[{Count:1,TemplateId:var child,Template:var inner}]}]}
++            || child!=id+1 || inner?.TemplateId!=child
++            || (gift.Template with {CashPackage=true,PvfGiftItem=false})!=saved || templates.Get(id)!=saved)
++            return gift;
++
++        // ResolveCash enforces the season's commodity -> parent -> single child mapping.
++        uint sku=1048200+(id-490960000)/2;
++        var sale=catalog.ResolveCash(character,sku);
++        var package=catalog.ResolvePackage(id);
++        if(sale.Commodity!=sku || sale.TemplateId!=id || sale.Count!=1 || sale.Cera!=100
++            || package.Template.TemplateId!=id || package.Template.ResourceHash!=saved.ResourceHash
++            || package.Contents is not [{Count:1,Template:var reward}]
++            || reward.TemplateId!=child || reward.ResourceHash!=inner.ResourceHash)
++            return gift;
++        return gift with {Template=saved};
++    }
++
++
+     private readonly TimeProvider _time=timeProvider??TimeProvider.System;
+     private static string GoldDebitReceiptKey(string deliveryKey) => $"gold-debit:{deliveryKey}";
+     public async ValueTask<CommandEffect> ExecuteAsync(SessionCommand command,CommandContext context,CancellationToken token)
+@@ -549,6 +576,7 @@
+                             if(store is not ISpringGiftStore||open.OpenCount!=1)throw new InvalidDataException("特殊货币礼盒请逐个开启");
+                             springGift=new(open.Slot,gift,openTime);
+                         }
++                        gift=WardrobeSource(catalog,templates,character,box.Template,gift);
+                         var plan=LocalGiftBoxRules.Plan(account,before,open.Slot,choices.Items,gift,openTime,open.Category,open.Subcategory,choices.Attributes,runes:choices.Runes,openCount:open.OpenCount,growth110:growth110,spring:springGift);
+                         next=plan.Assets;nextCharacter=plan.Character;giftDebits=plan.Debits;giftRewards=plan.Rewards;
+                         if(plan.Rewards is [{EpicPiece:true} piece])
