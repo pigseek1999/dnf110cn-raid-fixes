@@ -59,4 +59,5 @@
 - 2026-12-28 [安徒恩第23类恢复12829（本机已安装，待实测）](2026-12-28/12-r17l-anton-client.md) · [spring95-r17l](../versions/spring95-r17l/README.md)
 - 2026-12-28 [R17M 恢复德洛斯帝国频道 15 · 部署与验证](2026-12-28/13-spring95-r17m.md) · [spring95-r17m](../versions/spring95-r17m/README.md)
 - 2026-12-28 [R17M 任务条件回归与上线后观察](2026-12-28/14-r17m-quest-gates.md) · [spring95-r17m](../versions/spring95-r17m/README.md)
-- 2026-12-28 [弓箭手衣柜外盒修复（待合并）](2026-12-28/15-r17m-wardrobe.md) · [spring95-r17m](../versions/spring95-r17m/README.md)
+- 2026-12-28 [衣柜外盒发布前验证（历史）](2026-12-28/15-r17m-wardrobe.md) · [spring95-r17m](../versions/spring95-r17m/README.md)
+- 2026-12-28 [R17M 衣柜外盒已单独发布，待实机验收](2026-12-28/16-r17m-wardrobe-deploy.md) · [spring95-r17m-wardrobe](../versions/spring95-r17m-wardrobe/README.md)

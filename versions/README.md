@@ -1,6 +1,6 @@
 # 版本目录
 
-> **Spring95 下次维护**　[衣柜外盒待发布清单](../records/2026-12-28/15-r17m-wardrobe.md) · 随其他修改合并，不单独重启。必须带上更新的 Serve100.Game.dll，只换 Host 不生效。
+> **Spring95 当前服务端**　[R17M 衣柜外盒已单独发布，待实机验收](../versions/spring95-r17m-wardrobe/README.md) · [部署记录](../records/2026-12-28/16-r17m-wardrobe-deploy.md)。后续保留更新后的 Serve100.Game.dll，勿重复打补丁或覆盖为旧版。
 
 **当前接手版本为 [raid-v3-r1](raid-v3-r1/README.md)**，保留原有四个页签。状态为回退候选，尚未通过游戏内验收。
 
@@ -43,3 +43,5 @@
 - 2026-12-28 [spring95-r17l](spring95-r17l/README.md) · candidate · [R17L 安徒恩名望不足时回城](../records/2026-12-28/07-spring95-r17l.md)
 
 - 2026-12-28 [spring95-r17m](spring95-r17m/README.md) · candidate · [R17M 恢复德洛斯帝国频道 15（已部署，待实测）](../records/2026-12-28/13-spring95-r17m.md)
+
+- 2026-12-28 [spring95-r17m-wardrobe](spring95-r17m-wardrobe/README.md) · candidate · [R17M 衣柜外盒已单独发布，待实机验收](../records/2026-12-28/16-r17m-wardrobe-deploy.md)

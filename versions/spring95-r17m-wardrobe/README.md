@@ -1,0 +1,9 @@
+# R17M 衣柜外盒已单独发布，待实机验收
+
+[清单](manifest.json) · [部署与回退](../../records/2026-12-28/16-r17m-wardrobe-deploy.md) · [相对 R17M 的增量](../../patches/server/spring95-wardrobe.patch) · [前版](../spring95-r17m/README.md)
+
+仓库用 spring95-r17m-wardrobe 区分此次更新。线上标记仍为 spring95-r17-dispatch09，核对时请看 Serve100.Game.dll 的 SHA256，当前为 ea0f763d4d6ca562a61441404a9d714b7c4769500668e2ba62a28340348a75de。
+
+后续构建保留 LocalCommerceExecutor 的 WardrobeSource 及调用点，勿重复应用补丁或用旧 Game 覆盖。合入其他改动后重新验证并记录新摘要。服务端已恢复，客户端开盒待验收。
+
+K17.1 仅作参考基线，SHA256 为 388d2cc4fd5454eed4bd1ca5a2a73777d9ddd33bfa9b551541c978bee515e747。本次未更新客户端。

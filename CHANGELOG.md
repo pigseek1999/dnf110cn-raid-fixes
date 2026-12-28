@@ -70,3 +70,9 @@
 [R17M 恢复德洛斯帝国频道 15](versions/spring95-r17m/README.md) · [部署记录](records/2026-12-28/13-spring95-r17m.md)
 
 服务端已部署，频道推荐 90～99，角色上限 95。目录与 TCP 验证通过，客户端入场待测。
+
+## spring95-r17m-wardrobe · 2026-12-28
+
+[R17M 衣柜外盒已单独发布，待实机验收](versions/spring95-r17m-wardrobe/README.md) · [部署记录](records/2026-12-28/16-r17m-wardrobe-deploy.md)
+
+仅更新 Game，线上标记不变。后续构建须保留修复。

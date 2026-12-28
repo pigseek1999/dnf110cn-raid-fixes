@@ -1,6 +1,6 @@
 # 协作联调清单
 
-> **Spring95 下次维护**　[衣柜外盒待发布清单](../records/2026-12-28/15-r17m-wardrobe.md) · 随其他修改合并，不单独重启。必须带上更新的 Serve100.Game.dll，只换 Host 不生效。
+> **Spring95 当前服务端**　[R17M 衣柜外盒已单独发布，待实机验收](../versions/spring95-r17m-wardrobe/README.md) · [部署记录](../records/2026-12-28/16-r17m-wardrobe-deploy.md)。后续保留更新后的 Serve100.Game.dll，勿重复打补丁或覆盖为旧版。
 
 当前目标为 [raid-v3-r1](../versions/raid-v3-r1/README.md)。先确认客户端和实际运行的服务端版本，再记录游戏现象。仓库仅提供差异与说明，预发布附件不含完整客户端。
 
