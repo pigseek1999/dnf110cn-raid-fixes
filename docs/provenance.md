@@ -114,7 +114,9 @@
 
 |修复|来源|实际修改处|适配与替代|验证|
 |---|---|---|---|---|
-|原生技能书|[#144](https://github.com/lingzhang-web/110cn/pull/144) · [07fd376c47](https://github.com/lingzhang-web/110cn/commit/07fd376c47cf5a652f6038d52fb769b96bafc58b)|LocalExperienceItemModule、LocalExperienceBookResources、Client110CommercePackets、LocalQuestCatalog.Region85|上游 8 文件提供 C30 与 ACK30。本地适配模板缓存、消耗品栏优先、金库限制和任务进度。96 任务及清单发 96 本 1031、32 本 1204。原 C44 候选未上线，已替代。|四书等级边界与隔离库回滚、重登通过。未用同一数据库角色跑完 96 项。|
+|原生技能书|[#144](https://github.com/lingzhang-web/110cn/pull/144) · [07fd376c47](https://github.com/lingzhang-web/110cn/commit/07fd376c47cf5a652f6038d52fb769b96bafc58b)|LocalExperienceItemModule、LocalExperienceBookResources、Client110CommercePackets|上游 8 文件提供 C30 与 ACK30。本地适配模板缓存、消耗品栏优先、金库限制和任务进度。本行仅含使用功能。原 C44 候选未上线，已替代。|四书等级边界与隔离库回滚、重登通过。未用同一数据库角色跑完 96 项。|
+|挑战任务技能书奖励|本地自研 · Native30 任务配置|Region85/29001.qst 至 29096.qst、quests.json、LocalQuestCatalog.Region85|原奖励外追加 96 本 1031 与 32 本 1204，手动用完合计 480 SP、32 TP。非 #144 的上游发放规则。|[逐项核验与回退](../records/2026-12-29/13-native30raid.md#quest95)|
+|材料挑战掉率下调|本地自研 · Native30 相对 R17Z|Region85/29065.qst 至 29096.qst 与 quests.json 的 drops|收集量仍为 2，基础乘 0.9 取整，成长契约再乘 1.2。|[32 项新旧值、测算与回退](../records/2026-12-29/13-native30raid.md#quest95)|
 |探索丛林|[#150](https://github.com/lingzhang-web/110cn/pull/150) · [17b36f45b3](https://github.com/lingzhang-web/110cn/commit/17b36f45b31d8ba88ff1b37a9a82b95b84524e3f)|LocalDungeonCombat.Executor、Rules|上游修领主先死后剧情演员阻塞。本服取两文件接入既有战斗逻辑，限定核验 3199、22、迷宫 1、房间 53371。|独立库 120 断言，最终 PVF 和库专项退出码 0。|
 |分解机|[#149](https://github.com/lingzhang-web/110cn/pull/149) · [d248e4d7b8](https://github.com/lingzhang-web/110cn/commit/d248e4d7b8c3a00ba5aa2a207cdb73e155d36a8b)|LocalExpertJobShopModule.EndAsync|上游放宽分解师自动落位。本服只合一处业务文件，适配双模式验证，走离目标仍关摊。|95 与 110 的 C623、C35、N526 通过。|
 |限次物品|[#151](https://github.com/lingzhang-web/110cn/pull/151) · [922c4a6e8b](https://github.com/lingzhang-web/110cn/commit/922c4a6e8b4ff92082abec5402cd940210ff154b)|LocalItemUsageCounts、Client110FestivalItemsModule、Client110ItemUsagePackets 等 11 文件|上游同步 N528 日、周、累计。本地处理节日模块冲突，接入 CashPackage510Handler 的 commerce 参数和既有进城顺序。|两模式专项及进城顺序通过，未跑上游全套。|
