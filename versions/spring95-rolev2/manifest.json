@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "spring95-rolev2",
+  "date": "2026-12-29",
+  "status": "candidate",
+  "title": "RoleV2 转职任务角色分栏显示验证",
+  "record": "records/2026-12-29/19-rolev2.md",
+  "parent": "spring95-side96",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "client": {
+    "sha256": "142968bb804b21def3cd0c3d0971cdfe67e40bdc070bb7a3bc8108faec71e4b5",
+    "bytes": 473376145,
+    "update_version": "Spring95-Linus63-Region96-Side96-RoleV2-142968BB804B",
+    "role": "client-only",
+    "rollback": {
+      "sha256": "97f4582d6f9faac3bb75afebb06f200546f89693edd8e71e1ec534294de70a74",
+      "bytes": 473376294,
+      "update_version": "Spring95-Linus63-Region96-Side96-97F4582D6F9F",
+      "role": "paired"
+    },
+    "delta_sha256": "2f1b7cce9a509a5f9fa7f4c85d08a11d83cc90d411d160cb1cf876a3ccdacd9c",
+    "deltas": [
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376294,
+        "baseSha256": "97F4582D6F9FAAC3BB75AFEBB06F200546F89693EDD8E71E1EC534294DE70A74",
+        "size": 1056558,
+        "sha256": "2F1B7CCE9A509A5F9FA7F4C85D08A11D83CC90D411D160CB1CF876A3CCDACD9C"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473377203,
+        "baseSha256": "754BF49C27BD6357C7C1DBBE53EF009EFEA98766B800A14B2DBC8681A6DC2972",
+        "size": 1122117,
+        "sha256": "EF646CF99BBF9572CEC922DCF16EFEB957F85C50831000EA75893DA86A953BC1"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473380390,
+        "baseSha256": "BF2728EA96283004BC132C48719FEB9A2A08557DAA1371895C0169705234B016",
+        "size": 1410365,
+        "sha256": "5BCF25D892083A31F9354A14FC6B818D71EDD2C76F91A0AF5EF28A7544FF3EEC"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399390,
+        "baseSha256": "6208CDAFD30903374185B8130795C6B481B51CA61A198B191FDB09A39B5C8120",
+        "size": 1927160,
+        "sha256": "F94DE0E8A20A2ED8A34FC0F05B723758A024C037DEDAD1D30402C538B43283B5"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399303,
+        "baseSha256": "A71509DFC44EAB46025D2F103CAD7597BE7CC4EC977B85290CF7ADE80DA3A9A6",
+        "size": 1932413,
+        "sha256": "9DFF72E2103CC2D0A682201B075E3B636A497EE9F7F01ADB2415CDA5667EF947"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398829,
+        "baseSha256": "A127883409C1F2561B650D2DE2288313BF77114E0D59EEBA80F308A55E7202E5",
+        "size": 2183913,
+        "sha256": "946147478B59B6719C60221D4047C629603F2929C7AC05EE4AF46F043C3697DA"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398848,
+        "baseSha256": "D21D9008BC71F80CFFB1F657A2394483DA515D5C95D56D8D44E80261711C91EB",
+        "size": 2153773,
+        "sha256": "1F6C7E71922D0376994D5831ACD84685A846739CB581520F569BDBE80BA59F8A"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473393216,
+        "baseSha256": "166C366492EA8D9B37532BB8FF69D2DAEF9FA462FD23A580B055D67AAA73A461",
+        "size": 10424125,
+        "sha256": "372D42162B1ED8F269DEDD68B71149221CF9E85F66595EE423D4F46296B280C9"
+      }
+    ],
+    "manifest_sha256": "8cbf77cfbf0718c9a82884d028aa67a3d0e1d4699f5f8c43135238914ef80b6f",
+    "previous_manifest_sha256": "ed4d3f1c3e5509d875b1356bade7bb6b166caeab7e5fd30731094418263fd5eb"
+  },
+  "server": {
+    "baseline": "spring95-side96",
+    "deployment": "spring95-side96",
+    "replace": []
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "客户端 63 条转职任务分类与显示字段"
+  ]
+}

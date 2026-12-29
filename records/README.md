@@ -1,11 +1,12 @@
 # 过程记录
 
-> **Spring95 当前归档**　[Spring95-Linus63-Region96-Side96-97F4582D6F9F](../versions/spring95-side96/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/18-side96.md)。
+> **Spring95 当前归档**　[Spring95-Linus63-Region96-Side96-RoleV2-142968BB804B](../versions/spring95-rolev2/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/19-rolev2.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与上一轮差分](../records/2026-12-29/17-launcher-deltas.md)。本轮差分见 Side96 切换记录。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮差分见 RoleV2 切换记录。
 
 ## Spring95 补档
 
+- 2026-12-29 [spring95-rolev2](../versions/spring95-rolev2/README.md) · [RoleV2 转职任务角色分栏显示验证](../records/2026-12-29/19-rolev2.md)
 - 2026-12-29 [spring95-side96](../versions/spring95-side96/README.md) · [Side96 区域外传挑战](../records/2026-12-29/18-side96.md)
 
 - 2026-12-29 [spring95-growth95](../versions/spring95-growth95/README.md) · [Growth95 成长与装备指南双端同步](../records/2026-12-29/16-growth95.md)

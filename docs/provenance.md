@@ -178,3 +178,11 @@
 |升级推荐分派|原生两张升级表及分派关系|客户端 `recommendguide/cos/recommendguidelist.cos`|95 仅挂接首表，第二表保留原字节。|核对分派与第二表摘要。误挂高等级表时恢复前版分派。|
 |哈林升级路线|原生首表前 50 段及第 51 段哈林路线|客户端 `recommendguide/cos/recommendguidelist/recommendguide1.cos`|保留前 50 段，哈林从 86–93 延至 95，移除根特皇宫和艾尔文泪湖附加推荐。|覆盖 1–95。断档或错误引导时连同分派回退。|
 |服务端指南移动校验|前版 TownRouteCatalog 与 SeriaWarpCatalog 原有解析和校验|服务端 `contentsguide/cos/dungeonlistguideinfo.cos`|同步客户端同一份列表，沿用原有等级、任务和位置检查。独立落点代码仅作离线对照，未上线。|实际 DLL 验证 19 个落点及反例。误传或越权时停止使用并评估双端回退。|
+
+## rolev2
+
+[RoleV2](../versions/spring95-rolev2/README.md) · [版本清单](../versions/spring95-rolev2/manifest.json) · [验证与回退](../records/2026-12-29/19-rolev2.md)
+
+|改动|原生参考|本服自主适配|验证与回退条件|
+|---|---|---|---|
+|转职任务分栏|Side96 客户端 PVF 的 questlistfilter.etc，以及 674 辅助装备、675 魔法石、2635 耳环、2670 特性点任务。四例均可同时使用 side 与 character。|仅修改客户端 63 条转职脚本的分类和相关字段。保留职业、奖励与服务端资格判定。原生样本不能证明界面筛选优先级。|全量比对只变 63 项。公网差分通过，实机待验。误显、缺栏或奖励异常时核对加载版本并评估恢复 Side96 客户端。|
