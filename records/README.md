@@ -4,6 +4,8 @@
 
 ## Spring95 补档
 
+- 2026-12-29 [历史来源复核及赛季 B 重放限制](2026-12-29/14-provenance.md)
+
 - 2026-12-29 [spring95-native30raid](../versions/spring95-native30raid/README.md) · [Native30Raid 原生技能书、四项修复与安徒恩卢克联调](../records/2026-12-29/13-native30raid.md)
 - 2026-12-29 [spring95-r17z](../versions/spring95-r17z/README.md) · [R17Z 四团挑战与每日必金](../records/2026-12-29/12-r17z.md)
 - 2026-12-29 [spring95-r17y](../versions/spring95-r17y/README.md) · [R17Y 原编队成员同步](../records/2026-12-29/11-r17y.md)

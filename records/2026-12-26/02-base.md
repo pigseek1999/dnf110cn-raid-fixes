@@ -7,3 +7,7 @@
 ## 回退方法
 
 恢复安徒恩索引修复版备份。
+
+## [2026-12-29 来源复核](../2026-12-29/14-provenance.md)
+
+综合版脚本复用 110cn 的 Story12900、BakalOpening、SacredAmplifyProtect，另由本服追加城镇 124。四处与构建收据吻合。
