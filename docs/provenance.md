@@ -230,3 +230,9 @@
 |---|---|---|
 |Infrastructure|本服 RoleV4 增量，`src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs` 更换 v6 键，在地区合并前后校验 63 对首转任务。源码与增量摘要见清单 offline。|正式进程 3681 条，落盘 3585 条。K 选职和林纳斯交付待验。|
 |客户端|基于 RoleV4 两段任务，将 126 条转职资源归入觉醒同类角色组。|本地完整包与八份差分摘要已核，公网差分 8/8，升级复查 2/2。F1 显示待验。|
+
+## side96-manual
+
+[版本页](../versions/spring95-side96-manual/README.md) · [清单](../versions/spring95-side96-manual/manifest.json) · [候选记录](../records/2026-12-29/24-side96-manual.md) · [部署核验](../records/2026-12-30/01-side96-manual-deployment.md)
+
+以 RoleV5 为前版，归档基线 `4a982f26a73a48e516594619b5c999cf0474bc5b`。本地比对四件服务组件、正式更新清单、完整客户端和八份差分的 SHA-256。首次编译旧件仅在隔离预检使用。部署、存档一致性、备份、隔离更新、联合回归、公网下载核验及正式登录器升级结果由部署方回传。公网核验通过，游戏内验收中。

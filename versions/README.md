@@ -1,11 +1,12 @@
 # 版本目录
 
-> **Spring95 当前归档**　[RoleV5 首转缓存与角色归类](../versions/spring95-role-v5/README.md) 已部署，公网升级与复查通过。F1、K、林纳斯交付待实机验证。[版本表](../docs/spring95.md) · [来源](../docs/provenance.md#role-v5) · [切换与测试](../records/2026-12-29/23-role-v5.md)。
+> **Spring95 当前归档**　[挑战手动接交与解锁提醒](../versions/spring95-side96-manual/README.md) 12 月 30 日已部署，公网核验通过，游戏内验收中。[版本表](../docs/spring95.md) · [来源](../docs/provenance.md#side96-manual) · [部署核验](../records/2026-12-30/01-side96-manual-deployment.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV5 八份差分](../versions/spring95-role-v5/manifest.json)。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [手动接交版八份差分](../versions/spring95-side96-manual/manifest.json)。
 
 ## Spring95 补档
 
+- 2026-12-30 [spring95-side96-manual](../versions/spring95-side96-manual/README.md) · [联合部署与核验](../records/2026-12-30/01-side96-manual-deployment.md) · [12 月 29 日候选与故障追溯](../records/2026-12-29/24-side96-manual.md)
 - 2026-12-29 [spring95-role-v5](../versions/spring95-role-v5/README.md) · [RoleV5 首转缓存与角色归类，已部署，公网复核通过，实机待验](../records/2026-12-29/23-role-v5.md)
 - 2026-12-29 [spring95-linus-trial](../versions/spring95-linus-trial/README.md) · [RoleV4 林纳斯两段首转与任务修复](../records/2026-12-29/22-linus-trial.md)
 - 2026-12-29 [spring95-native-job](../versions/spring95-native-job/README.md) · [原生 K 键首转，后续已替换](../records/2026-12-29/21-native-job.md)

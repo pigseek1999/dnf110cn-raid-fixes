@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "id": "spring95-side96-manual",
+  "date": "2026-12-29",
+  "title": "区域挑战手动接交、解锁提醒与描述调整",
+  "status": "candidate",
+  "record": "records/2026-12-29/24-side96-manual.md",
+  "parent": "spring95-role-v5",
+  "baseline": {
+    "repository": "pigseek1999/dnf110cn-raid-fixes",
+    "branch": "docs/95-reverse-plan",
+    "commit": "4a982f26a73a48e516594619b5c999cf0474bc5b"
+  },
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "scope": {
+    "first_id": 29001,
+    "last_id": 29096,
+    "count": 96,
+    "auto_accept": false,
+    "group_accept": false,
+    "auto_submit": false,
+    "group_submit": false,
+    "retain_until_manual_submit": true,
+    "acceptance_limits": null,
+    "unlock_notice": "once_per_unlock_batch_non_modal",
+    "preserve_progress": true,
+    "preserve_rewards": true
+  },
+  "client": {
+    "sha256": "aa566ff61460331288ae344f3dfa30535025847cdff10ede0fe8f68376e6c15c",
+    "bytes": 473387993,
+    "update_version": "Spring95-Linus63-Region96-ManualChallenge-AA566FF61460",
+    "manifest_sha256": "a40bbc39e736cbc511ce7f33a10400ba396004ecb91ca225d962833d27aa373f",
+    "deltas": [
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473388112,
+        "baseSha256": "DB52EB32DB5A91F732544DABA2CE262387EB6D24CD15898A858746844F174F5B",
+        "size": 723516,
+        "sha256": "5EA5A75A80D8DEB9EBF07B25693896A61F331ECFAF0D50F134221667B65E1621"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473388085,
+        "baseSha256": "76F2911C5489742620396BF6C8841F175EE2C8A471F862C30E3F65DFF76C28C1",
+        "size": 1159482,
+        "sha256": "88C664D8D9D241D6B66C69163511039351525857FD88134EA78ED8C7960820C6"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473378181,
+        "baseSha256": "02D729A9C6B9A24F6E163A48A941DB28FB51C0C0DD0D71FA1A4424B2F577B201",
+        "size": 10164440,
+        "sha256": "B958002C32DC9DE7C2A4E2646960F67503C109BBDC660D066D345689CB758D34"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376145,
+        "baseSha256": "142968BB804B21DEF3CD0C3D0971CDFE67E40BDC070BB7A3BC8108FAEC71E4B5",
+        "size": 10192260,
+        "sha256": "C5936FDED22AFA90612EEA73FDE909D1C3EF95D97AFBA8BBE07D2B2FDAE403A5"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376294,
+        "baseSha256": "97F4582D6F9FAAC3BB75AFEBB06F200546F89693EDD8E71E1EC534294DE70A74",
+        "size": 10192260,
+        "sha256": "016BED894CD0540B7E68074DE0D767930A8A53CFF6194C1ADDD776F208057AD8"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473377203,
+        "baseSha256": "754BF49C27BD6357C7C1DBBE53EF009EFEA98766B800A14B2DBC8681A6DC2972",
+        "size": 10192260,
+        "sha256": "0FE276E60A38683EF5AC14BB18097A326C4F9FB97C09E9AAD8FEDBF996BA2ACE"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473380390,
+        "baseSha256": "BF2728EA96283004BC132C48719FEB9A2A08557DAA1371895C0169705234B016",
+        "size": 10293106,
+        "sha256": "2CA2FD24E1615919308F34CB7C65BC66D60EE51DC03261670964A122AB23CB27"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399390,
+        "baseSha256": "6208CDAFD30903374185B8130795C6B481B51CA61A198B191FDB09A39B5C8120",
+        "size": 10659857,
+        "sha256": "2B6D8CD373BCC51AC0D1A80D98B2CFD8697DD8E0DF0D29C23D66E630F8D4B5E6"
+      }
+    ],
+    "description_change": {
+      "scope": "collection_conditions",
+      "count": 32,
+      "edit": "simplify_collection_condition_text_only",
+      "unchanged": 64,
+      "evidence": "reported"
+    },
+    "window_trial": {
+      "scope": "首转会面",
+      "first_id": 29101,
+      "last_id": 29163,
+      "count": 63,
+      "edit": "仅省略空奖励声明",
+      "preserve_two_stages": true,
+      "included_in_candidate": true,
+      "source": "reported",
+      "in_game_window_result": "unknown"
+    },
+    "verification": "local_size_and_sha256",
+    "delta_reconstruction": "not_run_locally"
+  },
+  "artifacts": {},
+  "server": {
+    "baseline": "spring95-role-v5",
+    "deployment": "spring95-side96-manual",
+    "files": {
+      "Serve100.Game.dll": "0fcfdcd5fc4c4081ccdbb2151062fd0441f597fd61449178add76eb5fe6e0616",
+      "Serve100.Host.dll": "6529e005d97b861889321a2815209222c768c48f5596e85b6c4776aa202657e4",
+      "Serve100.Infrastructure.dll": "dd62bd75416613439a9d2519a27dcce53fed47b1ac78ad42f2f3e9963831703b",
+      "Serve100.Protocol.dll": "42e4c9889e8dabd84ac3dd541dbe4d0efdd17c929e1718e4920f836d53e1a9e0"
+    },
+    "bytes": {
+      "Serve100.Game.dll": 12619776,
+      "Serve100.Host.dll": 7105024,
+      "Serve100.Infrastructure.dll": 6881280,
+      "Serve100.Protocol.dll": 2152960
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Host.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "e4360d5ccb161bfb97ddc920e15d53a1c407cde983490bc011b7502ce571b492",
+      "Serve100.Host.dll": "1d6655bed7b13fa84284a9bcaa57256fb74eef4058058031cab011c4d9054bb2"
+    },
+    "verification": "local_sha256_and_reported_deployment",
+    "build": "clean_rebuild_reported",
+    "regression": "game_layer_passed_reported"
+  },
+  "blocked_candidates": [
+    {
+      "reason": "联合回归拦截到旧内联",
+      "source": "reported",
+      "release_allowed": false,
+      "files": {
+        "Serve100.Game.dll": "15d9ddf3e1f17b4bbd8fd807060ae1f87dc7a99ca68d6929d2c6613228396a93",
+        "Serve100.Host.dll": "93f7098ec899260653a8d6e99d5b5b09f9a095b43facdf78e4b82d54a5d88c98"
+      },
+      "bytes": {
+        "Serve100.Game.dll": 12621312,
+        "Serve100.Host.dll": 7105024
+      },
+      "cause": "首次编译使用旧文件",
+      "environment": "isolated_precheck",
+      "deployed": false
+    }
+  ],
+  "game_layer": {
+    "source": "reported",
+    "manual_C31_C34_count": 96,
+    "no_group_bundling": "passed",
+    "all_regions_two_players_pending": 192,
+    "new_unlock_aggregation": "passed",
+    "new_unlock_deduplication": "passed",
+    "first_job_regression": "passed",
+    "result": "passed"
+  },
+  "supplemental_records": [
+    "records/2026-12-30/01-side96-manual-deployment.md"
+  ],
+  "provenance": "docs/provenance.md",
+  "deployment_checks": {
+    "source": "reported",
+    "date": "2026-12-30",
+    "timezone": "Asia/Shanghai",
+    "manifest_switched_at": "2026-12-30T00:25:43+08:00",
+    "service_checks": "passed",
+    "save_consistency": "passed",
+    "backup_checks": "passed",
+    "first_job_pairs": 63,
+    "isolated_update_passed": 20,
+    "isolated_update_total": 20,
+    "joint_regression_groups_passed": 9,
+    "assertions_passed": 5901,
+    "public_full_download": "verified",
+    "public_delta_downloads_verified": 8,
+    "public_delta_total": 8,
+    "role_v5_direct_update_bytes": 723516,
+    "role_v3_launcher_direct_update_sha256_match": true,
+    "dnf_exe_started": true,
+    "in_game_stage": "in_progress"
+  }
+}

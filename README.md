@@ -1,8 +1,8 @@
 # DNF 110CN 团本修复协作
 
-> **Spring95 当前归档**　[RoleV5 首转缓存与角色归类](versions/spring95-role-v5/README.md) 已部署，公网升级与复查通过。F1、K、林纳斯交付待实机验证。[版本表](docs/spring95.md) · [来源](docs/provenance.md#role-v5) · [切换与测试](records/2026-12-29/23-role-v5.md)。
+> **Spring95 当前归档**　[挑战手动接交与解锁提醒](versions/spring95-side96-manual/README.md) 12 月 30 日已部署，公网核验通过，游戏内验收中。[版本表](docs/spring95.md) · [来源](docs/provenance.md#side96-manual) · [部署核验](records/2026-12-30/01-side96-manual-deployment.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV5 八份差分](versions/spring95-role-v5/manifest.json)。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](records/2026-12-29/17-launcher-deltas.md)。本轮见 [手动接交版八份差分](versions/spring95-side96-manual/manifest.json)。
 
 > **95 级分支**　[R17M 更新前基线](versions/spring95-r17m/README.md) · [地区 15 部署验证](records/2026-12-28/13-spring95-r17m.md) · [实机记录](records/2026-12-28/05-r17-field.md) · [双人模拟](records/2026-12-28/06-r17-pair.md) · [安徒恩早期本机修订](records/2026-12-28/12-r17l-anton-client.md)。下文 V3 为早期 110CN 基线。
 
