@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "spring95-native-job",
+  "date": "2026-12-29",
+  "status": "candidate",
+  "title": "原生 K 键确认接入本服首转试炼",
+  "record": "records/2026-12-29/21-native-job.md",
+  "parent": "spring95-rolev3",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "provenance": "docs/provenance.md",
+  "artifacts": {},
+  "changes": [
+    "C1880 调用既有接取与交付流程",
+    "增加非模态引导，撤下进城林纳斯首转公告"
+  ],
+  "client": {
+    "sha256": "02d729a9c6b9a24f6e163a48a941db28fb51c0c0dd0d71fa1a4424b2f577b201",
+    "bytes": 473378181,
+    "update_version": "Spring95-Linus63-Region96-Side96-RoleV3-QuestIndex-02D729A9C6B9",
+    "role": "unchanged",
+    "deltas": []
+  },
+  "server": {
+    "baseline": "spring95-rolev3",
+    "deployment": "spring95-native-job",
+    "files": {
+      "Serve100.Game.dll": "5c6eb89a15e1705a8a749bb954024b083817f8c1ca04699962ef73c0b30c01ff",
+      "Serve100.Host.dll": "dffd3a923180b99b912524850fa1942b9fe04f707cfaf040807e9b9cdc0534f7",
+      "Serve100.Infrastructure.dll": "9a9915b9a6253fc68ed7234aa876279855bc6126eb91e6083eb2f8578a119704",
+      "Serve100.Protocol.dll": "42e4c9889e8dabd84ac3dd541dbe4d0efdd17c929e1718e4920f836d53e1a9e0"
+    },
+    "replace": [
+      "Serve100.Host.dll"
+    ],
+    "rollback": {
+      "Serve100.Host.dll": "58a09da34174aaba3bbc7e3cd6b36d3cc5262ed1ba5eb57ca745e6afe01f1253"
+    },
+    "pvf_changed": false
+  },
+  "local_evidence_sha256": {
+    "build-host.log": "4b0bb9dddb6e558fc2126f6f6befde094c8dbc27bbb9664e842e33e888d3d78d",
+    "job-95.log": "d50806bade2d5cd9e8f0a3ce624730a6ceaa5e218aecba32a0daf936765575b0",
+    "native-job.patch": "eb99fa5b2ea4507de33420f6529974231c53431e8a110af72da9d882cc7e72c7",
+    "route-95.log": "1dbc76de5eafe7e03b7755089f02634e4415815065f729f95daaa06eece8289d"
+  },
+  "deployment_checks": {
+    "date": "2026-12-29",
+    "cutover": "21:45:26",
+    "ready": "21:46:02",
+    "independent_verification": "21:46:31",
+    "source": "调度回传",
+    "rollback_rehearsal": "passed",
+    "gameplay": "pending"
+  }
+}

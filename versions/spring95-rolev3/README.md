@@ -2,7 +2,7 @@
 
 [清单](manifest.json) · [验证与回退](../../records/2026-12-29/20-rolev3.md) · [来源](../../docs/provenance.md#rolev3) · [前版](../spring95-rolev2/README.md) · [统一表](../../docs/spring95.md)
 
-**已部署，公网复核通过，实机待验。** Spring95-Linus63-Region96-Side96-RoleV3-QuestIndex-02D729A9C6B9
+**历史部署，客户端沿用。** [首转版](../spring95-native-job/README.md) 仅替换 Host。原版公网复核通过，任务列表显示仍待实测。 Spring95-Linus63-Region96-Side96-RoleV3-QuestIndex-02D729A9C6B9
 
 客户端补齐 159 项索引，服务端配套处理 96 条外传及 44 组双人剧情。前版本转职仍不显示，本轮优先复查 F1 和林纳斯。
 
