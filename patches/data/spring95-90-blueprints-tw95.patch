@@ -1,0 +1,865 @@
+diff --git a/stackable/10159001/10159627.stk b/stackable/10159001/10159627.stk
+--- a/stackable/10159001/10159627.stk
++++ b/stackable/10159001/10159627.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100200553 1 10159623 17 3262 100 
++100200553 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159624.stk b/stackable/10159001/10159624.stk
+--- a/stackable/10159001/10159624.stk
++++ b/stackable/10159001/10159624.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100050697 1 10159623 17 3262 100 
++100050697 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159625.stk b/stackable/10159001/10159625.stk
+--- a/stackable/10159001/10159625.stk
++++ b/stackable/10159001/10159625.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100100609 1 10159623 17 3262 100 
++100100609 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159628.stk b/stackable/10159001/10159628.stk
+--- a/stackable/10159001/10159628.stk
++++ b/stackable/10159001/10159628.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100250572 1 10159623 17 3262 100 
++100250572 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159626.stk b/stackable/10159001/10159626.stk
+--- a/stackable/10159001/10159626.stk
++++ b/stackable/10159001/10159626.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100150578 1 10159623 17 3262 100 
++100150578 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159642.stk b/stackable/10159001/10159642.stk
+--- a/stackable/10159001/10159642.stk
++++ b/stackable/10159001/10159642.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100230479 1 10159623 17 3262 100 
++100230479 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159639.stk b/stackable/10159001/10159639.stk
+--- a/stackable/10159001/10159639.stk
++++ b/stackable/10159001/10159639.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100080525 1 10159623 17 3262 100 
++100080525 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159640.stk b/stackable/10159001/10159640.stk
+--- a/stackable/10159001/10159640.stk
++++ b/stackable/10159001/10159640.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100130511 1 10159623 17 3262 100 
++100130511 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159643.stk b/stackable/10159001/10159643.stk
+--- a/stackable/10159001/10159643.stk
++++ b/stackable/10159001/10159643.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100280474 1 10159623 17 3262 100 
++100280474 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159641.stk b/stackable/10159001/10159641.stk
+--- a/stackable/10159001/10159641.stk
++++ b/stackable/10159001/10159641.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100180479 1 10159623 17 3262 100 
++100180479 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159637.stk b/stackable/10159001/10159637.stk
+--- a/stackable/10159001/10159637.stk
++++ b/stackable/10159001/10159637.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100220518 1 10159623 17 3262 100 
++100220518 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159634.stk b/stackable/10159001/10159634.stk
+--- a/stackable/10159001/10159634.stk
++++ b/stackable/10159001/10159634.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100070550 1 10159623 17 3262 100 
++100070550 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159635.stk b/stackable/10159001/10159635.stk
+--- a/stackable/10159001/10159635.stk
++++ b/stackable/10159001/10159635.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100120543 1 10159623 17 3262 100 
++100120543 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159638.stk b/stackable/10159001/10159638.stk
+--- a/stackable/10159001/10159638.stk
++++ b/stackable/10159001/10159638.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100270514 1 10159623 17 3262 100 
++100270514 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159636.stk b/stackable/10159001/10159636.stk
+--- a/stackable/10159001/10159636.stk
++++ b/stackable/10159001/10159636.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100170518 1 10159623 17 3262 100 
++100170518 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159632.stk b/stackable/10159001/10159632.stk
+--- a/stackable/10159001/10159632.stk
++++ b/stackable/10159001/10159632.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100210549 1 10159623 17 3262 100 
++100210549 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159629.stk b/stackable/10159001/10159629.stk
+--- a/stackable/10159001/10159629.stk
++++ b/stackable/10159001/10159629.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100060598 1 10159623 17 3262 100 
++100060598 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159630.stk b/stackable/10159001/10159630.stk
+--- a/stackable/10159001/10159630.stk
++++ b/stackable/10159001/10159630.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100110584 1 10159623 17 3262 100 
++100110584 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159633.stk b/stackable/10159001/10159633.stk
+--- a/stackable/10159001/10159633.stk
++++ b/stackable/10159001/10159633.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100260565 1 10159623 17 3262 100 
++100260565 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159631.stk b/stackable/10159001/10159631.stk
+--- a/stackable/10159001/10159631.stk
++++ b/stackable/10159001/10159631.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100160525 1 10159623 17 3262 100 
++100160525 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159647.stk b/stackable/10159001/10159647.stk
+--- a/stackable/10159001/10159647.stk
++++ b/stackable/10159001/10159647.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100240340 1 10159623 17 3262 100 
++100240340 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159644.stk b/stackable/10159001/10159644.stk
+--- a/stackable/10159001/10159644.stk
++++ b/stackable/10159001/10159644.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100090367 1 10159623 17 3262 100 
++100090367 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159645.stk b/stackable/10159001/10159645.stk
+--- a/stackable/10159001/10159645.stk
++++ b/stackable/10159001/10159645.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100140362 1 10159623 17 3262 100 
++100140362 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159648.stk b/stackable/10159001/10159648.stk
+--- a/stackable/10159001/10159648.stk
++++ b/stackable/10159001/10159648.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100290353 1 10159623 17 3262 100 
++100290353 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159646.stk b/stackable/10159001/10159646.stk
+--- a/stackable/10159001/10159646.stk
++++ b/stackable/10159001/10159646.stk
+@@ -40,7 +40,7 @@
+ [/monster card id]
+ 
+ [input item]
+-100190333 1 10159623 17 3262 100 
++100190333 1 10158964 10 10159623 15 3262 500
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159675.stk b/stackable/10159001/10159675.stk
+--- a/stackable/10159001/10159675.stk
++++ b/stackable/10159001/10159675.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-102030331 1 10158964 10 10159623 40 10157918 10 
++102030331 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159674.stk b/stackable/10159001/10159674.stk
+--- a/stackable/10159001/10159674.stk
++++ b/stackable/10159001/10159674.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-102020300 1 10158964 10 10159623 40 10157918 10 
++102020300 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159673.stk b/stackable/10159001/10159673.stk
+--- a/stackable/10159001/10159673.stk
++++ b/stackable/10159001/10159673.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-102010392 1 10158964 10 10159623 40 10157918 10 
++102010392 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159672.stk b/stackable/10159001/10159672.stk
+--- a/stackable/10159001/10159672.stk
++++ b/stackable/10159001/10159672.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-102000327 1 10158964 10 10159623 40 10157918 10 
++102000327 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159676.stk b/stackable/10159001/10159676.stk
+--- a/stackable/10159001/10159676.stk
++++ b/stackable/10159001/10159676.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-102040364 1 10158964 10 10159623 40 10157918 10 
++102040364 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159678.stk b/stackable/10159001/10159678.stk
+--- a/stackable/10159001/10159678.stk
++++ b/stackable/10159001/10159678.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-104010322 1 10158964 10 10159623 40 10157918 10 
++104010322 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159681.stk b/stackable/10159001/10159681.stk
+--- a/stackable/10159001/10159681.stk
++++ b/stackable/10159001/10159681.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-104040343 1 10158964 10 10159623 40 10157918 10 
++104040343 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159680.stk b/stackable/10159001/10159680.stk
+--- a/stackable/10159001/10159680.stk
++++ b/stackable/10159001/10159680.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-104030327 1 10158964 10 10159623 40 10157918 10 
++104030327 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159679.stk b/stackable/10159001/10159679.stk
+--- a/stackable/10159001/10159679.stk
++++ b/stackable/10159001/10159679.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-104020323 1 10158964 10 10159623 40 10157918 10 
++104020323 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159677.stk b/stackable/10159001/10159677.stk
+--- a/stackable/10159001/10159677.stk
++++ b/stackable/10159001/10159677.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-104000341 1 10158964 10 10159623 40 10157918 10 
++104000341 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159686.stk b/stackable/10159001/10159686.stk
+--- a/stackable/10159001/10159686.stk
++++ b/stackable/10159001/10159686.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-106040284 1 10158964 10 10159623 40 10157918 10 
++106040284 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159683.stk b/stackable/10159001/10159683.stk
+--- a/stackable/10159001/10159683.stk
++++ b/stackable/10159001/10159683.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-106010307 1 10158964 10 10159623 40 10157918 10 
++106010307 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159684.stk b/stackable/10159001/10159684.stk
+--- a/stackable/10159001/10159684.stk
++++ b/stackable/10159001/10159684.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-106020368 1 10158964 10 10159623 40 10157918 10 
++106020368 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159682.stk b/stackable/10159001/10159682.stk
+--- a/stackable/10159001/10159682.stk
++++ b/stackable/10159001/10159682.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-106000279 1 10158964 10 10159623 40 10157918 10 
++106000279 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159685.stk b/stackable/10159001/10159685.stk
+--- a/stackable/10159001/10159685.stk
++++ b/stackable/10159001/10159685.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-106030403 1 10158964 10 10159623 40 10157918 10 
++106030403 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159691.stk b/stackable/10159001/10159691.stk
+--- a/stackable/10159001/10159691.stk
++++ b/stackable/10159001/10159691.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-108040275 1 10158964 10 10159623 40 10157918 10 
++108040275 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159687.stk b/stackable/10159001/10159687.stk
+--- a/stackable/10159001/10159687.stk
++++ b/stackable/10159001/10159687.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-108000315 1 10158964 10 10159623 40 10157918 10 
++108000315 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159688.stk b/stackable/10159001/10159688.stk
+--- a/stackable/10159001/10159688.stk
++++ b/stackable/10159001/10159688.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-108010285 1 10158964 10 10159623 40 10157918 10 
++108010285 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159690.stk b/stackable/10159001/10159690.stk
+--- a/stackable/10159001/10159690.stk
++++ b/stackable/10159001/10159690.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-108030320 1 10158964 10 10159623 40 10157918 10 
++108030320 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159689.stk b/stackable/10159001/10159689.stk
+--- a/stackable/10159001/10159689.stk
++++ b/stackable/10159001/10159689.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-108020261 1 10158964 10 10159623 40 10157918 10 
++108020261 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159671.stk b/stackable/10159001/10159671.stk
+--- a/stackable/10159001/10159671.stk
++++ b/stackable/10159001/10159671.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-101040332 1 10158964 10 10159623 40 10157918 10 
++101040332 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159669.stk b/stackable/10159001/10159669.stk
+--- a/stackable/10159001/10159669.stk
++++ b/stackable/10159001/10159669.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-101020459 1 10158964 10 10159623 40 10157918 10 
++101020459 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159670.stk b/stackable/10159001/10159670.stk
+--- a/stackable/10159001/10159670.stk
++++ b/stackable/10159001/10159670.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-101030517 1 10158964 10 10159623 40 10157918 10 
++101030517 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159668.stk b/stackable/10159001/10159668.stk
+--- a/stackable/10159001/10159668.stk
++++ b/stackable/10159001/10159668.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-101010653 1 10158964 10 10159623 40 10157918 10 
++101010653 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159667.stk b/stackable/10159001/10159667.stk
+--- a/stackable/10159001/10159667.stk
++++ b/stackable/10159001/10159667.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-101000497 1 10158964 10 10159623 40 10157918 10 
++101000497 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159692.stk b/stackable/10159001/10159692.stk
+--- a/stackable/10159001/10159692.stk
++++ b/stackable/10159001/10159692.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-109000262 1 10158964 10 10159623 40 10157918 10 
++109000262 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159693.stk b/stackable/10159001/10159693.stk
+--- a/stackable/10159001/10159693.stk
++++ b/stackable/10159001/10159693.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-109010251 1 10158964 10 10159623 40 10157918 10 
++109010251 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159694.stk b/stackable/10159001/10159694.stk
+--- a/stackable/10159001/10159694.stk
++++ b/stackable/10159001/10159694.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-109030148 1 10158964 10 10159623 40 10157918 10 
++109030148 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10159001/10159666.stk b/stackable/10159001/10159666.stk
+--- a/stackable/10159001/10159666.stk
++++ b/stackable/10159001/10159666.stk
+@@ -31,12 +31,9 @@
+ `[weaving]` 
+ [/string data]
+ 
+-[need material]
+-10158964 10 
+-[/need material]
+ 
+ [input item]
+-109040091 1 10158964 10 10159623 40 10157918 10 
++109040091 1 10158964 20 10159623 30 10157918 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10096001/10096047.stk b/stackable/10096001/10096047.stk
+--- a/stackable/10096001/10096047.stk
++++ b/stackable/10096001/10096047.stk
+@@ -42,7 +42,7 @@
+ [/need material]
+ 
+ [input item]
+-100300212 1 10093972 100 3262 100 10095702 3 
++100300212 1 10093974 200 3262 500 10095702 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10096001/10096048.stk b/stackable/10096001/10096048.stk
+--- a/stackable/10096001/10096048.stk
++++ b/stackable/10096001/10096048.stk
+@@ -42,7 +42,7 @@
+ [/need material]
+ 
+ [input item]
+-100312095 1 10093972 100 3262 100 10095702 3 
++100312095 1 10093974 200 3262 500 10095702 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10096001/10096049.stk b/stackable/10096001/10096049.stk
+--- a/stackable/10096001/10096049.stk
++++ b/stackable/10096001/10096049.stk
+@@ -42,7 +42,7 @@
+ [/need material]
+ 
+ [input item]
+-100321954 1 10093972 100 3262 100 10095702 3 
++100321954 1 10093974 200 3262 500 10095702 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10096001/10096050.stk b/stackable/10096001/10096050.stk
+--- a/stackable/10096001/10096050.stk
++++ b/stackable/10096001/10096050.stk
+@@ -42,7 +42,7 @@
+ [/need material]
+ 
+ [input item]
+-100343175 1 10093972 100 3262 100 10095702 3 
++100343175 1 10093974 200 3262 500 10095702 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10096001/10096051.stk b/stackable/10096001/10096051.stk
+--- a/stackable/10096001/10096051.stk
++++ b/stackable/10096001/10096051.stk
+@@ -42,7 +42,7 @@
+ [/need material]
+ 
+ [input item]
+-100352106 1 10093972 100 3262 100 10095702 3 
++100352106 1 10093974 200 3262 500 10095702 10
+ [/input item]
+ 
+ [output item]
+diff --git a/stackable/10096001/10096052.stk b/stackable/10096001/10096052.stk
+--- a/stackable/10096001/10096052.stk
++++ b/stackable/10096001/10096052.stk
+@@ -42,7 +42,7 @@
+ [/need material]
+ 
+ [input item]
+-100352106 1 10093972 100 3262 100 10095702 3 
++100352106 1 10093974 200 3262 500 10095702 10
+ [/input item]
+ 
+ [output item]
