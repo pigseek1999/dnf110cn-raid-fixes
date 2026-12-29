@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "spring95-side96",
+  "date": "2026-12-29",
+  "status": "candidate",
+  "title": "Side96 区域外传挑战",
+  "record": "records/2026-12-29/18-side96.md",
+  "parent": "spring95-growth95",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "client": {
+    "sha256": "97f4582d6f9faac3bb75afebb06f200546f89693edd8e71e1ec534294de70a74",
+    "bytes": 473376294,
+    "update_version": "Spring95-Linus63-Region96-Side96-97F4582D6F9F",
+    "role": "paired",
+    "rollback": {
+      "sha256": "754bf49c27bd6357c7c1dbbe53ef009efea98766b800a14b2dbc8681a6dc2972",
+      "bytes": 473377203,
+      "update_version": "Spring95-Linus63-Region96-Growth95-754BF49C27BD",
+      "role": "paired"
+    },
+    "delta_sha256": "e6a66a7b7d9c5613e5b1818514daf7676dbef8f8314af35cb3e13f6a19b5a26e",
+    "deltas": [
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473377203,
+        "baseSha256": "754BF49C27BD6357C7C1DBBE53EF009EFEA98766B800A14B2DBC8681A6DC2972",
+        "size": 645248,
+        "sha256": "E6A66A7B7D9C5613E5B1818514DAF7676DBEF8F8314AF35CB3E13F6A19B5A26E"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473380390,
+        "baseSha256": "BF2728EA96283004BC132C48719FEB9A2A08557DAA1371895C0169705234B016",
+        "size": 1039099,
+        "sha256": "DECDFF4F22F868E5292E798331E9FC1517B5CEC9BFB7B894D4299DF2C7FFFB38"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399390,
+        "baseSha256": "6208CDAFD30903374185B8130795C6B481B51CA61A198B191FDB09A39B5C8120",
+        "size": 1733228,
+        "sha256": "8E428FB76A8D42985B8EC9C06E52CE3F8258B004AEC40DB80E57AC5ECDE10569"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399303,
+        "baseSha256": "A71509DFC44EAB46025D2F103CAD7597BE7CC4EC977B85290CF7ADE80DA3A9A6",
+        "size": 1738481,
+        "sha256": "C84BCF7EBCD79FA7C8637AED1A81339BAB4D92B1485AD06CB0A073557DF6E95E"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398829,
+        "baseSha256": "A127883409C1F2561B650D2DE2288313BF77114E0D59EEBA80F308A55E7202E5",
+        "size": 1989981,
+        "sha256": "7B52464DD4FD5080CF5456EAE79D18B3AED423DB8D1EE2FF435D704A98EC66CB"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398848,
+        "baseSha256": "D21D9008BC71F80CFFB1F657A2394483DA515D5C95D56D8D44E80261711C91EB",
+        "size": 2004304,
+        "sha256": "14A53A5DB0EB09596C70FCD41D1CA7FCF2A9EEA3B6D58582089026FFA74255C1"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473393216,
+        "baseSha256": "166C366492EA8D9B37532BB8FF69D2DAEF9FA462FD23A580B055D67AAA73A461",
+        "size": 10274656,
+        "sha256": "77548CD311AE59EFFD267BF964BE273F136FC5ADEA6A5D9DB493DD0AA9CB1B67"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473387018,
+        "baseSha256": "6E38FB41661ACA9DE9E159F93FC2ABFCC6A36E2E774204E377549300DA17B2FF",
+        "size": 10189122,
+        "sha256": "14A6212F76607B3BDC4D7C95D7414E8BCDDDF036CDD549FBB3F2A9519A8230EA"
+      }
+    ],
+    "manifest_sha256": "ed4d3f1c3e5509d875b1356bade7bb6b166caeab7e5fd30731094418263fd5eb",
+    "previous_manifest_sha256": "e6c4a93765a60c897e5d84c5ec1b818d73e7315e9d1944eff1058684ca651972"
+  },
+  "server": {
+    "baseline": "spring95-growth95",
+    "deployment": "spring95-side96",
+    "marker": "spring95-r17-dispatch12",
+    "files": {
+      "Serve100.Game.dll": "071039123c2da0f0f33189a3f03c202d1c0389533075cdfb1f3e98077398c71f",
+      "Serve100.Host.dll": "9ed6d7edaef4e2b557fa59b139cd00174fe88457aaf761d9e2ac6e1bb598f32f",
+      "Serve100.Infrastructure.dll": "808372d3c3bedf64b0a764b04e9d05dbfc3dda1f00cf43bbdfd026753b3445df",
+      "Serve100.Protocol.dll": "6bc06009934d0bb8f16be39cdb8497564a898ce93714a118bdf6e322f0cefcf9",
+      "Data/Pvf/Script.pvf": "af224dfece637f7cf4c4f3981c0e17ae22717aa5664e607e3cd94c09d9fa2ca2",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Host.dll",
+      "Serve100.Infrastructure.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "1447e81080c05e9673b135092f7e31eab6b1bc1919cacba1a4d1412f1953cc0e",
+      "Serve100.Host.dll": "4e96c9ce30dc5e3086a3f359cd5519f3639353dd08f3834938784c10b13b5ff7",
+      "Serve100.Infrastructure.dll": "ef79a927fb9b42315e4df112f6cdc1fb3b2eb2fdbceb2b514c1d388e19cad603"
+    },
+    "marker_source": "retained service marker"
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "主线后开放和旧进度",
+    "补接至95级",
+    "高等级外传经验",
+    "任务身份兼容",
+    "服务端目标与材料",
+    "客户端目标与说明",
+    "服务端配套构建",
+    "更新差分轮换"
+  ],
+  "build_inputs_sha256": {
+    "LocalQuests.cs": "3aedf242477fe3684e96b2145277190abc577e8b62d9818ea38c9246b76e758b",
+    "Region85.cs": "bd036f437a2f55cbb9bde4a9696b171a4335b215681e41d89250662d631928b4",
+    "SpringRoutePace.cs": "4c326ea23f5531f6e7e9b271f9ebba73da790acf3e5e8b275b0c4a7430a4c113",
+    "LocalQuestCatalog.Region85.cs": "205ec2461b2210d5cf21a406c406f9eb2a80a65c7d5a1b5af0cc3f8f081ec375",
+    "quests.json": "54068a9e790841300c76c2f309137564b5f4ce0d842984a753bf469849fb59c2"
+  }
+}

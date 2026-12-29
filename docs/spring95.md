@@ -1,8 +1,8 @@
 # Spring95 版本与部署对照
 
-> **Spring95 当前归档**　[Spring95-Linus63-Region96-Growth95-754BF49C27BD](../versions/spring95-growth95/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/16-growth95.md)。
+> **Spring95 当前归档**　[Spring95-Linus63-Region96-Side96-97F4582D6F9F](../versions/spring95-side96/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/18-side96.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与已启用的八条直达差分](../records/2026-12-29/17-launcher-deltas.md)。沿用原游戏版本与服务批次。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与上一轮差分](../records/2026-12-29/17-launcher-deltas.md)。本轮差分见 Side96 切换记录。
 
 查当前版本请比对服务端清单及客户端完整 SHA-256。归档 ID 统一，既有服务标记、客户端更新串与 Git 标签各自保留。dispatch11 属于 O，dispatch12 从 P 沿用，无法单独区分后续部署。R17N 及以前见下表。
 
@@ -22,9 +22,10 @@
 |[spring95-r17z](../versions/spring95-r17z/README.md)|r17z-gold|Spring95-Linus63-Region96-R17Z-A71509DFC44E|[曾部署，已由 spring95-native30raid 接替](../records/2026-12-29/12-r17z.md)|
 |[spring95-native30raid](../versions/spring95-native30raid/README.md)|native30-raid|Spring95-Linus63-Region96-Native30Raid-6208CDAFD309|[曾部署，已由 spring95-party-dictionary 接替](../records/2026-12-29/13-native30raid.md)|
 |[spring95-party-dictionary](../versions/spring95-party-dictionary/README.md)|spring95-party-dictionary|Spring95-Linus63-Region96-PartyDictionary-BF2728EA9628|[曾部署，已由 spring95-growth95 接替](../records/2026-12-29/15-party-dictionary.md)|
-|[spring95-growth95](../versions/spring95-growth95/README.md)|spring95-growth95|Spring95-Linus63-Region96-Growth95-754BF49C27BD|[已部署，实机待验](../records/2026-12-29/16-growth95.md)|
+|[spring95-growth95](../versions/spring95-growth95/README.md)|spring95-growth95|Spring95-Linus63-Region96-Growth95-754BF49C27BD|[曾部署，已由 spring95-side96 接替](../records/2026-12-29/16-growth95.md)|
+|[spring95-side96](../versions/spring95-side96/README.md)|spring95-side96|Spring95-Linus63-Region96-Side96-97F4582D6F9F|[已部署，实机待验](../records/2026-12-29/18-side96.md)|
 
-O、P 为服务切换后的配套客户端，更新源单独发布。Q、R、S 只查到完整摘要与大小。当前预发布拟用同名标签 `spring95-growth95`，本次未创建。仓库既有 Spring95 标签仅 spring95-r4、spring95-r6、spring95-k17.1。
+O、P 为服务切换后的配套客户端，更新源单独发布。Q、R、S 只查到完整摘要与大小。当前归档对应计划标签 `spring95-side96`，本次未创建。仓库既有 Spring95 标签仅 spring95-r4、spring95-r6、spring95-k17.1。
 
 ## 早期归档
 

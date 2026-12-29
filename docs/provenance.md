@@ -6,6 +6,23 @@
 
 本地实现以交接差异、编写脚本或回放为据，仅说明本项目改动，未证明全部底层代码原创。
 
+## side96
+
+[spring95-side96](../versions/spring95-side96/README.md) · [清单](../versions/spring95-side96/manifest.json) · [测试及回退](../records/2026-12-29/18-side96.md)
+
+依据 Growth95 基线、最终构建输入比对、普通迷宫逐项核验和发布清单。本服自研范围为外传编排、条件与兼容改动。原生主线、普通迷宫、房间、怪物及物品定义只作匹配依据。沿用本服既有奖励和联动逻辑。没有据此归属外部 PR。下表代码以 Serve100 对应模块为起点，资源为包内标识。各项实机待验，异常时按记录整组回退。
+
+|改动|位置|依据与差异|离线核验|回退触发|
+|---|---|---|---|---|
+|主线后开放和旧进度|Game/LocalQuests.cs|完成对应主线后才可新接。兼容旧接取，沿用有条件的联接联交|门槛、批量提交及重放|重复入账或丢进度|
+|补接至95级|Game/Region85.cs|取消交付主线后关闭和原 85 级截断，沿用原经验池|等级边界|提前失效|
+|高等级外传经验|Game/SpringRoutePace.cs|85 级以上的例外只限这 96 项，普通主线规则不扩展|结算回放|经验异常|
+|任务身份兼容|Infrastructure/Resources/LocalQuestCatalog.Region85.cs|校验来源、前置和上限，采用兼容的旧目标标识|旧标识核对|旧任务被重置|
+|服务端目标与材料|Infrastructure/Resources/Region85/quests.json、29001–29096.qst|按普通迷宫重选目标与材料来源，保留任务编号及奖励|96 项定义对照|不可达或掉落异常|
+|客户端目标与说明|n_quest/region85/region85_29001–29096.qst、string/quest.chn.str|同步等级、前置、目标和中文说明|97 项回读|提示或前置不符|
+|服务端配套构建|Serve100.Game.dll、Serve100.Infrastructure.dll、Serve100.Host.dll|配套替换三件，Host 仅按构建件登记，未见独立玩法改动|构建和摘要核对|加载异常|
+|更新差分轮换|更新清单及八条直达差分|沿用登录器机制，增加 Growth95 基线，移出 R17Q|八件大小与摘要比对|更新失败|
+
 ## launcher-deltas
 
 [Growth95](../versions/spring95-growth95/README.md) · [独立登录器、差分指纹与验收边界](../records/2026-12-29/17-launcher-deltas.md)
