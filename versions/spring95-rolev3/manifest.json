@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "spring95-rolev3",
+  "date": "2026-12-29",
+  "status": "candidate",
+  "title": "RoleV3 转职与外传索引、同接、BOSS 结算及双人挑战",
+  "record": "records/2026-12-29/20-rolev3.md",
+  "parent": "spring95-rolev2",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "provenance": "docs/provenance.md",
+  "artifacts": {},
+  "changes": [
+    "补齐 63 条转职和 96 条外传任务索引",
+    "外传同接、领主房结算及限定双人剧情挑战"
+  ],
+  "client": {
+    "sha256": "02d729a9c6b9a24f6e163a48a941db28fb51c0c0dd0d71fa1a4424b2f577b201",
+    "bytes": 473378181,
+    "update_version": "Spring95-Linus63-Region96-Side96-RoleV3-QuestIndex-02D729A9C6B9",
+    "role": "paired",
+    "rollback": {
+      "sha256": "142968bb804b21def3cd0c3d0971cdfe67e40bdc070bb7a3bc8108faec71e4b5",
+      "bytes": 473376145,
+      "update_version": "Spring95-Linus63-Region96-Side96-RoleV2-142968BB804B",
+      "role": "client-only"
+    },
+    "delta_sha256": "befb4d74a2112a62f2f21594b83556d401d14f87f399dcf7e771711a784724f8",
+    "deltas": [
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376145,
+        "baseSha256": "142968BB804B21DEF3CD0C3D0971CDFE67E40BDC070BB7A3BC8108FAEC71E4B5",
+        "size": 2592564,
+        "sha256": "BEFB4D74A2112A62F2F21594B83556D401D14F87F399DCF7E771711A784724F8"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376294,
+        "baseSha256": "97F4582D6F9FAAC3BB75AFEBB06F200546F89693EDD8E71E1EC534294DE70A74",
+        "size": 2742043,
+        "sha256": "11D2F34BC70252B9B697C856B456E4A67CB5076BD91B6B82A338D3692C841E7E"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473377203,
+        "baseSha256": "754BF49C27BD6357C7C1DBBE53EF009EFEA98766B800A14B2DBC8681A6DC2972",
+        "size": 2742043,
+        "sha256": "8C5CD2DDA3E4BE54382962B815ECFA3FA454CF9BA632077C5884DCCDEEC74044"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473380390,
+        "baseSha256": "BF2728EA96283004BC132C48719FEB9A2A08557DAA1371895C0169705234B016",
+        "size": 3010397,
+        "sha256": "C53D4529720763DA9552F3B2F7814AF373AA696121DC11CA4385DCC27955AA15"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399390,
+        "baseSha256": "6208CDAFD30903374185B8130795C6B481B51CA61A198B191FDB09A39B5C8120",
+        "size": 3396110,
+        "sha256": "5C24E0EC9E6C8976AD6A0A97368CF2D1DDDD11096ED7DC3C04CFF9D748D2E181"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399303,
+        "baseSha256": "A71509DFC44EAB46025D2F103CAD7597BE7CC4EC977B85290CF7ADE80DA3A9A6",
+        "size": 3401363,
+        "sha256": "8D6BEF94400B8A3AC0E9E8267B2E151E41E0A42C48457E449B9D16E02D4655B0"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398829,
+        "baseSha256": "A127883409C1F2561B650D2DE2288313BF77114E0D59EEBA80F308A55E7202E5",
+        "size": 3652863,
+        "sha256": "8054EF7CBE3935666F93D5617254D3717BE5625763AA3D304CE1F7B28AC327F4"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398848,
+        "baseSha256": "D21D9008BC71F80CFFB1F657A2394483DA515D5C95D56D8D44E80261711C91EB",
+        "size": 3622723,
+        "sha256": "3CF76CDC715C766138B9EECCB94574AA4E19583495661C85C5D56A79B127C6FA"
+      }
+    ],
+    "manifest_sha256": "a00933a26806f978c4b773693ac5bef6dd39c621f6d879f667c157b6aaf726da",
+    "previous_manifest_sha256": "8cbf77cfbf0718c9a82884d028aa67a3d0e1d4699f5f8c43135238914ef80b6f"
+  },
+  "server": {
+    "baseline": "spring95-side96",
+    "deployment": "spring95-rolev3",
+    "files": {
+      "Serve100.Game.dll": "5c6eb89a15e1705a8a749bb954024b083817f8c1ca04699962ef73c0b30c01ff",
+      "Serve100.Host.dll": "58a09da34174aaba3bbc7e3cd6b36d3cc5262ed1ba5eb57ca745e6afe01f1253",
+      "Serve100.Infrastructure.dll": "9a9915b9a6253fc68ed7234aa876279855bc6126eb91e6083eb2f8578a119704",
+      "Serve100.Protocol.dll": "42e4c9889e8dabd84ac3dd541dbe4d0efdd17c929e1718e4920f836d53e1a9e0"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Host.dll",
+      "Serve100.Infrastructure.dll",
+      "Serve100.Protocol.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "071039123c2da0f0f33189a3f03c202d1c0389533075cdfb1f3e98077398c71f",
+      "Serve100.Host.dll": "9ed6d7edaef4e2b557fa59b139cd00174fe88457aaf761d9e2ac6e1bb598f32f",
+      "Serve100.Infrastructure.dll": "808372d3c3bedf64b0a764b04e9d05dbfc3dda1f00cf43bbdfd026753b3445df",
+      "Serve100.Protocol.dll": "6bc06009934d0bb8f16be39cdb8497564a898ce93714a118bdf6e322f0cefcf9"
+    }
+  }
+}

@@ -179,6 +179,12 @@
 |哈林升级路线|原生首表前 50 段及第 51 段哈林路线|客户端 `recommendguide/cos/recommendguidelist/recommendguide1.cos`|保留前 50 段，哈林从 86–93 延至 95，移除根特皇宫和艾尔文泪湖附加推荐。|覆盖 1–95。断档或错误引导时连同分派回退。|
 |服务端指南移动校验|前版 TownRouteCatalog 与 SeriaWarpCatalog 原有解析和校验|服务端 `contentsguide/cos/dungeonlistguideinfo.cos`|同步客户端同一份列表，沿用原有等级、任务和位置检查。独立落点代码仅作离线对照，未上线。|实际 DLL 验证 19 个落点及反例。误传或越权时停止使用并评估双端回退。|
 
+## rolev3
+
+[RoleV3](../versions/spring95-rolev3/README.md) · [清单](../versions/spring95-rolev3/manifest.json) · [验证与回退](../records/2026-12-29/20-rolev3.md)
+
+本服基于 RoleV2 和外传离线合版补索引，服务端整合接取、结算和双人挑战。索引计算参考 [dof-dev/pvfine 固定修订](https://github.com/dof-dev/pvfine/blob/429a8f7f42c4b0188cfb2cd945b7fc03efaa500e/internal/pvf/indexhash.go)。独立复核组另引 [同项目的另一修订](https://github.com/dof-dev/pvfine/blob/5b45c7f806357787e15d907d2ea480279f4ede19/internal/pvf/indexhash.go#L31-L40)，按任务 ID 复算 4,249/4,249 项一致。
+
 ## rolev2
 
 [RoleV2](../versions/spring95-rolev2/README.md) · [版本清单](../versions/spring95-rolev2/manifest.json) · [验证与回退](../records/2026-12-29/19-rolev2.md)
