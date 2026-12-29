@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "id": "spring95-native30raid",
+  "date": "2026-12-29",
+  "status": "candidate",
+  "title": "Native30Raid 原生技能书、四项修复与安徒恩卢克联调",
+  "record": "records/2026-12-29/13-native30raid.md",
+  "parent": "spring95-r17z",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "client": {
+    "sha256": "6208cdafd30903374185b8130795c6b481b51ca61a198b191fdb09a39b5c8120",
+    "bytes": 473399390,
+    "update_version": "Spring95-Linus63-Region96-Native30Raid-6208CDAFD309",
+    "role": "paired"
+  },
+  "server": {
+    "baseline": "spring95-r17z",
+    "deployment": "native30-raid",
+    "marker": "spring95-r17-dispatch12",
+    "files": {
+      "Serve100.Game.dll": "70157d6665c422e7995b74d69efe60022ba2038a65d96a8155b0fd84cba301a2",
+      "Serve100.Host.dll": "b4f5ed813da463c31ceb8a5050ccc88a807a1cdf96518a378525a745b8b6ff47",
+      "Serve100.Infrastructure.dll": "c24c77a597a00cbad960fd69545156b617b40f1cd38c204a3d90068bc78d27bd",
+      "Serve100.Protocol.dll": "6bc06009934d0bb8f16be39cdb8497564a898ce93714a118bdf6e322f0cefcf9",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Infrastructure.dll",
+      "Serve100.Host.dll",
+      "Serve100.Protocol.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "b531fd17284488e7c9589c97530ea60346b7d705b981be3479edac672e39e406",
+      "Serve100.Infrastructure.dll": "51d253b7c36d2fe2a1dbef2ffcd869bf2da5b82d3548c97347c72d7451fc6e26",
+      "Serve100.Host.dll": "aa5221ea51405bcb00f0549d50bfba040793ec20c77931808d1048b879e4db40",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db"
+    }
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "原生技能书",
+    "探索丛林",
+    "分解机",
+    "限次物品",
+    "成就",
+    "原副本重返",
+    "卢克机制",
+    "卢克补领"
+  ],
+  "integrated_pr_files": {
+    "Serve100.Game/LocalDungeonCombat.Executor.cs": {
+      "pr": 150,
+      "sha": "4ed2c48744f052d82fd33ac5811dcfb630a4272f357c0670a53ee01658d1bf1d",
+      "prior": "66174e965681ca2a2885e097fd096a96670c90edeadd4d2a098dda1ef9c380ae"
+    },
+    "Serve100.Game/LocalDungeonCombat.Rules.cs": {
+      "pr": 150,
+      "sha": "3fe6d08c2ee1401651626e0d181ffa6e33c9b1b8ee28d993c56ac3a910a7379c",
+      "prior": "d6d05a00ab1da13e6eeaeccf5e8df88249b4200b41e38c3cb04a58eb329eb1ba"
+    },
+    "Serve100.Host/LocalExpertJobShopModule.cs": {
+      "pr": 149,
+      "sha": "63d5babccd0e644453f44dd8ae6cf10c3fa30e48c5d3cca869b7a84df5f1624c",
+      "prior": "898e5ffef6f226f0302b9a1c68ab11ca5694a8c61d4e0a66f7b047818787f55c"
+    },
+    "Serve100.Game/LocalGiftBoxes.Usage.cs": {
+      "pr": 151,
+      "sha": "1f2d277cb9f9d7d7ec4beab2c502cd6ec402d1ca85c51c566588e003a35c9d9c",
+      "prior": "c713952415edbb97e240f0b609c80f9190ea437522d4224ceb969403580dde13"
+    },
+    "Serve100.Game/LocalItemUsageCounts.cs": {
+      "pr": 151,
+      "sha": "dabfaf59e05c94f2d7fbdc0113d01cf6621f3eb767dc05bacf5b38f6ac1b4a1c",
+      "prior": null
+    },
+    "Serve100.Host/Client110CargoTransportModule.cs": {
+      "pr": 151,
+      "sha": "c0be35d18833d6c3657228456ebe8520a25aaea7a8e23c678965233ed36366e2",
+      "prior": "0809ed4a6079dd9b33ede1d9382579ca26942f92be17538683ec2d5ec6492507"
+    },
+    "Serve100.Host/Client110FestivalItemsModule.cs": {
+      "pr": 151,
+      "sha": "c9a08e423f4ae24058b8928eb22f9a3d171138b0cb3f87ad6dc4b7e0652558af",
+      "prior": "f5b11d9185c05c769ec46a7c873d0ee72c3495c5bc933de8bd804f2592981d37"
+    },
+    "Serve100.Host/Client110FestivalItemsModule.ItemActions.cs": {
+      "pr": 151,
+      "sha": "2d007b903c020bd997194447a9e3bc2deec5d7d99ea2e42297e53fe3605f036c",
+      "prior": "d9dcdc052e34c20258dd24d471f1c36a6f30e76bb35e50512dae9e92df4a9769"
+    },
+    "Serve100.Host/Client110ItemUsage.cs": {
+      "pr": 151,
+      "sha": "49b7b6b5d33505e9c3a12120c55ef0594888afcc58a46aa6b4300ea36724d5aa",
+      "prior": null
+    },
+    "Serve100.Host/Client110MallGiftModule.cs": {
+      "pr": 151,
+      "sha": "10e01a594129060b44a8ba91508861fe88560fe12cd8137479b579351a6f38eb",
+      "prior": "63ac843dad30bd09ef5757ab3304c9bc3ba7ebfafd9e83da14891e7a742adcdf"
+    },
+    "Serve100.Host/Client110MallGiftModule.GiftAndLottery.cs": {
+      "pr": 151,
+      "sha": "ae81a350064cd82867dd5e6c847ff3e6b549316fb3826c946c42cb256f3349b3",
+      "prior": "aabb73f34eece8e3c6d7f43f4c548377538591c9246407fc8c3eb6e184376930"
+    },
+    "Serve100.Host/LocalFatigueItemModule.cs": {
+      "pr": 151,
+      "sha": "07ff25c7630198ec2bfcc696d8099eef2e4ce2f9338828c187c9d6e55a0f797c",
+      "prior": "3c3a40065adbd33eaeb4c9065473e5d7c5420f427b4602d8ce7f5368dcda9ac1"
+    },
+    "Serve100.Host/TcpServer.cs": {
+      "pr": 151,
+      "sha": "c32ff4a2696cf074f18f5eb560018188ab461e9594cdb823cd155e316d1d3e48",
+      "prior": "1af1aea2fa00af3f886a9838f72cea0f5b6656f4a3fe90f14d08f0f0048f5d21"
+    },
+    "Serve100.Protocol/Client110ItemUsagePackets.cs": {
+      "pr": 151,
+      "sha": "fc4007c578f92cb56af6f650c455479f57133675db4cb4a018b00a97a7f441d5",
+      "prior": null
+    },
+    "Serve100.Host/Client110AchievementModule.cs": {
+      "pr": 146,
+      "sha": "d2a78bbf82d95535e3645f1fc0d9a6f0588a6b07aed187ae9336d3de25270726",
+      "prior": "18a83750e759a33057f20bbbcb3320fe8dc9738cf7bc025646df4ebe77301d51"
+    },
+    "Serve100.Host/Client110DungeonModule.TownAndMechanics.cs": {
+      "pr": 146,
+      "sha": "dc2067eda9c7e252243a21f964ab1bc44b872b9ef5b216e468905c2dde16dc90",
+      "prior": "4e7abcebcc05a5ffbae40d23db20c4992d9f741bbc2047c20d6d185282fc8a32"
+    },
+    "Serve100.Host/Client110GameplayRoutes.cs": {
+      "pr": 146,
+      "sha": "0de05dab77c56b6060ed7cdda4e051bf41bfc1155913fdac20853761c0bef139",
+      "prior": "87ee4e40b761a1ae8a8659130900c1a4d0ab7787f4386274f356d284f847aed2"
+    },
+    "Serve100.Host/LocalGuildDungeonModule.cs": {
+      "pr": 146,
+      "sha": "340a67247c298f900cf839b0f161ba0de4cfa0c8ebf05dcec1afc2892e145dcb",
+      "prior": "8506b2b29d5e669a77f954c0da2f1d42f57d8efc9d12e3a5705c14315bedd85c"
+    }
+  },
+  "pr144_diff_sha256": "f695e0b48be8b531733182d93717e1faa325a2dd8a9f1ccfedce5cc94e6a9de3",
+  "upstream_commits": {
+    "144": "07fd376c47cf5a652f6038d52fb769b96bafc58b",
+    "150": "17b36f45b31d8ba88ff1b37a9a82b95b84524e3f",
+    "149": "d248e4d7b8c3a00ba5aa2a207cdb73e155d36a8b",
+    "151": "922c4a6e8b4ff92082abec5402cd940210ff154b",
+    "146": "8af005d6d9194b97f970d3ff6bb9d0584d2f30fe"
+  },
+  "reference": "https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709",
+  "prerelease_tag": null,
+  "raid_overlay": {
+    "Serve100.Game/LocalRaidRecruiting.Reconnect.cs": "8bae3dcf175a0c4cdd5e1847b5569d25bb31b6a00b59def60176204f0ca0a8c0",
+    "Serve100.Game/LocalRaidRecruiting.Runtime.cs": "d936306a8c127907a38e05da378dab751dac9c904aacef177aa3498500279f35",
+    "Serve100.Game/LocalRaidRecruiting.SpringRunReturn.cs": "b5671a266bf3223e0af3fcc194c1ed64321a25a8b384fb5cf304c5d8e6549082",
+    "Serve100.Game/LocalRaidSharedRuntime.Contracts.cs": "5a9d8d182a3d70f7d98fd77cb0e9a76a33e539278214e5d9507ff29b517e658f",
+    "Serve100.Host/LocalRaidSharedFrames.cs": "3346a9647ca098f89388efe0bc5e283f16085d4d9aa633384ef879ae14ec562c",
+    "Serve100.Protocol/Client110DungeonPackets.cs": "a82f4f2be1aa6ae01336e302e19aaffa54e3ea9eb4f46a760f13bfaea7b65147",
+    "Serve100.Protocol/LocalDungeonPackets.cs": "c4b6be52603494348a6c99dbc274c5a78e77b4b85c6063cf48e8c9c1be6b75e8",
+    "Serve100.Game/LocalRaidMechanics.Luke.cs": "6dcf235193122d4874ecdc6556ce66337593ecd890e0d9edb8c34c68202e29c4",
+    "Serve100.Game/LocalRaidRewardClaims.cs": "27a7fc9cc7a9dd7cbe2fc73fb393188d8c1eeaf3a3008c340f03152b3a15dc81",
+    "Serve100.Game/LocalRaidRewards.cs": "0b7f5dd7fda5649cb51001f86200c2f85f0a0e914b416344a148bf500c0b0487",
+    "Serve100.Game/SpringLukeRecovery.cs": "e72f3b702b864d28cd2b1c089cd663d127737ad99796b3b901ce86d73d35adfb",
+    "Serve100.Host/Program.Services.cs": "71530f4783cebc415f677104a1081da836e7704c937030c43222fb3c98363b3a",
+    "Serve100.Host/SpringLukeClaimService.cs": "9c20d283a35bebaf2cf1168e62786409d52bc06ee290baf00600d3718f5a21ba",
+    "Serve100.Infrastructure/Resources/LocalRaidStageTextCompiler.cs": "0fda2a59557da72a51bde7fe84fc6d3c605a02fbf2bdbcd41dc6b7326b4d5ecb",
+    "Serve100.Infrastructure/Resources/SpringLukeStages.cs": "2c5b8f2cfd28a754f618f322a281076f1c1f2d41fb54bbd4ad7aa70d10540743",
+    "Serve100.Infrastructure/Storage/MySqlStateStore.LocalAssets.cs": "80e5c8233e3769d40dd3918bfacaef90a41e3ef26844206490962743a157e3f0",
+    "Serve100.Infrastructure/Storage/MySqlStateStore.RaidRewards.cs": "c74873431e7e6931f99865fb046da9543c0949bff69562a21bb53c9b43567957",
+    "Serve100.Infrastructure/Storage/MySqlStateStore.SpringLuke.cs": "7d7b21d76a60ef2419ae4ddaeb2925b36fe19752857e6e2ecc041d7454413fb2"
+  }
+}

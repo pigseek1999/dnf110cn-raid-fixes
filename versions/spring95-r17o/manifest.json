@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "spring95-r17o",
+  "date": "2026-12-28",
+  "status": "historical",
+  "title": "R17O 时装 21 项",
+  "record": "records/2026-12-28/30-r17o.md",
+  "parent": "spring95-r17n",
+  "acceptance": "pending",
+  "deployment_state": "superseded",
+  "superseded_by": "spring95-r17p",
+  "client": {
+    "sha256": "563a18727c0e9d96cb736db4eb5c1b9d6147f481517602baca9383da309a8e45",
+    "bytes": 473378365,
+    "update_version": "Spring95-Anton85-Shop19-563A18727C0E",
+    "role": "paired-reference"
+  },
+  "server": {
+    "baseline": "spring95-r17n",
+    "deployment": "r17o-wardrobe21-d44b6ed4",
+    "marker": "spring95-r17-dispatch11",
+    "files": {
+      "Serve100.Game.dll": "146775f8dc9ed5822d13212430ab0a68b6f109283d204e6917e9c0ebfa417035",
+      "Serve100.Host.dll": "d44b6ed411f83d4c9ebb5aab03d8dcc7710cab19345e10f98fdd2356e835eeeb",
+      "Serve100.Infrastructure.dll": "ba79dc1235c483a65b33245a2c0bbeb0d9323b106f3db5e8497f7db3459f1365",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Infrastructure.dll",
+      "Serve100.Host.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "6ec585c23a28303c7c3e45577e666a71143b482509300daa346db557e513979e",
+      "Serve100.Infrastructure.dll": "68aa21de3d1ef1350ead9236edc5679477075b16e055efe7380bfdf92fd80a14",
+      "Serve100.Host.dll": "ad374a50a388213a3ea233718552609bf795482433b0e3f1de38e830c2b30e46"
+    }
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "时装销售",
+    "Shop19"
+  ],
+  "source_patch_sha256": "477098539a410c62bffd11ae664d76561281b58cbe4f828c1f4a2a657a564248"
+}

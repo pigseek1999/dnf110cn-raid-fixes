@@ -1,0 +1,124 @@
+# 补丁来源台账
+
+[版本对照](spring95.md) · [新增规范](../CONTRIBUTING.md) · [历史补丁明细](provenance-history.md)
+
+以下为本次发布链。点击每个版本的记录查看测试范围、替代关系与回退边界。没有单独说明的补丁随该版整组回退，禁止单文件混降。每项实机验收待核实。PR 对应 lingzhang-web/110cn 的固定提交。日服参考为 [dance-z/95jp-server 固定快照](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709) 的行为与文档，不分发其实现。
+
+本地实现以交接差异、编写脚本或回放为据，仅说明本项目改动，未证明全部底层代码原创。
+
+## r17o
+
+[R17O 时装 21 项](../versions/spring95-r17o/README.md) · [测试与回退](../records/2026-12-28/30-r17o.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|时装销售|本地实现 · mall21 交接差异 R17N-wardrobe21|LocalCashCart、LocalCommerceCatalog、LocalCommerceExecutor|21 项报价、购物车与独立停卖，延续衣柜外盒。|隔离库 24 组写失败零扣款，停卖 63 个报价关闭。|
+|Shop19|本地实现 · mall19 客户端核验稿|商城客户端目录|单独更新 Shop19，勿将 19 与服务端 21 项等同。|文件大小与更新清单一致。|
+
+## r17p
+
+[R17P Trial14 商城扩展](../versions/spring95-r17p/README.md) · [测试与回退](../records/2026-12-28/31-r17p.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|商城扩展|本地实现 · Trial14 独审及冻结差异|商城报价、礼包与购买处理|相对 O 为全量 71 文件差异，保留时装 21 项及弓箭手入口。扩展销售与时装分别停卖。|独立构建三件逐字节相同，隔离库复测。勿取 Probe 构建。|
+|Event95|本地实现 · Shop19 活动礼包核验稿|客户端活动礼包目录|在 Shop19 上追加活动礼包。|更新清单与 Q 切换前摘要一致。|
+
+## r17q
+
+[R17Q 林纳斯首次转职](../versions/spring95-r17q/README.md) · [测试与回退](../records/2026-12-29/03-r17q.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|首次转职|本地实现 · native 交接与 linus-audit|SpringFirstJob、任务入口与回交|林纳斯 63 分支，保留 5152 并补四入口。覆盖 N 首转流程的后续调整，不重复应用旧差异。|启动和三件映射已核，待测 15 级、3155、7143 目标与放弃重选。|
+
+## r17r
+
+[R17R 区域挑战 32 项](../versions/spring95-r17r/README.md) · [测试与回退](../records/2026-12-29/04-r17r.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|区域挑战|本地实现 · story85 交接|Region85 任务目录和客户端任务清单|29001 至 29032，避开转职分支。|33 项资源摘要核对，待测接交与重登。|
+
+## r17s
+
+[R17S 挑战奖励与经验](../versions/spring95-r17s/README.md) · [测试与回退](../records/2026-12-29/05-r17s.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|经验及补给|本地实现 · story85/pace 交接|LocalQuests、区域奖励计算|85 级及以下追加无色晶块等补给，沿用 R 客户端，旧面板可能仍显示旧值。|Game 映射和就绪通过，待核到账。|
+
+## r17t
+
+[R17T 区域挑战 64 项 v2](../versions/spring95-r17t/README.md) · [测试与回退](../records/2026-12-29/06-r17t.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|扩容|本地实现 · region64/handoff2|Region85、LocalQuests|29033 至 29064 配对拆分原经验池，旧奖励不追扣。仅 v2 有本次切换证据。|核对旧 32 脚本与新任务清单。|
+|普通怪经验|本地实现 · region64/handoff2|OrdinaryClearBasis、击杀回执|5 至 85 级普通合格怪契约后减半，正值保底 1。U 恢复全额。|交接稿记录公式，待实测历史进度。|
+
+## r17u
+
+[R17U 成长节奏](../versions/spring95-r17u/README.md) · [测试与回退](../records/2026-12-29/07-r17u.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|节奏重算|本地实现 · R17U 成长测试与构建|SpringRoutePace、Spring95.Pace.tsv|恢复普通击杀全额，按任务分配经验，替代 T 减半。|95 与 110 检查 23790、8937 项通过，64 任务 35898 项通过。|
+
+## r17v
+
+[R17V 区域挑战 96 项](../versions/spring95-r17v/README.md) · [测试与回退](../records/2026-12-29/08-r17v.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|材料挑战|本地实现 · R17V 增量与双端核验|Region85、Spring95.Pace.tsv、任务清单|在 64 项上增 32 项材料任务。QA 双人目录仅为测试。|96 任务检查 37674 项通过。|
+
+## r17w
+
+[R17W 黑雾双人过门等待](../versions/spring95-r17w/README.md) · [测试与回退](../records/2026-12-29/09-r17w.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|黑雾等待|本地实现 · R17W 初版|LocalRaidSharedModule.FollowerCrossedAsync|黑雾 210 首房双人跟随者空 C42 等待 200 ms 再检查。X 已移除，禁止叠加。|双人回放 3635 断言零失败，仍需更换加载方案。|
+
+## r17x
+
+[R17X 双人加载与战舰标志](../versions/spring95-r17x/README.md) · [测试与回退](../records/2026-12-29/10-r17x.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|双人加载|本地实现 · R17X 对照本服普通组队|LocalRaidSharedFrames、LocalRaidSharedModule|安徒恩与卢克多人首载先登记全队，区分本人和队友投影，替换 W 等待。|双人回放 5121 断言零失败。|
+|战舰标志|本地实现 · R17X 客户端资源差异|battleship_anton 地图及隐藏图|移除 WarRoom_Sign01 对应条目。回退客户端要与 Host 配套。|后续 Z 切换前清单确认 X 文件。|
+
+## r17y
+
+[R17Y 原编队成员同步](../versions/spring95-r17y/README.md) · [测试与回退](../records/2026-12-29/11-r17y.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|成员绑定|本地实现 · R17Y 参考本服普雷同步|LocalRaidP2pModule、LocalRaidRecruitDelivery.NativePeer、LocalRaidSharedModule|在 X 上补进图前成员复核和同步，只绑定原编队在线成员，不压缩或重排槽。|双人回放 5820 断言零失败。|
+
+## r17z
+
+[R17Z 四团挑战与每日必金](../versions/spring95-r17z/README.md) · [测试与回退](../records/2026-12-29/12-r17z.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|无限挑战|本地实现 · R17Z 本地规则|LocalRaidSourceRewardCatalog|Spring95 四团均允许反复挑战，奖励保底单独计数。|六模式配置回归。|
+|独立必金|本地实现 · R17Z 本地规则|LocalRaidRewards.SpringRaidDaily、MySqlStateStore.RaidRewards|按角色、团种、上海时间 06:00 换日。安徒恩和卢克各 1，漩涡和普雷各 2，用尽后走原概率。|隔离库检查 105 次、锁、重放与无效记录。|
+|冒险团四团页|本地实现 · R17Z 本地界面适配|Client110WeeklyDungeonModule、Client110AccountFlagModule|联动 N706、N708、C782、C783 显示名单与剩余额度。|后续集成复测空白、跨日和名单通过。|
+
+## native30raid
+
+[Native30Raid 原生技能书、四项修复与安徒恩卢克联调](../versions/spring95-native30raid/README.md) · [测试与回退](../records/2026-12-29/13-native30raid.md)
+
+|修复|来源|实际修改处|适配与替代|验证|
+|---|---|---|---|---|
+|原生技能书|[#144](https://github.com/lingzhang-web/110cn/pull/144) · [07fd376c47](https://github.com/lingzhang-web/110cn/commit/07fd376c47cf5a652f6038d52fb769b96bafc58b)|LocalExperienceItemModule、LocalExperienceBookResources、Client110CommercePackets、LocalQuestCatalog.Region85|上游 8 文件提供 C30 与 ACK30。本地适配模板缓存、消耗品栏优先、金库限制和任务进度。96 任务及清单发 96 本 1031、32 本 1204。原 C44 候选未上线，已替代。|四书等级边界与隔离库回滚、重登通过。未用同一数据库角色跑完 96 项。|
+|探索丛林|[#150](https://github.com/lingzhang-web/110cn/pull/150) · [17b36f45b3](https://github.com/lingzhang-web/110cn/commit/17b36f45b31d8ba88ff1b37a9a82b95b84524e3f)|LocalDungeonCombat.Executor、Rules|上游修领主先死后剧情演员阻塞。本服取两文件接入既有战斗逻辑，限定核验 3199、22、迷宫 1、房间 53371。|独立库 120 断言，最终 PVF 和库专项退出码 0。|
+|分解机|[#149](https://github.com/lingzhang-web/110cn/pull/149) · [d248e4d7b8](https://github.com/lingzhang-web/110cn/commit/d248e4d7b8c3a00ba5aa2a207cdb73e155d36a8b)|LocalExpertJobShopModule.EndAsync|上游放宽分解师自动落位。本服只合一处业务文件，适配双模式验证，走离目标仍关摊。|95 与 110 的 C623、C35、N526 通过。|
+|限次物品|[#151](https://github.com/lingzhang-web/110cn/pull/151) · [922c4a6e8b](https://github.com/lingzhang-web/110cn/commit/922c4a6e8b4ff92082abec5402cd940210ff154b)|LocalItemUsageCounts、Client110FestivalItemsModule、Client110ItemUsagePackets 等 11 文件|上游同步 N528 日、周、累计。本地处理节日模块冲突，接入 CashPackage510Handler 的 commerce 参数和既有进城顺序。|两模式专项及进城顺序通过，未跑上游全套。|
+|成就|[#146](https://github.com/lingzhang-web/110cn/pull/146) · [8af005d6d9](https://github.com/lingzhang-web/110cn/commit/8af005d6d9194b97f970d3ff6bb9d0584d2f30fe)|Client110AchievementModule、Client110GameplayRoutes、TownAndMechanics、LocalGuildDungeonModule|上游补 C39、C46 后成就推送。本服调整路由和 ProgressChanged，共四文件，保留公会副本处理。|27 断言及最终专项通过，覆盖重复、满级与会话隔离。|
+|原副本重返|[95JP 安徒恩机制](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709/Server/DfoServer/Game/Raids) · AntonRaidBattle.Rejoin、LukeRejoin、AntonRewardWait|LocalRaidRecruiting.SpringRunReturn、LocalRaidSharedFrames、两个 DungeonPackets 等 7 文件|参考行为后独立实现，未移植协议。仅原队友仍在、原编队及阶段和槽位匹配才恢复原房及已杀状态。保留每日必金和冻结权益，超时允许补领。|安徒恩 6085 断言零失败，卢克旧用例失败及重测见记录。|
+|卢克机制|[95JP 卢克机制](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709/Server/DfoServer/Game/Raids) · LukeRaidPacingPolicy、LukeEnergy、LukeFacilities|LocalRaidMechanics.Luke、SpringLukeStages|独立适配。诞生首次实清解锁，控制室 225/450/600 秒，储藏室 600 秒满能、压制 300 秒。保留原编队、光暗保护与 2100/2400 秒阶段，不移植每日地图或逐设施跨成员去重。|卢克 1926 项通过，联合回放见记录。|
+|卢克补领|[95JP 结算参考](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709/Server/DfoServer/Game/Raids) · LukeRewardRecovery、LukeAutomaticRewards|SpringLukeClaimService、MySqlStateStore.SpringLuke、LocalRaidRewardClaims|与机制共 11 文件，按本服事务独立实现。冻结后满 185 秒进入扫描，沿用回执与每日必金，不重抽。满包转邮件，邮箱满保留。|隔离库在线发奖、容量不足、并发离线补领与重放通过。|

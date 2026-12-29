@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "spring95-r17q",
+  "date": "2026-12-29",
+  "status": "historical",
+  "title": "R17Q 林纳斯首次转职",
+  "record": "records/2026-12-29/03-r17q.md",
+  "parent": "spring95-r17p",
+  "acceptance": "pending",
+  "deployment_state": "superseded",
+  "superseded_by": "spring95-r17r",
+  "client": {
+    "sha256": "7c0e6d97d36d3e33e1550ca14a1cc88f64397c347240b2480f05d80770547eae",
+    "bytes": 473380447,
+    "update_version": null,
+    "role": "paired"
+  },
+  "server": {
+    "baseline": "spring95-r17p",
+    "deployment": "r17q-linus-e1debb78",
+    "marker": "spring95-r17-dispatch12",
+    "files": {
+      "Serve100.Game.dll": "be5044798631cb3b46520a052ce680e930cb03222231017e491ac3cfa7df4dde",
+      "Serve100.Host.dll": "e1debb7832fef028a50387fa4306159e26aae4277b9dc3b91d548b3c652d73e7",
+      "Serve100.Infrastructure.dll": "5b59eb51096c48cbbb8b56ab9414866b82a6e6447f2e12387daac6aa9bfc56e8",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Infrastructure.dll",
+      "Serve100.Host.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "8e9d4f1290bcba5d7d3e30bb8c26da299d1207936417f306a5348a85d6eb2bdd",
+      "Serve100.Infrastructure.dll": "f417d6150758a6a277d0301a96e0279b9ce232aa1afaf95a5e2d4ec83e7add00",
+      "Serve100.Host.dll": "2749b22088e4e219f7d815a788b599824771f56a84e744c80358c3cc407259b4"
+    }
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "首次转职"
+  ],
+  "source_patch_sha256": "11bae0c02f86b8456afb03f22a25c517ddf9432ecc220d100d9dbadbd08cf991"
+}

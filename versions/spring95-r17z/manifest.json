@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "spring95-r17z",
+  "date": "2026-12-29",
+  "status": "historical",
+  "title": "R17Z 四团挑战与每日必金",
+  "record": "records/2026-12-29/12-r17z.md",
+  "parent": "spring95-r17y",
+  "acceptance": "pending",
+  "deployment_state": "superseded",
+  "superseded_by": "spring95-native30raid",
+  "client": {
+    "sha256": "a71509dfc44eab46025d2f103cad7597be7cc4ec977b85290cf7ade80da3a9a6",
+    "bytes": 473399303,
+    "update_version": "Spring95-Linus63-Region96-R17Z-A71509DFC44E",
+    "role": "paired"
+  },
+  "server": {
+    "baseline": "spring95-r17y",
+    "deployment": "r17z-gold",
+    "marker": "spring95-r17-dispatch12",
+    "files": {
+      "Serve100.Game.dll": "b531fd17284488e7c9589c97530ea60346b7d705b981be3479edac672e39e406",
+      "Serve100.Host.dll": "aa5221ea51405bcb00f0549d50bfba040793ec20c77931808d1048b879e4db40",
+      "Serve100.Infrastructure.dll": "51d253b7c36d2fe2a1dbef2ffcd869bf2da5b82d3548c97347c72d7451fc6e26",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Infrastructure.dll",
+      "Serve100.Host.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "3d2a27ec1104d638458079e83ea78615588efca4d615d123dbb5bdc7de399e5e",
+      "Serve100.Infrastructure.dll": "2f009091819ab3ee2d3bbbd2423408343dd43c8199526d997c9df12a71813e28",
+      "Serve100.Host.dll": "eac328c03516e679b0c31ec90d3becd09c10bf98fa172d6fe5343e6b7ef71ea6"
+    }
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "无限挑战",
+    "独立必金",
+    "冒险团四团页"
+  ]
+}

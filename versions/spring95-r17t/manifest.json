@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "spring95-r17t",
+  "date": "2026-12-29",
+  "status": "historical",
+  "title": "R17T 区域挑战 64 项 v2",
+  "record": "records/2026-12-29/06-r17t.md",
+  "parent": "spring95-r17s",
+  "acceptance": "pending",
+  "deployment_state": "superseded",
+  "superseded_by": "spring95-r17u",
+  "client": {
+    "sha256": "166c366492ea8d9b37532bb8ff69d2daef9fa462fd23a580b055d67aaa73a461",
+    "bytes": 473393216,
+    "update_version": "Spring95-Linus63-Region64-166C366492EA",
+    "role": "paired"
+  },
+  "server": {
+    "baseline": "spring95-r17s",
+    "deployment": "r17t-region64-v2",
+    "marker": "spring95-r17-dispatch12",
+    "files": {
+      "Serve100.Game.dll": "b4f4d1ee27af89adc0dc71db9d3c7c5e5a2b67252de2e09a663456c8b4df8f63",
+      "Serve100.Host.dll": "c3a8cdc18de7facd5b367e2d01c1bcdba8439d4588d9dca2cdb4681c68c0337d",
+      "Serve100.Infrastructure.dll": "a5878ac66ca6c56615e618add7f522de4d25d61bed17bf6e2510da69f0eab588",
+      "Serve100.Protocol.dll": "bf3f29c48c28c0c5ffbc086401bb5e10f9f618f8dbcbc97919539d80a2dbf6db",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Infrastructure.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "a8e3243ef1b15c6b9bbe4d8211d1454d2dd75993e0eddd3ffc446ca3a3b63e63",
+      "Serve100.Infrastructure.dll": "21cbefbc8eaaacd85cedffbb497089e3a81ef80ec2a3d32eaeaef522c4642420"
+    }
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "扩容",
+    "普通怪经验"
+  ]
+}

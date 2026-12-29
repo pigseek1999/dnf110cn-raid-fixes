@@ -1,10 +1,26 @@
 # 版本目录
 
-> **Spring95 客户端更新源**　[安徒恩全流程85级（更新源已发布，待双人实测）](../versions/spring95-anton85/README.md) · [版本验证](../records/2026-12-28/21-anton85.md)。右门中间版未发布。
+> **Spring95 当前归档**　[Native30Raid](../versions/spring95-native30raid/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/13-native30raid.md)。
 
-> **Spring95 当前服务端**　[R17N 六项集成已部署，待实机验收](../versions/spring95-r17n/README.md) · [部署与回退](../records/2026-12-28/29-r17n-deploy.md)。保留同批 Game、Host、Infrastructure，勿重复应用六项补丁。
+## Spring95 补档
 
-**当前接手版本为 [raid-v3-r1](raid-v3-r1/README.md)**，保留原有四个页签。状态为回退候选，尚未通过游戏内验收。
+- 2026-12-29 [spring95-native30raid](../versions/spring95-native30raid/README.md) · [Native30Raid 原生技能书、四项修复与安徒恩卢克联调](../records/2026-12-29/13-native30raid.md)
+- 2026-12-29 [spring95-r17z](../versions/spring95-r17z/README.md) · [R17Z 四团挑战与每日必金](../records/2026-12-29/12-r17z.md)
+- 2026-12-29 [spring95-r17y](../versions/spring95-r17y/README.md) · [R17Y 原编队成员同步](../records/2026-12-29/11-r17y.md)
+- 2026-12-29 [spring95-r17x](../versions/spring95-r17x/README.md) · [R17X 双人加载与战舰标志](../records/2026-12-29/10-r17x.md)
+- 2026-12-29 [spring95-r17w](../versions/spring95-r17w/README.md) · [R17W 黑雾双人过门等待](../records/2026-12-29/09-r17w.md)
+- 2026-12-29 [spring95-r17v](../versions/spring95-r17v/README.md) · [R17V 区域挑战 96 项](../records/2026-12-29/08-r17v.md)
+- 2026-12-29 [spring95-r17u](../versions/spring95-r17u/README.md) · [R17U 成长节奏](../records/2026-12-29/07-r17u.md)
+- 2026-12-29 [spring95-r17t](../versions/spring95-r17t/README.md) · [R17T 区域挑战 64 项 v2](../records/2026-12-29/06-r17t.md)
+- 2026-12-29 [spring95-r17s](../versions/spring95-r17s/README.md) · [R17S 挑战奖励与经验](../records/2026-12-29/05-r17s.md)
+- 2026-12-29 [spring95-r17r](../versions/spring95-r17r/README.md) · [R17R 区域挑战 32 项](../records/2026-12-29/04-r17r.md)
+- 2026-12-29 [spring95-r17q](../versions/spring95-r17q/README.md) · [R17Q 林纳斯首次转职](../records/2026-12-29/03-r17q.md)
+- 2026-12-28 [spring95-r17p](../versions/spring95-r17p/README.md) · [R17P Trial14 商城扩展](../records/2026-12-28/31-r17p.md)
+- 2026-12-28 [spring95-r17o](../versions/spring95-r17o/README.md) · [R17O 时装 21 项](../records/2026-12-28/30-r17o.md)
+
+## 既有记录
+
+**110CN 早期接手版本为 [raid-v3-r1](raid-v3-r1/README.md)**，保留原有四个页签。状态为回退候选，尚未通过游戏内验收。
 
 每行对应一份可核对的清单和一条独立记录。历史版本编号中，除 Git 标签外，其余名称是归档标识。同一 PVF 可以对应不同的服务端配置。
 

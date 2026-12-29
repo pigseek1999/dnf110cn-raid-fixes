@@ -1,10 +1,8 @@
 # 协作联调清单
 
+> **Spring95 当前归档**　[Native30Raid](../versions/spring95-native30raid/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/13-native30raid.md)。
+
 > **Spring95 组队验收**　[16 项分环节台账](../records/2026-12-28/24-party-acceptance.md) · 按实际版本逐项登记多人实测。
-
-> **Spring95 客户端更新源**　[安徒恩全流程85级（更新源已发布，待双人实测）](../versions/spring95-anton85/README.md) · [版本验证](../records/2026-12-28/21-anton85.md)。右门中间版未发布。
-
-> **Spring95 当前服务端**　[R17N 六项集成已部署，待实机验收](../versions/spring95-r17n/README.md) · [部署与回退](../records/2026-12-28/29-r17n-deploy.md)。保留同批 Game、Host、Infrastructure，勿重复应用六项补丁。
 
 当前目标为 [raid-v3-r1](../versions/raid-v3-r1/README.md)。先确认客户端和实际运行的服务端版本，再记录游戏现象。仓库仅提供差异与说明，预发布附件不含完整客户端。
 
