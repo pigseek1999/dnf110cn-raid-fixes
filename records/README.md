@@ -4,6 +4,10 @@
 
 [Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [手动接交版八份差分](../versions/spring95-side96-manual/manifest.json)。
 
+## 待处理反馈
+
+- 2026-12-30 [首转完成后点击“完成”不应要求贴近林纳斯（010，待服务端修改）](2026-12-30/02-linus-remote-handin.md)
+
 ## Spring95 补档
 
 - 2026-12-30 [spring95-side96-manual](../versions/spring95-side96-manual/README.md) · [联合部署与核验](../records/2026-12-30/01-side96-manual-deployment.md) · [12 月 29 日候选与故障追溯](../records/2026-12-29/24-side96-manual.md)
