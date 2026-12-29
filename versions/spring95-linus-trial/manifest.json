@@ -1,7 +1,7 @@
 {
   "id": "spring95-linus-trial",
   "parent": "spring95-native-job",
-  "deployment_state": "deployed",
+  "deployment_state": "superseded",
   "acceptance": "pending",
   "client": {
     "sha256": "76f2911c5489742620396bf6c8841f175ee2c8a471f862c30e3f65dff76c28c1",
@@ -129,9 +129,9 @@
   "schema": 1,
   "date": "2026-12-29",
   "title": "RoleV4 林纳斯两段首转与任务修复",
-  "status": "candidate",
+  "status": "historical",
   "record": "records/2026-12-29/22-linus-trial.md",
-  "superseded_by": null,
+  "superseded_by": "spring95-role-v5",
   "artifacts": {},
   "provenance": "docs/provenance.md",
   "changes": [

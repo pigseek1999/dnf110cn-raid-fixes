@@ -1,8 +1,8 @@
 # Spring95 版本与部署对照
 
-> **Spring95 当前归档**　[RoleV4 林纳斯两段首转](../versions/spring95-linus-trial/README.md) 已部署，公网启动器复核通过，实机待验。[统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md#linus-trial) · [切换与测试](../records/2026-12-29/22-linus-trial.md)。
+> **Spring95 当前归档**　[RoleV5 首转缓存与角色归类](../versions/spring95-role-v5/README.md) 已部署，公网升级与复查通过。F1、K、林纳斯交付待实机验证。[版本表](../docs/spring95.md) · [来源](../docs/provenance.md#role-v5) · [切换与测试](../records/2026-12-29/23-role-v5.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV4 八份差分](../versions/spring95-linus-trial/manifest.json)。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV5 八份差分](../versions/spring95-role-v5/manifest.json)。
 
 查当前版本请比对服务端清单及客户端完整 SHA-256。归档 ID 统一，既有服务标记、客户端更新串与 Git 标签各自保留。dispatch11 属于 O，dispatch12 从 P 沿用，无法单独区分后续部署。R17N 及以前见下表。
 
@@ -27,9 +27,10 @@
 |[spring95-rolev2](../versions/spring95-rolev2/README.md)|spring95-side96|Spring95-Linus63-Region96-Side96-RoleV2-142968BB804B|[实机仍不显示，已由 RoleV3 接替](../records/2026-12-29/19-rolev2.md)|
 |[spring95-rolev3](../versions/spring95-rolev3/README.md)|spring95-rolev3|Spring95-Linus63-Region96-Side96-RoleV3-QuestIndex-02D729A9C6B9|[后续仅替换 Host](../records/2026-12-29/20-rolev3.md)|
 |[spring95-native-job](../versions/spring95-native-job/README.md)|spring95-native-job，仅 Host|沿用 RoleV3 02D729A9C6B9|[已替换](../records/2026-12-29/21-native-job.md)|
-|[spring95-linus-trial](../versions/spring95-linus-trial/README.md)|v31 三件|Spring95-Linus63-Region96-Side96-RoleV4-Linus126-76F2911C5489|[已部署，公网通过，实机待验](../records/2026-12-29/22-linus-trial.md)|
+|[spring95-linus-trial](../versions/spring95-linus-trial/README.md)|v31 三件|Spring95-Linus63-Region96-Side96-RoleV4-Linus126-76F2911C5489|[已由 RoleV5 接替](../records/2026-12-29/22-linus-trial.md)|
+|[spring95-role-v5](../versions/spring95-role-v5/README.md)|Infrastructure 单件|Spring95-Linus63-Region96-Side96-RoleV5-Character126-DB52EB32DB5A|[已部署，公网通过，实机待验](../records/2026-12-29/23-role-v5.md)|
 
-O、P 为服务切换后的配套客户端，更新源单独发布。Q、R、S 只查到完整摘要与大小。当前归档对应计划标签 `spring95-linus-trial`，本次未创建。仓库既有 Spring95 标签仅 spring95-r4、spring95-r6、spring95-k17.1。
+O、P 为服务切换后的配套客户端，更新源单独发布。Q、R、S 只查到完整摘要与大小。当前归档对应计划标签 `spring95-role-v5`，本次未创建。仓库既有 Spring95 标签仅 spring95-r4、spring95-r6、spring95-k17.1。
 
 ## 早期归档
 

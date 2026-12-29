@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "id": "spring95-role-v5",
+  "date": "2026-12-29",
+  "title": "RoleV5 首转任务缓存与角色归类",
+  "status": "candidate",
+  "record": "records/2026-12-29/23-role-v5.md",
+  "parent": "spring95-linus-trial",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "client": {
+    "sha256": "db52eb32db5a91f732544daba2ce262387eb6d24cd15898a858746844f174f5b",
+    "bytes": 473388112,
+    "update_version": "Spring95-Linus63-Region96-Side96-RoleV5-Character126-DB52EB32DB5A",
+    "manifest_sha256": "a0dc9472ff912644e4ace8f800f82ee3ced11d54ca48146cfb017621066be970",
+    "deltas": [
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473388085,
+        "baseSha256": "76F2911C5489742620396BF6C8841F175EE2C8A471F862C30E3F65DFF76C28C1",
+        "size": 961215,
+        "sha256": "6593AEB571D06F61F746EA181BADD1DF86778C90EFE58EA72F65E3A2EE43D57C"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473378181,
+        "baseSha256": "02D729A9C6B9A24F6E163A48A941DB28FB51C0C0DD0D71FA1A4424B2F577B201",
+        "size": 10028872,
+        "sha256": "8EE8C35826B203FED866C1393EBFDD2531643921033D41A65F41D6111B01AC14"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376145,
+        "baseSha256": "142968BB804B21DEF3CD0C3D0971CDFE67E40BDC070BB7A3BC8108FAEC71E4B5",
+        "size": 10056692,
+        "sha256": "1E1117DD992265DF2462ECC6EC67729838DC6382083D380BF52E99F7E89CAE94"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376294,
+        "baseSha256": "97F4582D6F9FAAC3BB75AFEBB06F200546F89693EDD8E71E1EC534294DE70A74",
+        "size": 10056692,
+        "sha256": "F792B0DD28A731AD53B818F5A3B251B49FD5E807C5FFF2BE5177CB81E4DCCFD5"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473377203,
+        "baseSha256": "754BF49C27BD6357C7C1DBBE53EF009EFEA98766B800A14B2DBC8681A6DC2972",
+        "size": 10056692,
+        "sha256": "ADE7A8951D8D987046E18E523AAFB3920A1CD1199D56A355D453031B7215A74D"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473380390,
+        "baseSha256": "BF2728EA96283004BC132C48719FEB9A2A08557DAA1371895C0169705234B016",
+        "size": 10293225,
+        "sha256": "C29BEE6039AD7E6BA8C14ABD6EAB229138C2A74047CA6A9A9895103A4CAA10B5"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399390,
+        "baseSha256": "6208CDAFD30903374185B8130795C6B481B51CA61A198B191FDB09A39B5C8120",
+        "size": 10524289,
+        "sha256": "1379C1EA098250ADA996B5DB7799429C7E90880ED77E8E4045DB3423C992B1B9"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399303,
+        "baseSha256": "A71509DFC44EAB46025D2F103CAD7597BE7CC4EC977B85290CF7ADE80DA3A9A6",
+        "size": 10529542,
+        "sha256": "9680BAFB645A0843B7990A8AD190415C7B3981CB8E711B6852D886087B64B90A"
+      }
+    ],
+    "rollback": {
+      "sha256": "76f2911c5489742620396bf6c8841f175ee2c8a471f862c30e3f65dff76c28c1",
+      "bytes": 473388085,
+      "update_version": "Spring95-Linus63-Region96-Side96-RoleV4-Linus126-76F2911C5489",
+      "manifest_sha256": "6115af461c756123cf04db847babd4404a4f562a944634d242af5646d39c36af"
+    },
+    "role": "paired",
+    "quest_resources": 126,
+    "offline_checks": 20
+  },
+  "server": {
+    "baseline": "spring95-linus-trial",
+    "deployment": "spring95-role-v5",
+    "marker": null,
+    "files": {
+      "Serve100.Game.dll": "e4360d5ccb161bfb97ddc920e15d53a1c407cde983490bc011b7502ce571b492",
+      "Serve100.Host.dll": "1d6655bed7b13fa84284a9bcaa57256fb74eef4058058031cab011c4d9054bb2",
+      "Serve100.Infrastructure.dll": "dd62bd75416613439a9d2519a27dcce53fed47b1ac78ad42f2f3e9963831703b",
+      "Serve100.Protocol.dll": "42e4c9889e8dabd84ac3dd541dbe4d0efdd17c929e1718e4920f836d53e1a9e0"
+    },
+    "replace": [
+      "Serve100.Infrastructure.dll"
+    ],
+    "rollback": {
+      "Serve100.Infrastructure.dll": "e11b905c664faa3791a00473e876dffb965b02d3a022a8ff3e601f03117b44c3"
+    },
+    "pvf_changed": false
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "仅替换 Infrastructure，启用 v6 缓存键并校验完整目录中的 63 对任务",
+    "126 条转职资源按觉醒同类归入角色（已生成，待验）"
+  ],
+  "prerelease_tag": null,
+  "cache_checks": {
+    "source": "总调回传与本地日志复核",
+    "old_cache": {
+      "preset": 3522,
+      "runtime": 3618,
+      "first_stage": 0,
+      "prerequisite_7848": 7143
+    },
+    "rebuild": {
+      "version": 6,
+      "preset": 3585,
+      "runtime_added": 96,
+      "runtime": 3681,
+      "pairs": 63,
+      "prerequisite_7848": 29116,
+      "target_7848": [
+        1000,
+        58596
+      ]
+    },
+    "second_hit": {
+      "hits": 3,
+      "misses": 0
+    }
+  },
+  "deployment_checks": {
+    "backup": [
+      "停服前",
+      "切换前"
+    ],
+    "loaded": {
+      "cache_version": 6,
+      "preset": 3585,
+      "runtime": 3681,
+      "pairs": 63,
+      "battle_mage": {
+        "intro": 29116,
+        "trial": 7848,
+        "dungeon": 1000,
+        "target": 58596
+      }
+    },
+    "public_launcher": "passed",
+    "gameplay": "pending",
+    "rollback": null,
+    "source": "总调正式复核回传",
+    "manifest_switched": "22:38–22:39",
+    "client_switched": true,
+    "public_update": {
+      "source": "RoleV4",
+      "target": "RoleV5",
+      "isolated": true,
+      "delta": "passed",
+      "second_check": "current",
+      "delta_files_verified": 8,
+      "checks_passed": 2
+    },
+    "independent_verification": null,
+    "date": "2026-12-29",
+    "timezone": "Asia/Shanghai",
+    "services_passed": 3,
+    "ports_passed": 18,
+    "save_checkpoint_consistent": true,
+    "database_backups": 2,
+    "tables_per_backup": 51,
+    "pending_gameplay": [
+      "F1 角色归类",
+      "K 面板和选职",
+      "林纳斯对话授职",
+      "历史进度补认"
+    ]
+  },
+  "offline": {
+    "source": "src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs",
+    "source_sha256": "e3a7790f2dcae127669b20297b1ab5d8780e6fe1a2574d466dc882d24f5271a0",
+    "diff_sha256": "47cf9c25329dd330a80efdcfb4a060efbb0f719ddd088d5fc829a562214178ad",
+    "cache_key": "spring95-quests-v6-linus-two-step",
+    "branches_passed": 63,
+    "launcher_log_sha256": "ad708c66790a7d2be4c248e9617f0a608a266931efc2ba3bb777bfee1a603b4f",
+    "logs": {
+      "dirty": "9098f6095a51d805b124ca10b424ff57c98211ce79da4e2bdb1545a26a4ad010",
+      "upgrade": "47116c4e6a8f81f6f86cb16c48aa6c7113a26238b578414930ad58fc3e5107d2",
+      "hot": "a305e40655ec7d1b7582e0fc945159dbac0f65dbabb80a2bc9a05eaafcd5ce96",
+      "bad-result": "6df54945ff430bc1618a66f3a55066bfa57fc0c7215dfe9ba40e3e60c4eb3057",
+      "confirmed": "664f1be1d6fc7717c6a1be3397058283c71f301c31c12bfdd76aad1f6baa96fd",
+      "battle-95": "19070d17d5abddc36ab72428e0ed708ed75b5f5dbda687c13d4fa3be22591357"
+    }
+  }
+}

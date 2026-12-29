@@ -1,6 +1,6 @@
 # RoleV4 林纳斯两段首转与任务修复
 
-2026-12-29 22:23:53 已切换 RoleV4 分发清单。服务端 v31 三件已部署，22:24:54 独立复核及公网启动器验证通过，玩家 F1、真实对话与历史进度补认待验。
+2026-12-29 22:23:53 已切换 RoleV4 分发清单。服务端 v31 三件已部署，22:24:54 独立复核及公网启动器验证通过，后续实机发现 F1 转职归入外传、K 面板显示 Missing。已由 [RoleV5](../spring95-role-v5/README.md) 接替。
 
 [清单](manifest.json) · [切换、测试与回退](../../records/2026-12-29/22-linus-trial.md) · [来源](../../docs/provenance.md#linus-trial) · [前版](../spring95-native-job/README.md) · [版本表](../../docs/spring95.md)
 

@@ -221,3 +221,12 @@
 |大会材料|LocalDungeonCombat.Executor.cs、LocalDungeonTournament.cs、LocalQuestDrops.cs、LocalTournamentQuestDrops.cs 限定 4099 与 4100。|大会 4697 项断言。|
 
 回退前核查新增任务及在途大会记录，按清单配套恢复前版三件及 RoleV3 客户端。历史记录与任务进度需另核。
+
+## role-v5
+
+[RoleV5](../versions/spring95-role-v5/README.md) · [清单](../versions/spring95-role-v5/manifest.json) · [核验与回退](../records/2026-12-29/23-role-v5.md)
+
+|对象|来源与变化|核验和限制|
+|---|---|---|
+|Infrastructure|本服 RoleV4 增量，`src/Serve100.Infrastructure/Resources/LocalQuestCatalog.cs` 更换 v6 键，在地区合并前后校验 63 对首转任务。源码与增量摘要见清单 offline。|正式进程 3681 条，落盘 3585 条。K 选职和林纳斯交付待验。|
+|客户端|基于 RoleV4 两段任务，将 126 条转职资源归入觉醒同类角色组。|本地完整包与八份差分摘要已核，公网差分 8/8，升级复查 2/2。F1 显示待验。|

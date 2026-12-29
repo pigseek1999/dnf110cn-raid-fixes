@@ -1,11 +1,12 @@
 # 过程记录
 
-> **Spring95 当前归档**　[RoleV4 林纳斯两段首转](../versions/spring95-linus-trial/README.md) 已部署，公网启动器复核通过，实机待验。[统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md#linus-trial) · [切换与测试](../records/2026-12-29/22-linus-trial.md)。
+> **Spring95 当前归档**　[RoleV5 首转缓存与角色归类](../versions/spring95-role-v5/README.md) 已部署，公网升级与复查通过。F1、K、林纳斯交付待实机验证。[版本表](../docs/spring95.md) · [来源](../docs/provenance.md#role-v5) · [切换与测试](../records/2026-12-29/23-role-v5.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV4 八份差分](../versions/spring95-linus-trial/manifest.json)。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV5 八份差分](../versions/spring95-role-v5/manifest.json)。
 
 ## Spring95 补档
 
+- 2026-12-29 [spring95-role-v5](../versions/spring95-role-v5/README.md) · [RoleV5 首转缓存与角色归类，已部署，公网复核通过，实机待验](../records/2026-12-29/23-role-v5.md)
 - 2026-12-29 [spring95-linus-trial](../versions/spring95-linus-trial/README.md) · [RoleV4 林纳斯两段首转与任务修复](../records/2026-12-29/22-linus-trial.md)
 - 2026-12-29 [spring95-native-job](../versions/spring95-native-job/README.md) · [原生 K 键首转，后续已替换](../records/2026-12-29/21-native-job.md)
 - 2026-12-29 [spring95-rolev3](../versions/spring95-rolev3/README.md) · [RoleV3 转职与外传索引、同接、BOSS 结算及双人挑战](../records/2026-12-29/20-rolev3.md)
