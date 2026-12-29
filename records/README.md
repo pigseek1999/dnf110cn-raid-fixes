@@ -11,6 +11,11 @@
 - 2026-12-30 [008-B 掉落/翻牌紫粉概率调整（两处表值，待写入服务端 PVF）](2026-12-30/04-drop-rate-008b.md)
 - 2026-12-30 [007 外传/区域挑战任务奖励方案（自定义道具 + 96 项分配，待制作 PVF）](2026-12-30/05-sidequest-rewards-007.md)
 
+## 85–90 循环研究（台服95参考PVF）
+
+- 2026-12-30 [台服95参考PVF：85→90 循环差异与移植建议（研究，未上服）](2026-12-30/06-95-pvf-85-90-loop.md)
+- 2026-12-30 [台服95参考PVF：85–90 数据对照与材料映射](2026-12-30/07-95-85-90-data.md) · [90级材料补丁草稿](../patches/data/spring95-90-blueprints-tw95.patch)（60 个 `.stk` 文本，未应用）
+
 ## Spring95 补档
 
 - 2026-12-30 [spring95-side96-manual](../versions/spring95-side96-manual/README.md) · [联合部署与核验](../records/2026-12-30/01-side96-manual-deployment.md) · [12 月 29 日候选与故障追溯](../records/2026-12-29/24-side96-manual.md)
