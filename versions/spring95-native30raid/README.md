@@ -2,7 +2,7 @@
 
 [清单](manifest.json) · [核验与回退](../../records/2026-12-29/13-native30raid.md) · [补丁来源](../../docs/provenance.md#native30raid) · [前版](../spring95-r17z/README.md) · [版本表](../../docs/spring95.md)
 
-已部署，实机待验。实机验收待核实。批次 `native30-raid`，替换 Game、Infrastructure、Host、Protocol。
+曾部署，已由 [PartyDictionary](../spring95-party-dictionary/README.md) 接替。实机验收待核实。批次 `native30-raid`，替换 Game、Infrastructure、Host、Protocol。
 
 - 配套客户端 Spring95-Linus63-Region96-Native30Raid-6208CDAFD309，473399390 字节。
 - SHA-256 `6208cdafd30903374185b8130795c6b481b51ca61a198b191fdb09a39b5c8120`

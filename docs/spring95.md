@@ -1,6 +1,6 @@
 # Spring95 版本与部署对照
 
-> **Spring95 当前归档**　[Native30Raid](../versions/spring95-native30raid/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/13-native30raid.md)。
+> **Spring95 当前归档**　[PartyDictionary-BF2728EA9628](../versions/spring95-party-dictionary/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/15-party-dictionary.md)。
 
 查当前版本请比对服务端清单及客户端完整 SHA-256。归档 ID 统一，既有服务标记、客户端更新串与 Git 标签各自保留。dispatch11 属于 O，dispatch12 从 P 沿用，无法单独区分后续部署。R17N 及以前见下表。
 
@@ -18,9 +18,10 @@
 |[spring95-r17x](../versions/spring95-r17x/README.md)|r17x-party|Spring95-Linus63-Region96-R17X-A127883409C1|[曾部署，已由 spring95-r17y 接替](../records/2026-12-29/10-r17x.md)|
 |[spring95-r17y](../versions/spring95-r17y/README.md)|r17y-peers|Spring95-Linus63-Region96-R17X-A127883409C1|[曾部署，已由 spring95-r17z 接替](../records/2026-12-29/11-r17y.md)|
 |[spring95-r17z](../versions/spring95-r17z/README.md)|r17z-gold|Spring95-Linus63-Region96-R17Z-A71509DFC44E|[曾部署，已由 spring95-native30raid 接替](../records/2026-12-29/12-r17z.md)|
-|[spring95-native30raid](../versions/spring95-native30raid/README.md)|native30-raid|Spring95-Linus63-Region96-Native30Raid-6208CDAFD309|[已部署，实机待验](../records/2026-12-29/13-native30raid.md)|
+|[spring95-native30raid](../versions/spring95-native30raid/README.md)|native30-raid|Spring95-Linus63-Region96-Native30Raid-6208CDAFD309|[曾部署，已由 spring95-party-dictionary 接替](../records/2026-12-29/13-native30raid.md)|
+|[spring95-party-dictionary](../versions/spring95-party-dictionary/README.md)|spring95-party-dictionary|Spring95-Linus63-Region96-PartyDictionary-BF2728EA9628|[已部署，实机待验](../records/2026-12-29/15-party-dictionary.md)|
 
-O、P 为服务切换后的配套客户端，更新源单独发布。Q、R、S 只查到完整摘要与大小。当前预发布拟用同名标签 `spring95-native30raid`，本次未创建。仓库既有 Spring95 标签仅 spring95-r4、spring95-r6、spring95-k17.1。
+O、P 为服务切换后的配套客户端，更新源单独发布。Q、R、S 只查到完整摘要与大小。当前预发布拟用同名标签 `spring95-party-dictionary`，本次未创建。仓库既有 Spring95 标签仅 spring95-r4、spring95-r6、spring95-k17.1。
 
 ## 早期归档
 

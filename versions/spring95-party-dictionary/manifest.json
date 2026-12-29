@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "spring95-party-dictionary",
+  "date": "2026-12-29",
+  "status": "candidate",
+  "title": "PartyDictionary 原队转攻坚与 95 武器图鉴",
+  "record": "records/2026-12-29/15-party-dictionary.md",
+  "parent": "spring95-native30raid",
+  "acceptance": "pending",
+  "deployment_state": "deployed",
+  "superseded_by": null,
+  "client": {
+    "sha256": "bf2728ea96283004bc132c48719feb9a2a08557daa1371895c0169705234b016",
+    "bytes": 473380390,
+    "update_version": "Spring95-Linus63-Region96-PartyDictionary-BF2728EA9628",
+    "role": "paired",
+    "rollback": {
+      "sha256": "6208cdafd30903374185b8130795c6b481b51ca61a198b191fdb09a39b5c8120",
+      "bytes": 473399390,
+      "update_version": "Spring95-Linus63-Region96-Native30Raid-6208CDAFD309",
+      "role": "paired"
+    },
+    "dictionary_entry": "etc/itemdictionary/(r)itemdictionary.etc",
+    "raw_sha256": {
+      "before": "26aff318d1f1df312fbaa57e4c475a6da2f4b9f6cccb764babe993e5b21750f7",
+      "after": "0b1397513a88155202074193ed2741caa475e9e33ee44ba919a8971e1146379e"
+    }
+  },
+  "server": {
+    "baseline": "spring95-native30raid",
+    "deployment": "spring95-party-dictionary",
+    "marker": "spring95-r17-dispatch12",
+    "files": {
+      "Serve100.Game.dll": "1447e81080c05e9673b135092f7e31eab6b1bc1919cacba1a4d1412f1953cc0e",
+      "Serve100.Host.dll": "4e96c9ce30dc5e3086a3f359cd5519f3639353dd08f3834938784c10b13b5ff7",
+      "Serve100.Infrastructure.dll": "ef79a927fb9b42315e4df112f6cdc1fb3b2eb2fdbceb2b514c1d388e19cad603",
+      "Serve100.Protocol.dll": "6bc06009934d0bb8f16be39cdb8497564a898ce93714a118bdf6e322f0cefcf9",
+      "Data/Pvf/Script.pvf": "04c455ea40773f1fdb5ae3454d8a091f7860f1e0c0873d8c119e8cd58e8f5955",
+      "spring95-recipes.rules": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d",
+      "MySqlConnector.dll": "e7734ef5db26f5e5626f8ef354831c60adff9a8e88447cc5e865cfe1f9e466bc",
+      "Data/Client110Profile.json": "559430d04fc1e25da26c844ee2276266897b493614aa93b3a9df932d6f68100d",
+      "Data/110CN/festival_catalog_110.json": "c7a961e486d5545df2c271d7f5010b4de9f51c758ff9565d74426f5ba99dff3c"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Infrastructure.dll",
+      "Serve100.Host.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "70157d6665c422e7995b74d69efe60022ba2038a65d96a8155b0fd84cba301a2",
+      "Serve100.Infrastructure.dll": "c24c77a597a00cbad960fd69545156b617b40f1cd38c204a3d90068bc78d27bd",
+      "Serve100.Host.dll": "b4f5ed813da463c31ceb8a5050ccc88a807a1cdf96518a378525a745b8b6ff47"
+    }
+  },
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "原队转攻坚",
+    "95 武器图鉴"
+  ],
+  "party_reference": {
+    "kind": "behavior-only",
+    "document": "https://gitee.com/likingsdee/dnf95-server/blob/dc54cc2d1c8ef64b58f0c5dd4fd8e3b10c3a12f2/Docs/模块/卢克团队模式.md"
+  },
+  "party_source_sha256": {
+    "Serve100.Game/LocalPartyAuthority.cs": {
+      "before": "a079fd592ff32fc4997fb4c72f51cbfc8116e12b34d9c001a046ccdccdb45890",
+      "after": "e2f49f7f4016096c97666bc48530aa1f7b7a0e03dc2edd23a58f9f1a9e2d77f8"
+    },
+    "Serve100.Game/LocalPartyWorld.cs": {
+      "before": "bdf6d76147f8c23a8259f23347b5ab5bcab8d3df8aa6c8551017e30ca5cb1ebe",
+      "after": "81cb0f8b59581e9ca6c58d1535013f3a3bf1c6a2ccf931c3b155251bb784bbf7"
+    },
+    "Serve100.Game/LocalPartyWorld.Models.cs": {
+      "before": "2cfd42d598629a5449fce75963c218dc9f588f43478a620f0d3eb5563f8eb25e",
+      "after": "509efab38fd9046ee9d4fa51814a08452805eea99876519398a4bda1438d8349"
+    },
+    "Serve100.Game/LocalRaidRecruiting.cs": {
+      "before": "626d0fa4430231d4378c59a52337660d4e6c266ca692ace90fbadc74f68991aa",
+      "after": "fbaba26a20959270b31e265db55b860f033148a9bfa53724b394694a58cf7cdc"
+    },
+    "Serve100.Game/LocalRaidRecruiting.OriginalParty.cs": {
+      "before": null,
+      "after": "fea31007b0a2abd0d64f79381c1085f04960094cda426e21c8c0ed2ae93cb5e4"
+    },
+    "Serve100.Host/LocalPartyModule.cs": {
+      "before": "167907ad1db6d287d7f6d0116b6d8e053d43633dd008beb45101ef5bb80f516d",
+      "after": "67dcb2b9909dc25dc72585ce6dc404e41df226fc68ff812ca3cd294f407b6a7e"
+    },
+    "Serve100.Host/LocalRaidModule.cs": {
+      "before": "20afca0d1a8dffb86a95ccb014be0b88ff215f3a2e0190deed817c0e09ecd2a6",
+      "after": "fcbd12070b18e67e65b6e961a53f4760d496297e5adff5ff720e170c92f27558"
+    },
+    "Serve100.Host/LocalRaidRecruitDelivery.cs": {
+      "before": "bb6c3540dc5660497e56424a28f2bd15ec22055dc5ae6bb0ae5dfc287211260a",
+      "after": "ec110b06f270f8eb60ed788cd66d9ba4e1278cb8bb7973ee93528cfc586d25f7"
+    },
+    "Serve100.Host/Program.Services.cs": {
+      "before": "71530f4783cebc415f677104a1081da836e7704c937030c43222fb3c98363b3a",
+      "after": "cd94a68a91c18e3802427a24c6661694e032bbdc19f93f02d21830e61d9063aa"
+    }
+  }
+}

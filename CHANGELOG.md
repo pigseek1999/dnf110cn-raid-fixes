@@ -1,9 +1,10 @@
 # 版本变更
 
-> **Spring95 当前归档**　[Native30Raid](versions/spring95-native30raid/README.md) 已部署，实机待验。先看 [统一版本表](docs/spring95.md) · [补丁来源](docs/provenance.md) · [切换与测试](records/2026-12-29/13-native30raid.md)。
+> **Spring95 当前归档**　[PartyDictionary-BF2728EA9628](versions/spring95-party-dictionary/README.md) 已部署，实机待验。先看 [统一版本表](docs/spring95.md) · [补丁来源](docs/provenance.md) · [切换与测试](records/2026-12-29/15-party-dictionary.md)。
 
 ## Spring95 补档
 
+- 2026-12-29 [spring95-party-dictionary](versions/spring95-party-dictionary/README.md) · [PartyDictionary 原队转攻坚与 95 武器图鉴](records/2026-12-29/15-party-dictionary.md)
 - 2026-12-29 [spring95-native30raid](versions/spring95-native30raid/README.md) · [Native30Raid 原生技能书、四项修复与安徒恩卢克联调](records/2026-12-29/13-native30raid.md)
 - 2026-12-29 [spring95-r17z](versions/spring95-r17z/README.md) · [R17Z 四团挑战与每日必金](records/2026-12-29/12-r17z.md)
 - 2026-12-29 [spring95-r17y](versions/spring95-r17y/README.md) · [R17Y 原编队成员同步](records/2026-12-29/11-r17y.md)

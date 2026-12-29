@@ -1,6 +1,6 @@
 # 协作联调清单
 
-> **Spring95 当前归档**　[Native30Raid](../versions/spring95-native30raid/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/13-native30raid.md)。
+> **Spring95 当前归档**　[PartyDictionary-BF2728EA9628](../versions/spring95-party-dictionary/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/15-party-dictionary.md)。
 
 > **Spring95 组队验收**　[16 项分环节台账](../records/2026-12-28/24-party-acceptance.md) · 按实际版本逐项登记多人实测。
 

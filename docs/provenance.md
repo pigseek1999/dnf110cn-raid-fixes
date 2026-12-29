@@ -124,3 +124,12 @@
 |原副本重返|[95JP 安徒恩机制](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709/Server/DfoServer/Game/Raids) · AntonRaidBattle.Rejoin、LukeRejoin、AntonRewardWait|LocalRaidRecruiting.SpringRunReturn、LocalRaidSharedFrames、两个 DungeonPackets 等 7 文件|参考行为后独立实现，未移植协议。仅原队友仍在、原编队及阶段和槽位匹配才恢复原房及已杀状态。保留每日必金和冻结权益，超时允许补领。|安徒恩 6085 断言零失败，卢克旧用例失败及重测见记录。|
 |卢克机制|[95JP 卢克机制](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709/Server/DfoServer/Game/Raids) · LukeRaidPacingPolicy、LukeEnergy、LukeFacilities|LocalRaidMechanics.Luke、SpringLukeStages|独立适配。诞生首次实清解锁，控制室 225/450/600 秒，储藏室 600 秒满能、压制 300 秒。保留原编队、光暗保护与 2100/2400 秒阶段，不移植每日地图或逐设施跨成员去重。|卢克 1926 项通过，联合回放见记录。|
 |卢克补领|[95JP 结算参考](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709/Server/DfoServer/Game/Raids) · LukeRewardRecovery、LukeAutomaticRewards|SpringLukeClaimService、MySqlStateStore.SpringLuke、LocalRaidRewardClaims|与机制共 11 文件，按本服事务独立实现。冻结后满 185 秒进入扫描，沿用回执与每日必金，不重抽。满包转邮件，邮箱满保留。|隔离库在线发奖、容量不足、并发离线补领与重放通过。|
+
+## party-dictionary
+
+[PartyDictionary 原队转攻坚与 95 武器图鉴](../versions/spring95-party-dictionary/README.md) · [逐文件摘要](../versions/spring95-party-dictionary/manifest.json) · [测试与回退](../records/2026-12-29/15-party-dictionary.md)
+
+|改动|来源与依据|修改位置|本服处理|验证与回退条件|
+|---|---|---|---|---|
+|原队转攻坚|Gitee likingsdee/dnf95-server R19 [卢克团队模式 · dc54cc2d1c8e](https://gitee.com/likingsdee/dnf95-server/blob/dc54cc2d1c8ef64b58f0c5dd4fd8e3b10c3a12f2/Docs/模块/卢克团队模式.md)，仅参考普通队长建团、全员入一队、开战逐人验票的行为|Serve100.Game 和 Serve100.Host [九个文件](../records/2026-12-29/15-party-dictionary.md#files)|本服独立实现转换事务、并发保护、路由和通知，沿用本服协议，未移植上游源码或协议。普雷仅入名册，保留编队登船。|专项 210 项通过，双端待验。丢队、重复建团或扣票异常时暂停转换并评估回退。|
+|95 武器图鉴|本服自研。按 Native30Raid 辞典等级、类别和装备索引交叉核对，原隐藏表与主表 ID 无交集。|客户端 `etc/itemdictionary/(r)itemdictionary.etc`|仅筛武器显示行，保留原字节、顺序及名称索引。艾尔文泪湖之雾按后期内容处理。|回读 21538 行，实机待验。误隐藏、收藏或检索异常时恢复原表。|
