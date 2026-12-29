@@ -1,0 +1,988 @@
+From 34a9054ded624c6c4a783c84a283ecf5e67131cb Mon Sep 17 00:00:00 2001
+From: lead <lead@local>
+Date: Wed, 30 Dec 2026 02:27:40 +0800
+Subject: [PATCH 1/3] 008-A personal hell-party attention: free classic hell or
+ boss rare visit
+
+---
+ src/Serve100.Game/LocalClassicHellRules.cs    |   4 +-
+ src/Serve100.Game/LocalDungeon.cs             |  22 ++-
+ src/Serve100.Game/LocalDungeonCheckpoint.cs   |   9 +-
+ .../LocalDungeonSettlement.Executor.cs        |  17 +-
+ src/Serve100.Game/LocalGameplayProfile.cs     |   2 +
+ src/Serve100.Game/LocalHellParty.cs           |  87 +++++++++
+ .../Resources/LocalDungeonDropCatalog.cs      |  51 ++++++
+ .../DungeonDropResourceTests.HellParty.cs     |  46 +++++
+ .../DungeonDropResourceTests.cs               |   1 +
+ .../GameplayProfileEqualityTests.cs           |   2 +-
+ .../HellPartySettlementTests.cs               | 168 ++++++++++++++++++
+ ...alDungeonSelectionReturnTests.HellParty.cs | 110 ++++++++++++
+ .../LocalDungeonSelectionReturnTests.cs       |  10 +-
+ tests/Serve100.Tests/Program.cs               |   2 +-
+ 14 files changed, 514 insertions(+), 17 deletions(-)
+ create mode 100644 src/Serve100.Game/LocalHellParty.cs
+ create mode 100644 tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs
+ create mode 100644 tests/Serve100.Tests/HellPartySettlementTests.cs
+ create mode 100644 tests/Serve100.Tests/LocalDungeonSelectionReturnTests.HellParty.cs
+
+diff --git a/src/Serve100.Game/LocalClassicHellRules.cs b/src/Serve100.Game/LocalClassicHellRules.cs
+index ce204eb..6dea8d6 100644
+--- a/src/Serve100.Game/LocalClassicHellRules.cs
++++ b/src/Serve100.Game/LocalClassicHellRules.cs
+@@ -19,7 +19,7 @@ public sealed record LocalClassicHellPlan(LocalMaterialEntryCost Cost,byte X,byt
+ public static class LocalClassicHellRules
+ {
+     public static LocalDungeonDefinition PrepareForEntry(ILocalDungeonCatalog catalog,int gate,LocalDungeonDefinition definition,
+-        uint seed,bool requested,bool durableAssets)
++        uint seed,bool requested,bool durableAssets,bool free=false)
+     {
+         if(!requested||!definition.HellDungeon||definition.MaterialEntryCost is not null||definition.WisdomReward is not null
+             ||definition.Watcher is not null||definition.Id is LocalWisdomRules.Dungeon or LocalDungeonCombatRules.ArbitratorDungeonId)
+@@ -28,7 +28,7 @@ public static class LocalClassicHellRules
+         // Only a positive, resource-backed replacement plan owns this request.
+         if(catalog.PrepareClassicHell(gate,definition,seed) is not {} plan)return definition;
+         if(!durableAssets)throw new InvalidDataException("旧深渊暂不可用，未扣除邀请函。");
+-        return Activate(definition,plan);
++        return (free?Activate(definition,plan) with {ClassicHellFree=true}:Activate(definition,plan));
+     }
+ 
+     public static LocalDungeonDefinition Activate(LocalDungeonDefinition definition,LocalClassicHellPlan plan)
+diff --git a/src/Serve100.Game/LocalDungeon.cs b/src/Serve100.Game/LocalDungeon.cs
+index 1c203a7..61a934c 100644
+--- a/src/Serve100.Game/LocalDungeon.cs
++++ b/src/Serve100.Game/LocalDungeon.cs
+@@ -115,10 +115,15 @@ public sealed record LocalDungeonDefinition(uint Id, byte MinimumLevel, byte Maz
+     public LocalClassicHellPlan? ClassicHell {get;init;}
+     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+     public bool ClassicHellActive {get;init;}
++    // 008-A: a full personal attention gauge forced this classic-hell plan
++    // without an invitation. The plan still carries its native cost for
++    // validation/display, but this run must not debit it.
++    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
++    public bool ClassicHellFree {get;init;}
+     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+     public bool NativeInferno {get;init;}
+     [JsonIgnore]
+-    public LocalMaterialEntryCost? RunEntryCost=>ClassicHellActive?ClassicHell?.Cost:MaterialEntryCost;
++    public LocalMaterialEntryCost? RunEntryCost=>ClassicHellActive&&!ClassicHellFree?ClassicHell?.Cost:MaterialEntryCost;
+     // Local reward-owner scope for completion, card and quest reward pools,
+     // independent of the PVF monster ground-drop qualification below.
+     public bool UsesOrdinaryRewards { get; init; }=true;
+@@ -317,6 +322,8 @@ public sealed record LocalDungeonState(Guid Owner, long Epoch, ushort CharacterI
+     public uint RequestedDungeon {get;init;}
+     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+     public bool RequestedClassicHell {get;init;}
++    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
++    public LocalHellPartyRunMode HellPartyMode {get;init;}
+     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+     public byte? NextTaskPreferredDifficulty {get;init;}
+     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+@@ -1628,8 +1635,13 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                     try{definition=LocalTournamentRules.Freeze(definition,seed);}
+                     catch(InvalidDataException ex){return Result(LocalDungeonStatus.Rejected,run,reason:ex.Message);}
+                 }
+-                try { definition=LocalClassicHellRules.PrepareForEntry(catalog,run.Gate,definition,seed,enter.ClassicHellRequested,assetsStore is not null); }
++                bool hellPartyParty=effectiveIdentity is not null||run.PartyMemberCount>1||run.SharedPartyGeneration!=Guid.Empty;
++                bool hellPartyTrigger=!loading&&LocalHellPartyRules.Triggers(character.Gameplay,definition,assetsStore is not null,hellPartyParty);
++                try { definition=LocalClassicHellRules.PrepareForEntry(catalog,run.Gate,definition,seed,
++                    enter.ClassicHellRequested||hellPartyTrigger,assetsStore is not null,free:hellPartyTrigger); }
+                 catch(InvalidDataException ex){return Result(LocalDungeonStatus.Rejected,run,reason:ex.Message);}
++                LocalHellPartyRunMode hellPartyMode=!hellPartyTrigger?LocalHellPartyRunMode.None
++                    :definition.ClassicHellActive?LocalHellPartyRunMode.FreeClassicHell:LocalHellPartyRunMode.BossRareVisit;
+                 (ushort First,LocalDungeonActorSpace Next) allocation;
+                 try
+                 {
+@@ -1662,7 +1674,7 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                     ClearedRooms=ImmutableHashSet<(byte,byte)>.Empty,DungeonCleared=false,ClearElapsedMilliseconds=0,MonsterExperienceTotals=[0,0,0,0],
+                     Room=definition.Start,Visited=ImmutableHashSet.Create((definition.Start.X,definition.Start.Y)),InitializedRooms=ImmutableHashSet<(byte,byte)>.Empty,
+                     InCinematicLayer=false,TransitionMode=0,LastLayerSequence=null,PendingWisdomLayer=null,InitializedLayers=ImmutableHashSet<(byte,byte)>.Empty,
+-                    Seed=seed,RequestedDungeon=enter.Dungeon,RequestedClassicHell=enter.ClassicHellRequested,NextTaskPreferredDifficulty=null,NextTaskTargetDungeon=0,
++                    Seed=seed,RequestedDungeon=enter.Dungeon,RequestedClassicHell=enter.ClassicHellRequested,HellPartyMode=hellPartyMode,NextTaskPreferredDifficulty=null,NextTaskTargetDungeon=0,
+                     NextTaskOriginalDifficulty=inheritedDifficultyApplied?enter.Difficulty:null,
+                     VillageElevator=null,StormWrathWeek=0,RubyEntry=null,AbaddonEntry=null,AbaddonClock=null,AbaddonSymbols=0,WeiyangEntry=null,
+                     WeiyangAltarObservations=ImmutableDictionary<ushort,LocalWeiyangAltarObservation>.Empty,DisableCheckpoint=disableOrdinaryCheckpoints};
+@@ -1740,6 +1752,10 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                         catch(InvalidDataException error){return Result(LocalDungeonStatus.Rejected,run,reason:error.Message,
+                             rejection:LocalDungeonRejection.OperationHopeCountInvalid);}
+                     }
++                    // The next qualifying entry consumes the full gauge even
++                    // when the map has no classic-hell plan (boss-rare visit).
++                    if(hellPartyMode!=LocalHellPartyRunMode.None)
++                        next=next with {Gameplay=next.Gameplay with {HellPartyInterest=0}};
+                     LocalAssetsSnapshot nextAssets=weeklyStormCost is >0?LocalStormWrathWeeklyRules.Attach(assets,started):assets;
+                     if(started.AbaddonEntry is {} abaddonAdmission)
+                         nextAssets=LocalAssetMutations.PlanChange(account,assets,[],[],new(),
+diff --git a/src/Serve100.Game/LocalDungeonCheckpoint.cs b/src/Serve100.Game/LocalDungeonCheckpoint.cs
+index bdecf70..085cb94 100644
+--- a/src/Serve100.Game/LocalDungeonCheckpoint.cs
++++ b/src/Serve100.Game/LocalDungeonCheckpoint.cs
+@@ -92,8 +92,13 @@ public sealed record LocalDungeonCheckpoint(string Policy,string RunJson,uint El
+             ||prepared.ResourceVariant!=original.ResourceVariant)
+             throw new InvalidDataException("Ordinary dungeon checkpoint resource has changed");
+         if(original.ClassicHellActive)
+-            prepared=LocalClassicHellRules.Activate(prepared,catalog.PrepareClassicHell(saved.Gate,prepared,saved.Seed)
+-                ??throw new InvalidDataException("已保存的旧深渊房间配置已变更。"));
++        {
++            var hell=catalog.PrepareClassicHell(saved.Gate,prepared,saved.Seed)
++                ??throw new InvalidDataException("已保存的旧深渊房间配置已变更。");
++            prepared=LocalClassicHellRules.Activate(prepared,hell);
++            if(saved.HellPartyMode==LocalHellPartyRunMode.FreeClassicHell)
++                prepared=prepared with {ClassicHellFree=true};
++        }
+         if(original.ClassicHellActive&&prepared.ClassicHell?.FinalReward!=original.ClassicHellFinalReward)
+             throw new InvalidDataException("Classic hell checkpoint reward policy changed; return to town before starting a new run");
+         var room=prepared.Rooms.Prepend(prepared.Start).FirstOrDefault(r=>r.X==original.RoomX&&r.Y==original.RoomY&&r.MapId==original.MapId)
+diff --git a/src/Serve100.Game/LocalDungeonSettlement.Executor.cs b/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
+index 4638544..ff70b60 100644
+--- a/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
++++ b/src/Serve100.Game/LocalDungeonSettlement.Executor.cs
+@@ -395,7 +395,10 @@ public sealed class LocalDungeonSettlementExecutor(ILocalEntryStore entryStore,I
+                     LocalDungeonState cardDrawRun=CardDrawRun(run,account.Selected!.Id);
+                     LocalDungeonCardRewardPlan? freeCard=null;LocalDungeonPaidCardRewardPlan? paidCard=null;
+                     bool isAdvancedClearCardDungeon=Client110AdvancedClearCards.SupportsClearCards(run.Definition!.Id);
+-                    if(!replay&&!run.Definition.DisableClearReward&&isAdvancedClearCardDungeon&&advancedClearCards is not null)
++                    // 008-A: the attention-forced free hell keeps the native
++                    // abyss drops but must not also pay an ordinary clear.
++                    bool suppressOrdinaryClear=LocalHellPartyRules.SuppressesOrdinaryClear(run);
++                    if(!replay&&!suppressOrdinaryClear&&!run.Definition.DisableClearReward&&isAdvancedClearCardDungeon&&advancedClearCards is not null)
+                     {
+                         if(_pendingCards is {} frozenAdv)
+                         {
+@@ -411,7 +414,7 @@ public sealed class LocalDungeonSettlementExecutor(ILocalEntryStore entryStore,I
+                                 _pendingCards=new(account.OwnerGuid,account.Epoch,account.Selected!.Id,run.RunId,input.Body,rewardWeight,play.RankPoint,freeCard,null);
+                         }
+                     }
+-                    else if(!replay&&!run.Definition.DisableClearReward&&run.Definition.UsesOrdinaryRewards&&rewardWeight!=0)
++                    else if(!replay&&!suppressOrdinaryClear&&!run.Definition.DisableClearReward&&run.Definition.UsesOrdinaryRewards&&rewardWeight!=0)
+                     {
+                         if(_pendingCards is {} frozen)
+                         {
+@@ -437,9 +440,9 @@ public sealed class LocalDungeonSettlementExecutor(ILocalEntryStore entryStore,I
+                     result=replay ? LocalDungeonSettlementRules.ReadResult(assets,run,entry)
+                         : new(entry.ElapsedMilliseconds,play.RankPoint,entry.MonsterExperienceTotals,FreeCardReward:freeCard,PaidCardReward:paidCard)
+                         {NamedExperience=entry.NamedExperience,
+-                         SpecialReward=run.Definition!.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon||rewardWeight==0?null:
++                         SpecialReward=suppressOrdinaryClear||run.Definition!.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon||rewardWeight==0?null:
+                             specialRewards?.Plan(account,assets,cardDrawRun,_time.GetUtcNow()),
+-                          CompletionReward=run.Definition.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon?null:
++                          CompletionReward=suppressOrdinaryClear||run.Definition.DisableClearReward||!run.Definition.UsesOrdinaryRewards||isAdvancedClearCardDungeon?null:
+                             completionRewards?.Plan(cardDrawRun,rewardWeight==0?1:rewardWeight),
+                           OculusReward=oculusPlan,
+                           AbaddonReward=run.Definition.Abaddon?LocalAbaddonRules.Reward(assets,run):null};
+@@ -455,7 +458,7 @@ public sealed class LocalDungeonSettlementExecutor(ILocalEntryStore entryStore,I
+                     }
+                     if(result.SpecialReward is {} specialPlan)LocalDungeonSpecialRewardRules.Validate(specialPlan);
+                     state=state with {PaidCardRevealed=LocalDungeonSettlementRules.HasPaidCardClaim(assets,run,result)};
+-                    if(!replay&&scope is null&&LocalDungeonClearExperienceRules.Eligible(run.Definition)&&clearExperience is not null)
++                    if(!replay&&!suppressOrdinaryClear&&scope is null&&LocalDungeonClearExperienceRules.Eligible(run.Definition)&&clearExperience is not null)
+                     {
+                         var rate=clearExperience.ClearExperience;
+                         ulong before=nextCharacter.Gameplay.Progression.Experience;
+@@ -569,6 +572,10 @@ public sealed class LocalDungeonSettlementExecutor(ILocalEntryStore entryStore,I
+                         PendingConfirmation=confirmation is not null && pending is {Confirmations.IsDefaultOrEmpty:false}?LocalDungeonPendingConfirmationState.Empty:null});
+             }
+             var resultCharacter=nextCharacter;
++            // One successful ordinary clear adds 20 once. A replay returned
++            // above, so a retried play-result can never double-credit.
++            if(!replay&&command is LocalDungeonPlayResultCommand&&LocalHellPartyRules.Gains(run))
++                resultCharacter=resultCharacter with {Gameplay=resultCharacter.Gameplay with {HellPartyInterest=LocalHellPartyRules.AfterClear(resultCharacter.Gameplay)}};
+             var unlockedPermissions=ImmutableArray<(uint DungeonId, sbyte WireLevel)>.Empty;
+             if(command is LocalDungeonPlayResultCommand&&run.Definition is {} clearDefinition)
+                 (resultCharacter,unlockedPermissions)=LocalDungeonDifficultyRules.AdvanceOnClear(resultCharacter,clearDefinition);
+diff --git a/src/Serve100.Game/LocalGameplayProfile.cs b/src/Serve100.Game/LocalGameplayProfile.cs
+index bcba7bb..ee7c6f8 100644
+--- a/src/Serve100.Game/LocalGameplayProfile.cs
++++ b/src/Serve100.Game/LocalGameplayProfile.cs
+@@ -14,6 +14,8 @@ public sealed partial record LocalGameplayProfile(ImmutableArray<LocalLearnedSki
+     public byte ClassReplacementCount { get; init; }
+     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+     public LocalTutorialProgress? Tutorial {get;init;}
++    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
++    public byte HellPartyInterest {get;init;}
+ }
+ public sealed record LocalLearnedSkill(ushort Id,byte Level,ushort Slot);
+ public sealed record LocalProgressionState(ulong Experience,ushort Sp,ushort Tp,byte GrowType,
+diff --git a/src/Serve100.Game/LocalHellParty.cs b/src/Serve100.Game/LocalHellParty.cs
+new file mode 100644
+index 0000000..c306595
+--- /dev/null
++++ b/src/Serve100.Game/LocalHellParty.cs
+@@ -0,0 +1,87 @@
++namespace Serve100.Game;
++
++/// <summary>
++/// How one committed run participates in the hell-party interest feature.
++/// None keeps the native run. FreeClassicHell is a real classic-hell replacement
++/// forced by a full personal gauge, without a ticket; BossRareVisit keeps the
++/// ordinary rooms and adds exactly one rare boss drop.
++/// </summary>
++public enum LocalHellPartyRunMode : byte
++{
++    None=0,
++    FreeClassicHell=1,
++    BossRareVisit=2,
++}
++
++/// <summary>
++/// 008-A personal hell-party attention. Display assets (the old "深渊召唤"
++/// banner and the attention HUD) are not part of the current 110CN client;
++/// this policy deliberately owns only the gameplay facts.
++/// </summary>
++public static class LocalHellPartyRules
++{
++    public const string Policy="HellPartyInterest/v1";
++    public const byte MaximumInterest=100;
++    public const byte GainPerClear=20;
++    // 紫(稀有)=rarity 2, 粉(神器)=rarity 3 in the prepared drop pools.
++    public const int RarePercent=80;
++    public const byte RareRarity=2, UniqueRarity=3;
++
++    public static byte Read(LocalGameplayProfile profile)=>Math.Min(profile.HellPartyInterest,MaximumInterest);
++
++    public static byte AfterClear(LocalGameplayProfile profile)
++        =>checked((byte)Math.Min(MaximumInterest,Read(profile)+GainPerClear));
++
++    /// <summary>
++    /// Ordinary white dungeon: ordinary clear/card rewards and ordinary monster
++    /// drops, consumes fatigue, no special admission/material owner. Quest-linked
++    /// maps remain eligible; only the actual per-map classic-hell plan decides
++    /// whether the trigger becomes a real hell or a boss-rare visit.
++    /// </summary>
++    public static bool Eligible(LocalDungeonDefinition definition)
++        =>definition is {UsesOrdinaryRewards:true,UsesOrdinaryMonsterDrops:true,DisableDrops:false,EntryFatigueCost:>0}
++            &&definition.MaterialEntryCost is null&&definition.RunEntryCost is null
++            &&definition.WisdomReward is null&&definition.Watcher is null&&definition.WatcherReward is null
++            &&!definition.Abaddon&&!definition.NativeInferno&&!definition.TowerOfGrief&&!definition.IsTrainingRoom
++            &&!definition.NativeSpecialObjectMaterials
++            &&definition.Tournament is null&&definition.HarlemHell is null&&definition.OperationHope is null
++            &&definition.EvildomChallenge is null&&definition.EvildomClearCondition is null&&definition.RaidClearCondition is null
++            &&definition.ResourceVariant==0
++            &&definition.Id!=LocalDungeonCombatRules.ArbitratorDungeonId
++            &&!LocalStormLaneRules.Supported(definition.Id)&&!LocalGuildDungeonRules.Supported(definition.Id)
++            &&!LocalRubyCurse.Supported(definition.Id);
++
++    /// <summary>
++    /// Party triggering is deliberately off in this baseline patch. Each member
++    /// still gains personal attention at settlement, but choosing the first full
++    /// member and forcing one shared mode belongs in the party coordinator; a
++    /// per-session trigger there would let one member's hell reject the whole
++    /// cohort. Solo entry has no planning identity and passes party=false.
++    /// </summary>
++    public static bool Triggers(LocalGameplayProfile profile,LocalDungeonDefinition definition,bool durableAssets,bool party=false)
++        =>durableAssets&&!party&&Read(profile)>=MaximumInterest&&Eligible(definition)
++            &&!definition.ClassicHellActive;
++
++    /// <summary>Gain applies to one successful ordinary clear, not to paid or free hell.</summary>
++    public static bool Gains(LocalDungeonState run)
++        =>run.HellPartyMode is not LocalHellPartyRunMode.FreeClassicHell
++            &&!run.RequestedClassicHell&&run.Definition is {} definition
++            &&definition.ClassicHellActive==false&&Eligible(definition);
++
++    /// <summary>Free hell keeps the native hell drops but removes ordinary clear rewards.</summary>
++    public static bool SuppressesOrdinaryClear(LocalDungeonState run)
++        =>run.HellPartyMode==LocalHellPartyRunMode.FreeClassicHell;
++
++    public static byte RolledRarity(ulong sample)=>sample%100<(ulong)RarePercent?RareRarity:UniqueRarity;
++
++    /// <summary>
++    /// The extra drop belongs to exactly one primary boss death. A triggered run
++    /// never has classic-hell phases, so HellPhase0 actors remain ordinary.
++    /// </summary>
++    public static bool OwnsVisitBossDrop(LocalDungeonState run,ushort actor,LocalDungeonMonster monster,int actorOffset,int primaryBossOffset)
++        =>run.HellPartyMode==LocalHellPartyRunMode.BossRareVisit&&run.WeiyangEntry is null
++            &&run.Definition is {ClassicHellActive:false,NativeInferno:false}
++            &&monster is {HellPhase:0,Type:3,BlocksRoom:true,Dummy:false,AiScriptIndex:null,
++                WatcherIntruder:false,ClassicHellApc:false}
++            &&actorOffset>=0&&actorOffset==primaryBossOffset;
++}
+diff --git a/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
+index 900f63f..aa73097 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
+@@ -1030,10 +1030,61 @@ public sealed partial class LocalDungeonDropCatalog : ILocalDungeonDropCatalog,I
+                     .Add(levelingInv);
+             }
+         }
++        // 008-A "深渊派对来访": the ordinary rooms and every native drop roll are
++        // kept; only the single primary boss death appends one rare equipment.
++        // At the native sixteen-object ceiling the extra is guaranteed by
++        // displacing the last ordinary entry (the original rolls themselves
++        // are never rerolled or suppressed).
++        if(RollHellPartyVisitDrop(run,actor,monster) is {} visitDrop)
++        {
++            if(ordinary.Length>=LocalDungeonDropRules.MaximumDropsPerDeath)
++                ordinary=ordinary.Take(LocalDungeonDropRules.MaximumDropsPerDeath-1).ToImmutableArray();
++            ordinary=ordinary.Add(visitDrop);
++        }
+         return ordinary.Length<=LocalDungeonDropRules.MaximumDropsPerDeath
+             ?ordinary
+             :ordinary.Take(LocalDungeonDropRules.MaximumDropsPerDeath).ToImmutableArray();
+     }
++    private LocalDungeonDropReward? RollHellPartyVisitDrop(LocalDungeonState run,ushort actor,LocalDungeonMonster monster)
++    {
++        if(run.Definition is not {} definition||!LocalDungeonNavigation.TryPrimaryBossActorOffset(definition,out int primaryBossOffset))
++            return null;
++        // TryPrimaryBossActorOffset is relative to the run's ActorFirst, not
++        // the per-room ActorBase (which includes cinematic/battle layers).
++        int actorOffset=actor-run.ActorFirst;
++        if(!LocalHellPartyRules.OwnsVisitBossDrop(run,actor,monster,actorOffset,primaryBossOffset))
++            return null;
++        var snapshot=Current;
++        // Same deterministic domain separation as the native roll, but a
++        // distinct SHA-256 namespace so the main drops' draws are untouched.
++        string domain=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
++            snapshot.Hash+"\n"+LocalHellPartyRules.Policy+":boss-rare-visit")));
++        var draw=new StableDraw(run.Seed,run.RunId,actor,monster,domain);
++        byte rarity=LocalHellPartyRules.RolledRarity(draw.Next(100));
++        if(!TryVisitPool(snapshot,monster.Level,rarity,out var pool))
++        {
++            // Some low-level maps have no pink (unique) candidate. Still deliver
++            // one purple rather than silently turning the visit into nothing.
++            rarity=rarity==LocalHellPartyRules.RareRarity?LocalHellPartyRules.UniqueRarity:LocalHellPartyRules.RareRarity;
++            if(!TryVisitPool(snapshot,monster.Level,rarity,out pool))return null;
++        }
++        ulong total=0;foreach(var candidate in pool)total=checked(total+candidate.CreationWeight);
++        ulong weighted=draw.Next(total);LocalDungeonDropCandidate? selected=null;
++        foreach(var candidate in pool)
++        {
++            if(weighted<candidate.CreationWeight){selected=candidate;break;}
++            weighted-=candidate.CreationWeight;
++        }
++        return selected?.Template is null?null:GeneratedEquipment(snapshot,selected,run,actor,monster,draw);
++    }
++    private static bool TryVisitPool(Snapshot snapshot,byte level,byte rarity,
++        out ImmutableArray<LocalDungeonDropCandidate> pool)
++    {
++        pool=snapshot.Pools.GetValueOrDefault((level,rarity,2),[]).Where(candidate=>
++            candidate.Equipment&&!candidate.Creature&&candidate.Artifact is null
++            &&candidate.Template is not null&&candidate.CreationWeight>0&&candidate.Rarity==rarity).ToImmutableArray();
++        return !pool.IsEmpty;
++    }
+     public bool SupportsObject(LocalDungeonState run,LocalDungeonRoom room,uint objectCode)
+     {
+         if(Current.Secondary is not {} secondary||run.Definition is not {} definition||definition.DisableDrops
+diff --git a/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs b/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs
+new file mode 100644
+index 0000000..a143044
+--- /dev/null
++++ b/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs
+@@ -0,0 +1,46 @@
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++
++namespace Serve100.Tests;
++
++internal static partial class DungeonDropResourceTests
++{
++    private static Task HellPartyVisitBossDrop()
++    {
++        // Rarity 2 for the 0..399999 band and rarity 3 for 400000..999999.
++        // All ordinary drop chances are zero, so the only possible reward is the
++        // 008-A visit append and its effect on the native roll can be observed.
++        const string rarity="0 0 400000 1000000 1000001 1000002 1000003 1000004";
++        string ground=NativeGround.Replace("10000 10000 10000 10000 0","0 0 0 0 0")
++            .Replace("1000000 1000000 1000000 1000000 1000001 1000002 1000003 1000004",rarity);
++        var definition=Definition(type:3);
++        var purple=Candidate(20,Equipment.Replace("[rarity]\n0","[rarity]\n2"));
++        var pink=Candidate(21,Equipment.Replace("[rarity]\n0","[rarity]\n3"));
++        var catalog=LocalDungeonDropCatalog.Parse(Common,ground,[purple,pink],[definition]);
++        var monster=definition.Start.Monsters[0];
++        // No attention trigger: the native table's zero chances stay zero.
++        var normal=Run(definition);
++        Check.True(catalog.Roll(normal,402,monster).IsEmpty);
++        var freeHell=Run(definition) with {HellPartyMode=LocalHellPartyRunMode.FreeClassicHell};
++        Check.True(catalog.Roll(freeHell,402,monster).IsEmpty);
++        int purpleCount=0,pinkCount=0;
++        for(uint seed=0;seed<200;seed++)
++        {
++            var visit=Run(definition,seed) with {HellPartyMode=LocalHellPartyRunMode.BossRareVisit};
++            var rewards=catalog.Roll(visit,402,monster);
++            Check.Equal(1,rewards.Length);
++            var reward=rewards[0];
++            Check.True(reward.Template is {Kind:LocalItemKind.Weapon}, "Visit reward must be a generated equipment template");
++            Check.True(reward.Template!.MinimumLevel>=1);
++            Check.True(reward.Gold==0&&reward.Artifact is null&&reward.StackCount==0);
++            switch(reward.Template.TemplateId)
++            {
++                case 20:purpleCount++;break;
++                case 21:pinkCount++;break;
++                default:throw new InvalidOperationException("Visit reward came from a rarity outside purple/pink");
++            }
++        }
++        Check.True(purpleCount>0&&pinkCount>0,$"Both purple and pink visits must occur: purple={purpleCount}, pink={pinkCount}");
++        return Task.CompletedTask;
++    }
++}
+diff --git a/tests/Serve100.Tests/DungeonDropResourceTests.cs b/tests/Serve100.Tests/DungeonDropResourceTests.cs
+index 082ca2b..4c0d564 100644
+--- a/tests/Serve100.Tests/DungeonDropResourceTests.cs
++++ b/tests/Serve100.Tests/DungeonDropResourceTests.cs
+@@ -146,6 +146,7 @@ internal static partial class DungeonDropResourceTests
+         yield return ("Native grade windows include the lower edge exclude the upper edge and retain maximum200",NativeGradeWindows);
+         yield return ("Classic hell rolls registered unique and epic templates with positive durability",ClassicHellDrops);
+         yield return ("Ordinary deaths retain extra drops when the dungeon supports hell and never double-roll special phases",HellCapabilityRouting);
++        yield return ("008-A boss-rare visit appends exactly one purple or pink primary-boss equipment without rerolling native drops",HellPartyVisitBossDrop);
+         yield return ("LocalInherited ground SHA samples preserve gold equipment empty outcomes and exact replay",StableSamples);
+         yield return ("Finite ground pool retains unsupported weights and excludes grade minimum and rarity without fallback",NoReroll);
+         yield return ("Puppet level21 ground expansion retains unsupported weights and leaves legacy level20 pool unchanged",Level21Expansion);
+diff --git a/tests/Serve100.Tests/GameplayProfileEqualityTests.cs b/tests/Serve100.Tests/GameplayProfileEqualityTests.cs
+index 77e2455..5510fc2 100644
+--- a/tests/Serve100.Tests/GameplayProfileEqualityTests.cs
++++ b/tests/Serve100.Tests/GameplayProfileEqualityTests.cs
+@@ -37,7 +37,7 @@ internal static partial class GameplayProfileEqualityTests
+             Enumerable.Range(10000,2905).ToImmutableDictionary(value=>(ushort)value,_=>(byte)1)),
+         PotionCooldowns=ImmutableDictionary<string,long>.Empty.Add("A",long.MinValue).Add("b",long.MaxValue),
+         BuffRegistration=new(1,ImmutableDictionary<byte,Guid>.Empty.Add(2,Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10"))),
+-        CommunicatorUsedAt=123
++        CommunicatorUsedAt=123,HellPartyInterest=17
+     };
+ 
+     private static bool Oracle(LocalGameplayProfile a,LocalGameplayProfile b)=>JsonElement.DeepEquals(
+diff --git a/tests/Serve100.Tests/HellPartySettlementTests.cs b/tests/Serve100.Tests/HellPartySettlementTests.cs
+new file mode 100644
+index 0000000..e5da17c
+--- /dev/null
++++ b/tests/Serve100.Tests/HellPartySettlementTests.cs
+@@ -0,0 +1,168 @@
++using System.Buffers.Binary;
++using System.Collections.Immutable;
++using System.Diagnostics;
++using System.Text.Json;
++using Serve100.Game;
++using Serve100.Host;
++using Serve100.Infrastructure.Resources;
++using Serve100.Infrastructure.Storage;
++
++namespace Serve100.Tests;
++
++internal static class HellPartySettlementTests
++{
++    private static readonly string Hash=new('A',64);
++    public static IEnumerable<(string,Func<Task>)> Cases()
++    {
++        yield return("008-A ordinary and boss-rare visit clears add 20 once and play-result replay is idempotent",()=>Gain(false));
++        yield return("008-A free classic hell suppresses the ordinary card reward and does not add attention",FreeClassicHell);
++        yield return("008-A attention rules omit default JSON, clamp corrupted saves, cap at 100 and roll 80/20 rarity",Rules);
++    }
++
++    private sealed class Experience : ILocalDungeonExperienceCatalog
++    {
++        public string Hash=>HellPartySettlementTests.Hash;
++        public uint Reward(uint monsterLevel,uint playerLevel,uint type,decimal multiplier)=>0;
++    }
++    private sealed class Cards : ILocalDungeonCardRewardCatalog
++    {
++        public string Hash=>HellPartySettlementTests.Hash;
++        public int Calls;
++        public LocalDungeonCardRewardPlan Plan(LocalDungeonState run,uint weightedKills)
++            =>Plan(run,weightedKills,0,null!,null);
++        public LocalDungeonCardRewardPlan Plan(LocalDungeonState run,uint weightedKills,byte rankPoint,LocalCharacter character,ILocalDungeonLuckPolicy? luck)
++        {
++            Calls++;
++            return new(LocalDungeonCardRewardCatalog.Policy,Hash,100,[]);
++        }
++    }
++    private sealed class Fixture
++    {
++        public required string Database;
++        public required SqliteStateStore Store;
++        public required ImmutableDictionary<Type,IModuleState> Modules;
++        public required LocalDungeonSettlementExecutor SettlementExecutor;
++        public required Cards Cards;
++        public LocalAccountSnapshot Account=>(LocalAccountSnapshot)Modules[typeof(LocalAccountSnapshot)];
++        public LocalAssetsSnapshot Assets=>(LocalAssetsSnapshot)Modules[typeof(LocalAssetsSnapshot)];
++        public LocalDungeonState Run=>(LocalDungeonState)Modules[typeof(LocalDungeonState)];
++        public CommandContext Context()=>new(Account.OwnerGuid,new(true,0,null,Modules));
++        public CommandEffect Apply(CommandEffect effect)
++        {
++            using var prepared=effect.Prepared;
++            var actual=prepared is null?effect:prepared.Commit()??prepared.Success;
++            foreach(var state in actual.Outcome!.StateChanges)Modules=Modules.SetItem(state.GetType(),state);
++            return actual;
++        }
++    }
++    private static async Task<Fixture> Create(byte interest,LocalHellPartyRunMode mode)
++    {
++        string path=Path.Combine(Program.Work,"hell-party-settlement-"+Guid.NewGuid().ToString("N")+".sqlite");
++        var store=new SqliteStateStore(path);await store.InitializeLocalEntryAsync(default);LocalAccountSnapshot account;
++        using(var write=await store.PrepareLoginAsync(Guid.NewGuid(),default)){write.Commit();account=write.Proposed;}
++        using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.CharacterList},false,default)){write.Commit();account=write.Proposed;}
++        var gameplay=new LocalGameplayProfile([],new(0,13,3,0,144,156,20261012,100,80),LocalQuestState.Empty,true)
++            {HellPartyInterest=interest};
++        var template=new CommerceIntegrationTests.Characters().Get(0)! with {Gameplay=gameplay};
++        using(var write=await store.PrepareCreateAsync(account,"深渊关注度",template,1,default)){write.Commit();account=write.Proposed;}
++        using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.Selected,Selected=account.Characters[0]},false,default)){write.Commit();account=write.Proposed;}
++        using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.TownReady},false,default)){write.Commit();account=write.Proposed;}
++        var character=account.Selected! with {Town=38,Area=2,X=80,Y=211,State=0,RoomReturnPoint=new(38,0,699,284,5),Revision=account.Selected!.Revision+1};
++        using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.TownReady,Selected=character,Characters=[character]},false,default)){write.Commit();account=write.Proposed;}
++        var assets=await store.ReadAssetsAsync(account,default);
++        var planned=LocalAssetMutations.PlanChange(account,assets,[],[],new(Gold:500,Cera:50));
++        using(var write=await store.PrepareGameplayChangeAsync(account,assets,account.Selected!,planned,default)){write.Commit();account=write.ProposedAccount;assets=write.ProposedAssets;}
++        var room=new LocalDungeonRoom(0,0,76146,[new(77,1,3)]);
++        var definition=new LocalDungeonDefinition(6,1,0,0,0,room){Rooms=[room],ResourceHash=Hash};
++        if(mode==LocalHellPartyRunMode.FreeClassicHell)
++            definition=definition with {ClassicHellActive=true,ClassicHellFree=true};
++        var run=new LocalDungeonState(account.OwnerGuid,account.Epoch,account.Selected!.Id,LocalDungeonPhase.Ready,2,[6],definition,123)
++            {RunId=Guid.NewGuid(),Room=room,RewardLevel=1,StartedAtTimestamp=Stopwatch.GetTimestamp(),
++                InitializedRooms=ImmutableHashSet.Create(((byte)0,(byte)0)),Visited=ImmutableHashSet.Create(((byte)0,(byte)0)),
++                HellPartyMode=mode};
++        var cards=new Cards();
++        var f=new Fixture{Database=path,Store=store,Cards=cards,
++            SettlementExecutor=new(store,store,new LocalRevivalExecutor(store,new FoundationExecutor()),cards),
++            Modules=ImmutableDictionary<Type,IModuleState>.Empty.Add(typeof(LocalAccountSnapshot),account).Add(typeof(LocalAssetsSnapshot),assets)
++                .Add(typeof(LocalDungeonState),run).Add(typeof(LocalDungeonSettlementState),LocalDungeonSettlementState.Empty)
++                .Add(typeof(LocalDungeonActorSpace),new LocalDungeonActorSpace(account.OwnerGuid,403))};
++        var combat=new LocalDungeonCombatExecutor(store,new LocalGameplayRulesTests.QuestCatalog(),new LocalGameplayRulesTests.ProgressionCatalog(),new Experience(),new FoundationExecutor(),true);
++        ushort actor=account.Selected!.Id;
++        byte[] death=new byte[74];BinaryPrimitives.WriteUInt32LittleEndian(death,402);BinaryPrimitives.WriteUInt16LittleEndian(death.AsSpan(4),actor);
++        var killed=f.Apply(await combat.ExecuteAsync(new LocalDungeonDeathCommand(402,actor,death.ToImmutableArray()),f.Context(),default));
++        Check.True(killed.Outcome is LocalDungeonCombatOutcome {Result:LocalDungeonCombatStatus.Accepted},killed.Outcome?.ToString()??"Missing combat outcome");
++        Check.True(f.Run.DungeonCleared);
++        byte[] boss=new byte[39];BinaryPrimitives.WriteUInt16LittleEndian(boss,f.Account.Selected!.Id);BinaryPrimitives.WriteUInt16LittleEndian(boss.AsSpan(2),402);
++        var entered=f.Apply(await f.SettlementExecutor.ExecuteAsync(new LocalDungeonBossConfirmationCommand(402,f.Account.Selected.Id,boss.ToImmutableArray()),f.Context(),default));
++        Check.True(entered.Outcome?.Status=="Entered",entered.Outcome?.ToString()??"Missing settlement entry outcome");
++        return f;
++    }
++    private static async Task<LocalDungeonSettlementOutcome> Play(Fixture f,byte[] body)
++    {
++        var outcome=f.Apply(await f.SettlementExecutor.ExecuteAsync(new LocalDungeonPlayResultCommand(23,body.ToImmutableArray()),f.Context(),default));
++        return (LocalDungeonSettlementOutcome)outcome.Outcome!;
++    }
++    private static async Task Gain(bool unused)
++    {
++        foreach(var mode in new[]{LocalHellPartyRunMode.None,LocalHellPartyRunMode.BossRareVisit})
++        {
++            var f=await Create(80,mode);
++            byte[] body=new byte[42];body[10]=23;
++            var outcome=await Play(f,body);
++            Check.True(outcome.Result==LocalDungeonSettlementStatus.Completed,outcome.Reason??"Clear must complete");
++            Check.True(outcome.Receipt?.FreeCardReward is not null,"The fake card source must prove the normal reward path was active");
++            Check.Equal((byte)100,f.Account.Selected!.Gameplay.HellPartyInterest);
++            int calls=f.Cards.Calls;
++            var replay=await Play(f,body);
++            Check.True(replay.Result==LocalDungeonSettlementStatus.ResultReplay,replay.Reason??"Play result must replay");
++            Check.Equal(calls,f.Cards.Calls);
++            Check.Equal((byte)100,f.Account.Selected!.Gameplay.HellPartyInterest);
++        }
++    }
++    private static async Task FreeClassicHell()
++    {
++        var f=await Create(80,LocalHellPartyRunMode.FreeClassicHell);
++        byte[] body=new byte[42];body[10]=23;
++        var outcome=await Play(f,body);
++        Check.True(outcome.Result==LocalDungeonSettlementStatus.Completed,outcome.Reason??"Free hell clear must complete");
++        var receipt=outcome.Receipt??throw new InvalidOperationException("Free hell result is absent");
++        Check.True(receipt.FreeCardReward is null,"Free hell must not pay an ordinary free card");
++        Check.True(receipt.PaidCardReward is null,"Free hell must not offer an ordinary paid card");
++        Check.True(receipt.SpecialReward is null,"Free hell must not pay an ordinary special reward");
++        Check.True(receipt.CompletionReward is null,"Free hell must not pay an ordinary completion reward");
++        Check.Equal(0,f.Cards.Calls);
++        Check.Equal((byte)80,f.Account.Selected!.Gameplay.HellPartyInterest);
++        var replay=await Play(f,body);
++        Check.True(replay.Result==LocalDungeonSettlementStatus.ResultReplay,replay.Reason??"Free hell play result must replay");
++        Check.Equal((byte)80,f.Account.Selected!.Gameplay.HellPartyInterest);
++    }
++    private static Task Rules()
++    {
++        var empty=LocalGameplayProfile.Empty;
++        Check.Equal((byte)0,LocalHellPartyRules.Read(empty));
++        Check.True(!JsonSerializer.Serialize(empty).Contains("HellPartyInterest",StringComparison.Ordinal),"Default attention must keep old profile bytes");
++        var withInterest=empty with {HellPartyInterest=100};
++        string json=JsonSerializer.Serialize(withInterest);
++        Check.True(json.Contains("\"HellPartyInterest\":100",StringComparison.Ordinal),"Nonzero attention must round-trip in JSON");
++        Check.Equal((byte)100,JsonSerializer.Deserialize<LocalGameplayProfile>(json)!.HellPartyInterest);
++        Check.Equal((byte)100,LocalHellPartyRules.Read(empty with {HellPartyInterest=255}));
++        Check.Equal((byte)60,LocalHellPartyRules.AfterClear(empty with {HellPartyInterest=40}));
++        Check.Equal((byte)100,LocalHellPartyRules.AfterClear(empty with {HellPartyInterest=80}));
++        Check.Equal((byte)100,LocalHellPartyRules.AfterClear(empty with {HellPartyInterest=100}));
++        for(ulong sample=0;sample<100;sample++)
++            Check.Equal(sample<80?(byte)2:(byte)3,LocalHellPartyRules.RolledRarity(sample));
++        var room=new LocalDungeonRoom(0,0,1,[],0);
++        var definition=new LocalDungeonDefinition(1,1,0,0,0,room){ResourceHash=new('A',64)};
++        Check.True(LocalHellPartyRules.Eligible(definition));
++        Check.True(LocalHellPartyRules.Eligible(definition with {HellDungeon=true}));
++        Check.True(!LocalHellPartyRules.Eligible(definition with {Abaddon=true}));
++        Check.True(!LocalHellPartyRules.Eligible(definition with {NativeInferno=true}));
++        Check.True(!LocalHellPartyRules.Eligible(definition with {EntryFatigueCost=0}));
++        Check.True(LocalHellPartyRules.Triggers(withInterest,definition,durableAssets:true));
++        Check.True(LocalHellPartyRules.Triggers(withInterest,definition,durableAssets:true,party:false));
++        Check.True(!LocalHellPartyRules.Triggers(withInterest,definition,durableAssets:true,party:true));
++        Check.True(!LocalHellPartyRules.Triggers(empty with {HellPartyInterest=99},definition,durableAssets:true));
++        Check.True(!LocalHellPartyRules.Triggers(withInterest,definition,durableAssets:false));
++        return Task.CompletedTask;
++    }
++}
+diff --git a/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.HellParty.cs b/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.HellParty.cs
+new file mode 100644
+index 0000000..7e0d71c
+--- /dev/null
++++ b/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.HellParty.cs
+@@ -0,0 +1,110 @@
++using System.Collections.Immutable;
++using Serve100.Game;
++using Serve100.Host;
++using Serve100.Infrastructure.Storage;
++
++namespace Serve100.Tests;
++
++internal static partial class LocalDungeonSelectionReturnTests
++{
++    private sealed class NoHellDungeon : ILocalDungeonCatalog
++    {
++        public ImmutableArray<uint> Available(int gate,byte level)=>gate==2?[3U]:[];
++        public LocalDungeonDefinition? Get(int gate,uint id,byte level)
++        {
++            if(gate!=2||id!=3)return null;
++            var start=new LocalDungeonRoom(0,0,100,[],0);
++            var middle=new LocalDungeonRoom(1,0,101,[],0);
++            var boss=new LocalDungeonRoom(2,0,102,[new(777,50,3)],0);
++            return new(id,1,0,2,0,start){Rooms=[start,middle,boss],ResourceHash=new('A',64)};
++        }
++    }
++
++    private static uint HellTicketCount(LocalAssetsSnapshot assets)
++        =>checked((uint)LocalItemRules.All(assets).Where(row=>row.Template.TemplateId==3330).Sum(row=>(long)row.Count));
++
++    private static async Task HellPartyFreeClassicHell()
++    {
++        string path=Path.Combine(Program.Work,"hell-party-free-"+Guid.NewGuid().ToString("N")+".sqlite");
++        var store=new SqliteStateStore(path);await store.InitializeLocalEntryAsync(default);
++        var catalog=new ClassicHellFixture(hasReplacement:true);
++        await using var session=new GameSession(8,new Executor(store,resume:true,catalog:catalog));
++        await Initialize(session,24,100);
++        var seeded=session.Snapshot.Get<LocalAccountSnapshot>()!;
++        Check.Equal((byte)100,seeded.Selected!.Gameplay.HellPartyInterest);
++        Check.Equal("SelectorOpened",(await session.SubmitAsync(new LocalDungeonSelectCommand(0))).Status);
++        var command=new LocalDungeonEnterCommand(3,true,0);
++        var outcome=(LocalDungeonOutcome)(await session.SubmitAsync(command)).Outcome!;
++        Check.True(outcome.Result==LocalDungeonStatus.EntryStarted,outcome.Reason??"Entry must start");
++        var run=outcome.Run;
++        Check.Equal(LocalHellPartyRunMode.FreeClassicHell,run.HellPartyMode);
++        Check.True(run.Definition!.ClassicHellActive);
++        Check.True(run.Definition.ClassicHellFree);
++        Check.True(!run.RequestedClassicHell);
++        Check.True(run.Definition.RunEntryCost is null);
++        var account=session.Snapshot.Get<LocalAccountSnapshot>()!;
++        Check.Equal((byte)0,account.Selected!.Gameplay.HellPartyInterest);
++        Check.Equal(24u,HellTicketCount(await store.ReadAssetsAsync(account,default)));
++        // The same entry request while the forced run is loading is a replay: it
++        // must not re-trigger, clear another gauge, or debit an invitation.
++        var replay=(LocalDungeonOutcome)(await session.SubmitAsync(command)).Outcome!;
++        Check.True(replay.Result==LocalDungeonStatus.EntryReplay,replay.Reason??"Entry must replay");
++        Check.Equal(run.RunId,replay.Run.RunId);
++        Check.Equal(LocalHellPartyRunMode.FreeClassicHell,replay.Run.HellPartyMode);
++        Check.Equal((byte)0,session.Snapshot.Get<LocalAccountSnapshot>()!.Selected!.Gameplay.HellPartyInterest);
++        Check.Equal(24u,HellTicketCount(await store.ReadAssetsAsync(session.Snapshot.Get<LocalAccountSnapshot>()!,default)));
++        var restored=account.Selected!.Gameplay.DungeonCheckpoint!.Restore(account,catalog);
++        Check.Equal(LocalHellPartyRunMode.FreeClassicHell,restored.HellPartyMode);
++        Check.True(restored.Definition!.ClassicHellActive);
++        Check.True(restored.Definition.ClassicHellFree);
++        Check.True(restored.Definition.RunEntryCost is null);
++    }
++
++    private static async Task HellPartyBossRareVisit()
++    {
++        foreach(var catalog in new ILocalDungeonCatalog[]{new NoHellDungeon(),new ClassicHellFixture(hasReplacement:false)})
++        {
++            string path=Path.Combine(Program.Work,"hell-party-visit-"+Guid.NewGuid().ToString("N")+".sqlite");
++            var store=new SqliteStateStore(path);await store.InitializeLocalEntryAsync(default);
++            await using var session=new GameSession(8,new Executor(store,resume:true,catalog:catalog));
++            await Initialize(session,24,100);
++            Check.Equal("SelectorOpened",(await session.SubmitAsync(new LocalDungeonSelectCommand(0))).Status);
++            var command=new LocalDungeonEnterCommand(3,true,0);
++            var outcome=(LocalDungeonOutcome)(await session.SubmitAsync(command)).Outcome!;
++            Check.True(outcome.Result==LocalDungeonStatus.EntryStarted,outcome.Reason??"Entry must start");
++            var run=outcome.Run;
++            Check.Equal(LocalHellPartyRunMode.BossRareVisit,run.HellPartyMode);
++            Check.True(!run.Definition!.ClassicHellActive);
++            Check.True(!run.Definition.ClassicHellFree);
++            Check.True(!run.RequestedClassicHell);
++            var account=session.Snapshot.Get<LocalAccountSnapshot>()!;
++            Check.Equal((byte)0,account.Selected!.Gameplay.HellPartyInterest);
++            Check.Equal(24u,HellTicketCount(await store.ReadAssetsAsync(account,default)));
++            var replay=(LocalDungeonOutcome)(await session.SubmitAsync(command)).Outcome!;
++            Check.True(replay.Result==LocalDungeonStatus.EntryReplay,replay.Reason??"Entry must replay");
++            Check.Equal(LocalHellPartyRunMode.BossRareVisit,replay.Run.HellPartyMode);
++            Check.Equal((byte)0,session.Snapshot.Get<LocalAccountSnapshot>()!.Selected!.Gameplay.HellPartyInterest);
++            var restored=account.Selected!.Gameplay.DungeonCheckpoint!.Restore(account,catalog);
++            Check.Equal(LocalHellPartyRunMode.BossRareVisit,restored.HellPartyMode);
++            Check.True(!restored.Definition!.ClassicHellActive);
++        }
++    }
++
++    private static async Task HellPartyPartialGauge()
++    {
++        string path=Path.Combine(Program.Work,"hell-party-partial-"+Guid.NewGuid().ToString("N")+".sqlite");
++        var store=new SqliteStateStore(path);await store.InitializeLocalEntryAsync(default);
++        var catalog=new ClassicHellFixture(hasReplacement:true);
++        await using var session=new GameSession(8,new Executor(store,resume:true,catalog:catalog));
++        await Initialize(session,24,80);
++        Check.Equal("SelectorOpened",(await session.SubmitAsync(new LocalDungeonSelectCommand(0))).Status);
++        var outcome=(LocalDungeonOutcome)(await session.SubmitAsync(new LocalDungeonEnterCommand(3,true,0))).Outcome!;
++        Check.True(outcome.Result==LocalDungeonStatus.EntryStarted,outcome.Reason??"Entry must start");
++        Check.Equal(LocalHellPartyRunMode.None,outcome.Run.HellPartyMode);
++        Check.True(!outcome.Run.Definition!.ClassicHellActive);
++        Check.True(!outcome.Run.Definition.ClassicHellFree);
++        var account=session.Snapshot.Get<LocalAccountSnapshot>()!;
++        Check.Equal((byte)80,account.Selected!.Gameplay.HellPartyInterest);
++        Check.Equal(24u,HellTicketCount(await store.ReadAssetsAsync(account,default)));
++    }
++}
+diff --git a/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.cs b/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.cs
+index 6221743..e8f60f6 100644
+--- a/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.cs
++++ b/tests/Serve100.Tests/LocalDungeonSelectionReturnTests.cs
+@@ -22,6 +22,9 @@ internal static partial class LocalDungeonSelectionReturnTests
+         yield return("ClassicHell preserves native Timeless Rift 7530 and its checkpoint",ClassicHellNativeRift);
+         yield return("ClassicHell preserves Wisdom and Arbitrator admission owner and N28",ClassicHellNativeModern);
+         yield return("ClassicHell rejects unverified presentation without touching a ticket",()=>ClassicHellEntry(true,24,0));
++        yield return("008-A full attention triggers one free classic hell, resets on entry and survives replay/checkpoint",HellPartyFreeClassicHell);
++        yield return("008-A full attention without a hell plan becomes a boss-rare visit, resets on entry and survives replay",HellPartyBossRareVisit);
++        yield return("008-A partial attention leaves ordinary entry and the gauge unchanged",HellPartyPartialGauge);
+         if(Environment.GetEnvironmentVariable("CLASSIC_HELL_PVF") is {Length:>0} pvf
+             &&Environment.GetEnvironmentVariable("CLASSIC_HELL_PROFILE") is {Length:>0} profile)
+         {
+@@ -57,7 +60,7 @@ internal static partial class LocalDungeonSelectionReturnTests
+         public ImmutableArray<uint> Available(int gate,byte level)=>gate==2?[3U]:[];
+         public LocalDungeonDefinition? Get(int gate,uint id,byte level)=>gate==2 && id==3?new(3,1,0,0,0,new(0,0,100,[])):null;
+     }
+-    private sealed record Seed(uint Tickets=0) : SessionCommand;
++    private sealed record Seed(uint Tickets=0,byte Interest=0) : SessionCommand;
+     private sealed record FixtureState(byte State,LocalTownPoint? ReturnPoint=null) : SessionCommand;
+     private sealed class Executor(SqliteStateStore store,bool mastery=false,bool resume=false,ILocalDungeonCatalog? catalog=null,bool disableOrdinaryCheckpoints=false,
+         Func<ICommandExecutor,ICommandExecutor>? extend=null,int gate=2) : ICommandExecutor
+@@ -84,6 +87,7 @@ internal static partial class LocalDungeonSelectionReturnTests
+                     LocalQuestState.Empty.Cleared.Add(101,1)),true);
+             if(mastery)profile=profile with {Progression=profile.Progression with {Experience=5319353723UL,
+                 ExperiencePresentation=new(5317313722UL,[1000000UL,1040000UL,1081600UL])}};
++            profile=profile with {HellPartyInterest=seed.Interest};
+             var selectedCharacter=account.Selected! with {Level=mastery?(byte)100:account.Selected.Level,Gameplay=profile};
+             var template=new LocalItemTemplate(100,LocalItemKind.Weapon,9,64,12,1,45,1,ushort.MaxValue,new('A',64)){WornSlotIsNative=true};
+             var grants=new List<LocalAssetGrant>{new(template,1,new(1234567,45))};
+@@ -115,7 +119,7 @@ internal static partial class LocalDungeonSelectionReturnTests
+             new LocalDungeonSettlementState(Account.OwnerGuid,Account.Epoch,Account.Selected!.Id,Guid.NewGuid(),402,true)
+                 {ExitOption=2,ExitDungeon=3,ExitGate=2,ExitBody="old-confirmation"}];
+     }
+-    private static async Task Initialize(GameSession session,uint tickets=0)
++    private static async Task Initialize(GameSession session,uint tickets=0,byte interest=0)
+     {
+         foreach(var (command,status) in new (SessionCommand,string)[]{(new LocalLoginCommand(),"LoggedIn"),(new LocalListCommand(),"List"),
+             (new LocalCreateCommand(0,"选图回城"),"Created"),(new LocalSelectCommand(0),"Selected"),
+@@ -123,7 +127,7 @@ internal static partial class LocalDungeonSelectionReturnTests
+             // New characters start in the home room (Area1); qualify the outdoor
+             // origin through the real room-return command before changing gate.
+             (new LocalRoomReturnCommand(),"RoomReturned"),(new LocalTownChangeCommand(38,2,84,249,5,38,0),"TownAreaChanged"),
+-            (new FixtureState(0,new(38,0,699,284,5)),"PositionSaved"),(new Seed(tickets),"Fixture")})
++            (new FixtureState(0,new(38,0,699,284,5)),"PositionSaved"),(new Seed(tickets,interest),"Fixture")})
+         {
+             var result=await session.SubmitAsync(command);
+             Check.True(command is Seed?result.Outcome is SeedOutcome:result.Outcome is LocalEntryOutcome,
+diff --git a/tests/Serve100.Tests/Program.cs b/tests/Serve100.Tests/Program.cs
+index 75186ac..7bff018 100644
+--- a/tests/Serve100.Tests/Program.cs
++++ b/tests/Serve100.Tests/Program.cs
+@@ -530,7 +530,7 @@ internal static class Program
+                 .Concat(Group(nameof(TownTransitionTests),TownTransitionTests.Cases()))
+                 .Concat(suite=="full"?Group("TownTransitionMySql",TownTransitionTests.MySqlCases()):[])
+                 .Concat(Group(nameof(TownProtocolTests),TownProtocolTests.Cases())).Concat(Group(nameof(LocalTownResourceTests),LocalTownResourceTests.Cases()))
+-                .Concat(Group(nameof(GranForestTests),GranForestTests.Cases())).Concat(Group(nameof(DungeonCombatTests),DungeonCombatTests.Cases())).Concat(Group(nameof(LocalDungeonSettlementTests),LocalDungeonSettlementTests.Cases())).Concat(Group(nameof(LocalDungeonSelectionReturnTests),LocalDungeonSelectionReturnTests.Cases())).Concat(Group(nameof(GameplayFullFlowTests),GameplayFullFlowTests.Cases())).Concat(Group(nameof(LocalWeaponTests),LocalWeaponTests.Cases()))
++                .Concat(Group(nameof(GranForestTests),GranForestTests.Cases())).Concat(Group(nameof(DungeonCombatTests),DungeonCombatTests.Cases())).Concat(Group(nameof(LocalDungeonSettlementTests),LocalDungeonSettlementTests.Cases())).Concat(Group(nameof(LocalDungeonSelectionReturnTests),LocalDungeonSelectionReturnTests.Cases())).Concat(Group(nameof(HellPartySettlementTests),HellPartySettlementTests.Cases())).Concat(Group(nameof(GameplayFullFlowTests),GameplayFullFlowTests.Cases())).Concat(Group(nameof(LocalWeaponTests),LocalWeaponTests.Cases()))
+                 .Concat(suite=="full"?Group("LocalWeaponMySql",LocalWeaponTests.MySqlCases()):[])
+                 .Concat(Group(nameof(GranForestTests),GranForestTests.TrainingCases()))
+                 .Concat(suite=="full"?Group(nameof(GranForestTests),GranForestTests.FullCases()):[])
+-- 
+2.56.0.windows.4
+
+
+From bcaf4e171b89a8e21d4213a6744cdd191f2a1302 Mon Sep 17 00:00:00 2001
+From: lead <lead@local>
+Date: Wed, 30 Dec 2026 02:33:16 +0800
+Subject: [PATCH 2/3] 008-A wire shared party attention trigger and first-full
+ consume
+
+---
+ src/Serve100.Game/LocalDungeon.cs             | 13 ++++-
+ src/Serve100.Game/LocalHellParty.cs           |  9 ++--
+ .../LocalPartyDungeonCoordinator.cs           |  9 ++++
+ ...lPartyDungeonCoordinatorTests.HellParty.cs | 47 +++++++++++++++++++
+ .../LocalPartyDungeonCoordinatorTests.cs      |  1 +
+ 5 files changed, 72 insertions(+), 7 deletions(-)
+ create mode 100644 tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.HellParty.cs
+
+diff --git a/src/Serve100.Game/LocalDungeon.cs b/src/Serve100.Game/LocalDungeon.cs
+index 61a934c..9e4185f 100644
+--- a/src/Serve100.Game/LocalDungeon.cs
++++ b/src/Serve100.Game/LocalDungeon.cs
+@@ -737,6 +737,10 @@ public sealed record LocalDungeonPlanningIdentity(Guid RunId,uint Seed,int Actor
+     public byte? GuildMonsterLevel {get;init;}
+     public DateTimeOffset? AdmissionTime {get;init;}
+     public uint? StormLaneRoute {get;init;}
++    // 008-A party entry: one shared trigger for every member, but only the
++    // first full member chosen by the party coordinator loses the gauge.
++    internal bool HellPartyTrigger {get;init;}
++    internal ushort HellPartyConsumeCharacter {get;init;}
+ }
+ public static class LocalGaeBolgFloorTransition
+ {
+@@ -1636,7 +1640,10 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                     catch(InvalidDataException ex){return Result(LocalDungeonStatus.Rejected,run,reason:ex.Message);}
+                 }
+                 bool hellPartyParty=effectiveIdentity is not null||run.PartyMemberCount>1||run.SharedPartyGeneration!=Guid.Empty;
+-                bool hellPartyTrigger=!loading&&LocalHellPartyRules.Triggers(character.Gameplay,definition,assetsStore is not null,hellPartyParty);
++                bool hellPartyHint=effectiveIdentity?.HellPartyTrigger==true;
++                bool hellPartyTrigger=!loading&&assetsStore is not null&&(hellPartyHint
++                    ?LocalHellPartyRules.Eligible(definition)&&!definition.ClassicHellActive
++                    :LocalHellPartyRules.Triggers(character.Gameplay,definition,durableAssets:true,party:hellPartyParty));
+                 try { definition=LocalClassicHellRules.PrepareForEntry(catalog,run.Gate,definition,seed,
+                     enter.ClassicHellRequested||hellPartyTrigger,assetsStore is not null,free:hellPartyTrigger); }
+                 catch(InvalidDataException ex){return Result(LocalDungeonStatus.Rejected,run,reason:ex.Message);}
+@@ -1754,7 +1761,9 @@ public sealed class LocalDungeonExecutor(ILocalEntryStore store, ILocalTownRoute
+                     }
+                     // The next qualifying entry consumes the full gauge even
+                     // when the map has no classic-hell plan (boss-rare visit).
+-                    if(hellPartyMode!=LocalHellPartyRunMode.None)
++                    bool consumeHellPartyGauge=hellPartyMode!=LocalHellPartyRunMode.None
++                        &&(!hellPartyHint||character.Id==effectiveIdentity!.HellPartyConsumeCharacter);
++                    if(consumeHellPartyGauge)
+                         next=next with {Gameplay=next.Gameplay with {HellPartyInterest=0}};
+                     LocalAssetsSnapshot nextAssets=weeklyStormCost is >0?LocalStormWrathWeeklyRules.Attach(assets,started):assets;
+                     if(started.AbaddonEntry is {} abaddonAdmission)
+diff --git a/src/Serve100.Game/LocalHellParty.cs b/src/Serve100.Game/LocalHellParty.cs
+index c306595..dac0714 100644
+--- a/src/Serve100.Game/LocalHellParty.cs
++++ b/src/Serve100.Game/LocalHellParty.cs
+@@ -52,11 +52,10 @@ public static class LocalHellPartyRules
+             &&!LocalRubyCurse.Supported(definition.Id);
+ 
+     /// <summary>
+-    /// Party triggering is deliberately off in this baseline patch. Each member
+-    /// still gains personal attention at settlement, but choosing the first full
+-    /// member and forcing one shared mode belongs in the party coordinator; a
+-    /// per-session trigger there would let one member's hell reject the whole
+-    /// cohort. Solo entry has no planning identity and passes party=false.
++    /// Solo entry triggers from its own profile. A party entry must not let each
++    /// session decide independently; the coordinator sets one planning-identity
++    /// hint after choosing the first full member, and this per-session predicate
++    /// stays off for party planning (party=true).
+     /// </summary>
+     public static bool Triggers(LocalGameplayProfile profile,LocalDungeonDefinition definition,bool durableAssets,bool party=false)
+         =>durableAssets&&!party&&Read(profile)>=MaximumInterest&&Eligible(definition)
+diff --git a/src/Serve100.Game/LocalPartyDungeonCoordinator.cs b/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
+index 0ce942f..cd80ff9 100644
+--- a/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
++++ b/src/Serve100.Game/LocalPartyDungeonCoordinator.cs
+@@ -251,6 +251,15 @@ public sealed partial class LocalPartyDungeonCoordinator(LocalPartyWorld world,I
+                 return Rejected(roster,"A member's connection actor allocator is invalid");
+             var fixedIdentity=command is LocalDungeonEnterCommand?new LocalDungeonPlanningIdentity(Guid.NewGuid(),
+                 seedSource?.Invoke()??BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4)),participants.Max(p=>p.Snapshot.Get<LocalDungeonActorSpace>()?.NextActor??402),Stopwatch.GetTimestamp()):null;
++            // 008-A party attention: the first full member in party order owns
++            // the trigger; every member's executor receives the same hint so
++            // they build the same free-hell/visit mode. Only that member's
++            // profile loses the gauge. Ineligible maps ignore the hint.
++            if(fixedIdentity is not null&&command is LocalDungeonEnterCommand {NormalOptions:true,TrainingOptions:false,ClassicHellRequested:false}
++                &&previous?.Run.Phase==LocalDungeonPhase.Selecting
++                &&participants.FirstOrDefault(p=>p.Account?.Selected is {} attention
++                    &&LocalHellPartyRules.Read(attention.Gameplay)>=LocalHellPartyRules.MaximumInterest) is {} full)
++                fixedIdentity=fixedIdentity with {HellPartyTrigger=true,HellPartyConsumeCharacter=full.Member.Identity.Character};
+             if(fixedIdentity is not null&&previous?.Run.Gate==LocalGuildDungeonRules.Gate)
+                 fixedIdentity=fixedIdentity with{GuildMonsterLevel=leader.Account!.Selected!.Level};
+             if(fixedIdentity is not null&&(previous?.Run.Gate==LocalOperationHopeAdmission.Gate
+diff --git a/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.HellParty.cs b/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.HellParty.cs
+new file mode 100644
+index 0000000..1f179cf
+--- /dev/null
++++ b/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.HellParty.cs
+@@ -0,0 +1,47 @@
++using System.Collections.Immutable;
++using Serve100.Game;
++using Serve100.Host;
++using Serve100.Infrastructure.Storage;
++
++namespace Serve100.Tests;
++
++internal static partial class LocalPartyDungeonCoordinatorTests
++{
++    private static async Task HellPartyAttention()
++    {
++        await using var f=await Fixture.Create(3);
++        var rooms=f.Catalog.Definition.Rooms.Select(r=>r with {Monsters=r.Monsters.Select(m=>m with {BlocksRoom=true}).ToImmutableArray()}).ToImmutableArray();
++        f.Catalog.Definition=f.Catalog.Definition with {ResourceHash=new('A',64),Start=rooms[0],Rooms=rooms};
++        // The leader is not full; members 2 and 3 are. Member 2 is the first
++        // full member in party order and alone must pay the gauge.
++        await f.Players[1].Change(c=>c with {Gameplay=c.Gameplay with {HellPartyInterest=100}},f.Store);
++        await f.Players[2].Change(c=>c with {Gameplay=c.Gameplay with {HellPartyInterest=100}},f.Store);
++        var towns=new Towns(1);
++        var quests=new LocalGuildPartyDungeonTests.Quests();
++        ICommandExecutor Planner(ILocalAssetsStore assets,ILocalGuildDungeonStore guild)
++        {
++            ICommandExecutor executor=new LocalDungeonExecutor(f.Store,towns,f.Catalog,new FoundationExecutor(),assets,quests,true);
++            executor=new LocalDungeonCombatExecutor(assets,quests,new LocalGuildPartyDungeonTests.Progression(),
++                new LocalGuildPartyDungeonTests.Experience(),executor,true,new LocalGuildPartyDungeonTests.Drops(),
++                enableServerQuestDropRolls:false,nativeDropOnly:true);
++            executor=new LocalDungeonPickupExecutor(assets,executor);
++            executor=new LocalRevivalExecutor(assets,executor);
++            return new LocalDungeonSettlementExecutor(f.Store,assets,executor);
++        }
++        var coordinator=new LocalPartyDungeonCoordinator(f.World,f.Store,f.Store,f.Store,towns,f.Catalog,quests,
++            peerReady:_=>true,guildEventPlannerFactory:Planner);
++        var selected=await coordinator.ExecuteAsync(f.Leader,new LocalDungeonSelectCommand(0));
++        Check.True(selected.Accepted,selected.Reason??"Party selector failed");
++        var entered=await coordinator.ExecuteAsync(f.Leader,new LocalDungeonEnterCommand(42,true,0));
++        Check.True(entered.Accepted,entered.Reason??"Party attention entry failed");
++        Check.Equal(0,f.Players[0].Account.Selected!.Gameplay.HellPartyInterest);
++        Check.Equal(0,f.Players[1].Account.Selected!.Gameplay.HellPartyInterest);
++        Check.Equal((byte)100,f.Players[2].Account.Selected!.Gameplay.HellPartyInterest);
++        foreach(var player in f.Players)
++        {
++            var run=coordinator.For(player.Identity)!.Run;
++            Check.Equal(LocalHellPartyRunMode.BossRareVisit,run.HellPartyMode);
++            Check.True(!run.Definition!.ClassicHellActive&&!run.Definition.ClassicHellFree);
++        }
++    }
++}
+diff --git a/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.cs b/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.cs
+index bf7e1b9..4199278 100644
+--- a/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.cs
++++ b/tests/Serve100.Tests/LocalPartyDungeonCoordinatorTests.cs
+@@ -44,6 +44,7 @@ internal static partial class LocalPartyDungeonCoordinatorTests
+         yield return ("Ordinary party simultaneous death and settlement replays keep one shared world",()=>OrdinaryCombat(4,raceReports:true));
+         yield return ("110CN Wisdom gate350 party admission preserves personal tickets shared reward plans and replay",()=>WisdomAdmission(LocalWisdomRules.Client110Gate));
+         yield return ("Ordinary party combat shares deaths drops and settlement without special dungeon identity",()=>OrdinaryCombat(2));
++        yield return ("008-A party attention triggers once when any member is full and clears only the first full member",HellPartyAttention);
+         yield return ("Grandine gate 19 admits a pair and shares ordinary combat through settlement",()=>OrdinaryCombat(2,grandine:true));
+         yield return ("Grandine four-player party shares the ordinary boss and retains separate card claims",()=>OrdinaryCombat(4,grandine:true));
+         yield return ("Arbitrator party validates each mist payment and settles both pillar phases once",()=>ArbitratorParty(350,2));
+-- 
+2.56.0.windows.4
+
+
+From 8bb002305e87c36ce36e007de6992ba07b5bec1e Mon Sep 17 00:00:00 2001
+From: lead <lead@local>
+Date: Wed, 30 Dec 2026 02:40:09 +0800
+Subject: [PATCH 3/3] 008-A make drop fixture newline-independent
+
+---
+ tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs b/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs
+index a143044..14e9461 100644
+--- a/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs
++++ b/tests/Serve100.Tests/DungeonDropResourceTests.HellParty.cs
+@@ -14,8 +14,11 @@ internal static partial class DungeonDropResourceTests
+         string ground=NativeGround.Replace("10000 10000 10000 10000 0","0 0 0 0 0")
+             .Replace("1000000 1000000 1000000 1000000 1000001 1000002 1000003 1000004",rarity);
+         var definition=Definition(type:3);
+-        var purple=Candidate(20,Equipment.Replace("[rarity]\n0","[rarity]\n2"));
+-        var pink=Candidate(21,Equipment.Replace("[rarity]\n0","[rarity]\n3"));
++        // The shared Equipment literal can carry either LF or CRLF depending on
++        // checkout; normalize before replacing its rarity row.
++        string equipment=Equipment.Replace("\r\n","\n");
++        var purple=Candidate(20,equipment.Replace("[rarity]\n0","[rarity]\n2"));
++        var pink=Candidate(21,equipment.Replace("[rarity]\n0","[rarity]\n3"));
+         var catalog=LocalDungeonDropCatalog.Parse(Common,ground,[purple,pink],[definition]);
+         var monster=definition.Start.Monsters[0];
+         // No attention trigger: the native table's zero chances stay zero.
+-- 
+2.56.0.windows.4
+
