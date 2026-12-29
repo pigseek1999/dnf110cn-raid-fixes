@@ -2,6 +2,8 @@
 
 > **Spring95 当前归档**　[Spring95-Linus63-Region96-Growth95-754BF49C27BD](versions/spring95-growth95/README.md) 已部署，实机待验。先看 [统一版本表](docs/spring95.md) · [补丁来源](docs/provenance.md) · [切换与测试](records/2026-12-29/16-growth95.md)。
 
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与已启用的八条直达差分](records/2026-12-29/17-launcher-deltas.md)。沿用原游戏版本与服务批次。
+
 > **95 级分支**　[R17M 更新前基线](versions/spring95-r17m/README.md) · [地区 15 部署验证](records/2026-12-28/13-spring95-r17m.md) · [实机记录](records/2026-12-28/05-r17-field.md) · [双人模拟](records/2026-12-28/06-r17-pair.md) · [安徒恩早期本机修订](records/2026-12-28/12-r17l-anton-client.md)。下文 V3 为早期 110CN 基线。
 
 **110CN 早期接手起点为 V3 四页客户端和已回退的服务端。** 当时没有可用的安徒恩、卢克新增入口。不要部署七卡布局或 V4 赛季页，多次点击 V4 曾导致客户端黑屏。

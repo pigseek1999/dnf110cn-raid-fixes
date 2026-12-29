@@ -2,6 +2,8 @@
 
 > **Spring95 当前归档**　[Spring95-Linus63-Region96-Growth95-754BF49C27BD](../versions/spring95-growth95/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/16-growth95.md)。
 
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与已启用的八条直达差分](../records/2026-12-29/17-launcher-deltas.md)。沿用原游戏版本与服务批次。
+
 查当前版本请比对服务端清单及客户端完整 SHA-256。归档 ID 统一，既有服务标记、客户端更新串与 Git 标签各自保留。dispatch11 属于 O，dispatch12 从 P 沿用，无法单独区分后续部署。R17N 及以前见下表。
 
 |归档与清单入口|服务端批次|配套更新串或摘要前缀|状态与过程|

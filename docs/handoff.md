@@ -2,6 +2,8 @@
 
 > **Spring95 当前归档**　[Spring95-Linus63-Region96-Growth95-754BF49C27BD](../versions/spring95-growth95/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/16-growth95.md)。
 
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与已启用的八条直达差分](../records/2026-12-29/17-launcher-deltas.md)。沿用原游戏版本与服务批次。
+
 > **Spring95 组队验收**　[16 项分环节台账](../records/2026-12-28/24-party-acceptance.md) · 按实际版本逐项登记多人实测。
 
 当前目标为 [raid-v3-r1](../versions/raid-v3-r1/README.md)。先确认客户端和实际运行的服务端版本，再记录游戏现象。仓库仅提供差异与说明，预发布附件不含完整客户端。

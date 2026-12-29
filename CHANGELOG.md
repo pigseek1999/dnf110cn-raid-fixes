@@ -2,6 +2,8 @@
 
 > **Spring95 当前归档**　[Spring95-Linus63-Region96-Growth95-754BF49C27BD](versions/spring95-growth95/README.md) 已部署，实机待验。先看 [统一版本表](docs/spring95.md) · [补丁来源](docs/provenance.md) · [切换与测试](records/2026-12-29/16-growth95.md)。
 
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与已启用的八条直达差分](records/2026-12-29/17-launcher-deltas.md)。沿用原游戏版本与服务批次。
+
 ## Spring95 补档
 
 - 2026-12-29 [spring95-growth95](versions/spring95-growth95/README.md) · [Growth95 成长与装备指南双端同步](records/2026-12-29/16-growth95.md)
