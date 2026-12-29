@@ -1,9 +1,10 @@
 # 过程记录
 
-> **Spring95 当前归档**　[PartyDictionary-BF2728EA9628](../versions/spring95-party-dictionary/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/15-party-dictionary.md)。
+> **Spring95 当前归档**　[Spring95-Linus63-Region96-Growth95-754BF49C27BD](../versions/spring95-growth95/README.md) 已部署，实机待验。先看 [统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md) · [切换与测试](../records/2026-12-29/16-growth95.md)。
 
 ## Spring95 补档
 
+- 2026-12-29 [spring95-growth95](../versions/spring95-growth95/README.md) · [Growth95 成长与装备指南双端同步](../records/2026-12-29/16-growth95.md)
 - 2026-12-29 [spring95-party-dictionary](../versions/spring95-party-dictionary/README.md) · [PartyDictionary 原队转攻坚与 95 武器图鉴](../records/2026-12-29/15-party-dictionary.md)
 - 2026-12-29 [历史来源复核及赛季 B 重放限制](2026-12-29/14-provenance.md)
 

@@ -133,3 +133,16 @@
 |---|---|---|---|---|
 |原队转攻坚|Gitee likingsdee/dnf95-server R19 [卢克团队模式 · dc54cc2d1c8e](https://gitee.com/likingsdee/dnf95-server/blob/dc54cc2d1c8ef64b58f0c5dd4fd8e3b10c3a12f2/Docs/模块/卢克团队模式.md)，仅参考普通队长建团、全员入一队、开战逐人验票的行为|Serve100.Game 和 Serve100.Host [九个文件](../records/2026-12-29/15-party-dictionary.md#files)|本服独立实现转换事务、并发保护、路由和通知，沿用本服协议，未移植上游源码或协议。普雷仅入名册，保留编队登船。|专项 210 项通过，双端待验。丢队、重复建团或扣票异常时暂停转换并评估回退。|
 |95 武器图鉴|本服自研。按 Native30Raid 辞典等级、类别和装备索引交叉核对，原隐藏表与主表 ID 无交集。|客户端 `etc/itemdictionary/(r)itemdictionary.etc`|仅筛武器显示行，保留原字节、顺序及名称索引。艾尔文泪湖之雾按后期内容处理。|回读 21538 行，实机待验。误隐藏、收藏或检索异常时恢复原表。|
+
+## growth95
+
+[Growth95](../versions/spring95-growth95/README.md) · [逐项路径与摘要](../versions/spring95-growth95/manifest.json) · [测试与回退](../records/2026-12-29/16-growth95.md)
+
+原生资源来自 PartyDictionary 双端 PVF。下表路径相对 `contents/2022/110levelextensionsystem/`。本服自研部分为离线筛选、编排和校验规则，未替换服务端解析代码。四项实机均待验。
+
+|改动|原生资源与依据|实际路径|本服规则或同步方式|验证与回退触发条件|
+|---|---|---|---|---|
+|地下城推荐卡|原生希望、魔界大战、漩涡、普雷四卡及副本名称、图标、城镇、任务和名望表|客户端 `contentsguide/cos/dungeonlistguideinfo.cos`|按开放等级、路线和名望分档编排五栏，复用符文/护石入口。推荐区间不改变入场条件。|回读 28 卡。空页、错图或越级推荐时核对双端列表。|
+|升级推荐分派|原生两张升级表及分派关系|客户端 `recommendguide/cos/recommendguidelist.cos`|95 仅挂接首表，第二表保留原字节。|核对分派与第二表摘要。误挂高等级表时恢复前版分派。|
+|哈林升级路线|原生首表前 50 段及第 51 段哈林路线|客户端 `recommendguide/cos/recommendguidelist/recommendguide1.cos`|保留前 50 段，哈林从 86–93 延至 95，移除根特皇宫和艾尔文泪湖附加推荐。|覆盖 1–95。断档或错误引导时连同分派回退。|
+|服务端指南移动校验|前版 TownRouteCatalog 与 SeriaWarpCatalog 原有解析和校验|服务端 `contentsguide/cos/dungeonlistguideinfo.cos`|同步客户端同一份列表，沿用原有等级、任务和位置检查。独立落点代码仅作离线对照，未上线。|实际 DLL 验证 19 个落点及反例。误传或越权时停止使用并评估双端回退。|
