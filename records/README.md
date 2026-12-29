@@ -1,12 +1,13 @@
 # 过程记录
 
-> **Spring95 当前归档**　[原生 K 键首转](../versions/spring95-native-job/README.md) 已部署，实机待验。仅替换 Host，客户端沿用 RoleV3（02D729A9C6B9）。[统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md#native-job) · [切换与测试](../records/2026-12-29/21-native-job.md)。
+> **Spring95 当前归档**　[RoleV4 林纳斯两段首转](../versions/spring95-linus-trial/README.md) 已部署，公网启动器复核通过，实机待验。[统一版本表](../docs/spring95.md) · [补丁来源](../docs/provenance.md#linus-trial) · [切换与测试](../records/2026-12-29/22-linus-trial.md)。
 
-[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮无新增客户端差分，沿用 [RoleV3 差分](../records/2026-12-29/20-rolev3.md)。
+[Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [RoleV4 八份差分](../versions/spring95-linus-trial/manifest.json)。
 
 ## Spring95 补档
 
-- 2026-12-29 [spring95-native-job](../versions/spring95-native-job/README.md) · [原生 K 键首转，已部署，实机待验](../records/2026-12-29/21-native-job.md)
+- 2026-12-29 [spring95-linus-trial](../versions/spring95-linus-trial/README.md) · [RoleV4 林纳斯两段首转与任务修复](../records/2026-12-29/22-linus-trial.md)
+- 2026-12-29 [spring95-native-job](../versions/spring95-native-job/README.md) · [原生 K 键首转，后续已替换](../records/2026-12-29/21-native-job.md)
 - 2026-12-29 [spring95-rolev3](../versions/spring95-rolev3/README.md) · [RoleV3 转职与外传索引、同接、BOSS 结算及双人挑战](../records/2026-12-29/20-rolev3.md)
 - 2026-12-29 [spring95-rolev2](../versions/spring95-rolev2/README.md) · [RoleV2 转职任务角色分栏显示验证](../records/2026-12-29/19-rolev2.md)
 - 2026-12-29 [spring95-side96](../versions/spring95-side96/README.md) · [Side96 区域外传挑战](../records/2026-12-29/18-side96.md)

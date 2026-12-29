@@ -1,0 +1,172 @@
+{
+  "id": "spring95-linus-trial",
+  "parent": "spring95-native-job",
+  "deployment_state": "deployed",
+  "acceptance": "pending",
+  "client": {
+    "sha256": "76f2911c5489742620396bf6c8841f175ee2c8a471f862c30e3f65dff76c28c1",
+    "questList": 3681,
+    "questIndex": 4471,
+    "strings": 441,
+    "deltas": [
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473378181,
+        "baseSha256": "02D729A9C6B9A24F6E163A48A941DB28FB51C0C0DD0D71FA1A4424B2F577B201",
+        "size": 10069634,
+        "sha256": "541702555012E79722F04A3889C6C0B41FA05FD706661D87FABA6FAA3DFD0943"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376145,
+        "baseSha256": "142968BB804B21DEF3CD0C3D0971CDFE67E40BDC070BB7A3BC8108FAEC71E4B5",
+        "size": 10064759,
+        "sha256": "5D834C59A28380322037919D9EED69133845763F5EBADB144E5FE8B3F347057E"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473376294,
+        "baseSha256": "97F4582D6F9FAAC3BB75AFEBB06F200546F89693EDD8E71E1EC534294DE70A74",
+        "size": 10064759,
+        "sha256": "FF06C04771DC36180663AB1D4E109613AD85CF0A3487AAEE86A52338060C2560"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473377203,
+        "baseSha256": "754BF49C27BD6357C7C1DBBE53EF009EFEA98766B800A14B2DBC8681A6DC2972",
+        "size": 10064759,
+        "sha256": "B20EBE8B3014DB7C429B37578E698EFDD6CAB47396CDBE11E8C9D4AFA7A9733E"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473380390,
+        "baseSha256": "BF2728EA96283004BC132C48719FEB9A2A08557DAA1371895C0169705234B016",
+        "size": 10301292,
+        "sha256": "3EF7DF00076DEE4EC8DD3F25ACCE5DFDDE5EDE4C2330DA06FA4D630CA42F4A75"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399390,
+        "baseSha256": "6208CDAFD30903374185B8130795C6B481B51CA61A198B191FDB09A39B5C8120",
+        "size": 10532356,
+        "sha256": "FBA37821D3788965503E92E7F6A11D9AD445A7A9A123808318CBEFFF5E28BA66"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473399303,
+        "baseSha256": "A71509DFC44EAB46025D2F103CAD7597BE7CC4EC977B85290CF7ADE80DA3A9A6",
+        "size": 10537609,
+        "sha256": "BB743C2476837C03C26928D3F94D6BFF12F86BD494A21A7FE41487E4CEB27CB0"
+      },
+      {
+        "algorithm": "dnf-copy-v1",
+        "baseSize": 473398829,
+        "baseSha256": "A127883409C1F2561B650D2DE2288313BF77114E0D59EEBA80F308A55E7202E5",
+        "size": 10801948,
+        "sha256": "C1CA980E0C288D661F7EBE7EE2D33259AFEF5B80EF7234DF0744A90107937F84"
+      }
+    ],
+    "rollback": {
+      "sha256": "02d729a9c6b9a24f6e163a48a941db28fb51c0c0dd0d71fa1a4424b2f577b201",
+      "update_version": "Spring95-Linus63-Region96-Side96-RoleV3-QuestIndex-02D729A9C6B9",
+      "bytes": 473378181,
+      "manifest_sha256": "a00933a26806f978c4b773693ac5bef6dd39c621f6d879f667c157b6aaf726da"
+    },
+    "offline_checks": 20,
+    "update_version": "Spring95-Linus63-Region96-Side96-RoleV4-Linus126-76F2911C5489",
+    "bytes": 473388085,
+    "manifest_sha256": "6115af461c756123cf04db847babd4404a4f562a944634d242af5646d39c36af",
+    "role": "paired"
+  },
+  "server": {
+    "baseline": "spring95-native-job",
+    "deployment": "spring95-linus-trial",
+    "files": {
+      "Serve100.Game.dll": "e4360d5ccb161bfb97ddc920e15d53a1c407cde983490bc011b7502ce571b492",
+      "Serve100.Host.dll": "1d6655bed7b13fa84284a9bcaa57256fb74eef4058058031cab011c4d9054bb2",
+      "Serve100.Infrastructure.dll": "e11b905c664faa3791a00473e876dffb965b02d3a022a8ff3e601f03117b44c3",
+      "Serve100.Protocol.dll": "42e4c9889e8dabd84ac3dd541dbe4d0efdd17c929e1718e4920f836d53e1a9e0"
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Host.dll",
+      "Serve100.Infrastructure.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "5c6eb89a15e1705a8a749bb954024b083817f8c1ca04699962ef73c0b30c01ff",
+      "Serve100.Host.dll": "dffd3a923180b99b912524850fa1942b9fe04f707cfaf040807e9b9cdc0534f7",
+      "Serve100.Infrastructure.dll": "9a9915b9a6253fc68ed7234aa876279855bc6126eb91e6083eb2f8578a119704"
+    },
+    "pvf_changed": false
+  },
+  "offline": {
+    "source_patch": {
+      "native-job-to-linus-v31.patch": "c56d0d10d64b3ba18ac099567864c265c0feca0a3cf0983bb0d0ca761cc62c25"
+    },
+    "test_log_sha256": {
+      "c35": "664F1BE1D6FC7717C6A1BE3397058283C71F301C31C12BFDD76AAD1F6BAA96FD",
+      "job": "682944118F139F386C0E9E7D3622E54890B9E8F293CB23E9B27F07B684F0B583",
+      "entry": "FC87CE14A8476CA220832D2B61471C04BB9A3E752FAAFDF573DDC573E6D6FDB8",
+      "edge": "282351955EB4F947BB5A79447BD84871960808043B1F790158F637AA5CDA9599",
+      "normal": "CA882F030D9735146DEA616659306E07C699EB02929A2B9C167C1193BD445BF3",
+      "single": "DDDC2DC8C85BDDACB11668446DCB44B9CC4ED53E6B133F3482EB4DA1B22C79CE",
+      "battle": "CC8CF2F17C53308A99687CF1664EC711984F967A5761980049FEAABBA5DA8856",
+      "solo": "3417FB10389D8903A4272C7FC978EBEDA9AD4B544B6B89AB3A7E1665E311F09E",
+      "duo": "C503099FE26581FF8F8A47A144F4E5BFDF1E940449F9C4DD46D7A4A0C89B0942",
+      "fault": "849775D6C53154D501DE5FAC683310BE580782ED72CBFEF5ADD18219588498EB",
+      "integrated": "72833A302483E7126134547589816C10F0832008BC61762FF670903AF5146036",
+      "scan": "BDAEBDF32BD190BEBA061C96025F7CF6E888A0F665BB22FF3CC717449A1647E0",
+      "tour": "AE55575FD7D9222D2C7293F3E9EE4FAC9E999A7D20002154DCB32230E7E6A542",
+      "fullpair": "4F78438BCF7E36C01D85750F433ED9C758475A06B8F6380A259CC72B2AEAA0EF"
+    },
+    "groups_passed": 14,
+    "dll_matches": 56,
+    "release_build_report": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "schema": 1,
+  "date": "2026-12-29",
+  "title": "RoleV4 林纳斯两段首转与任务修复",
+  "status": "candidate",
+  "record": "records/2026-12-29/22-linus-trial.md",
+  "superseded_by": null,
+  "artifacts": {},
+  "provenance": "docs/provenance.md",
+  "changes": [
+    "63 组会面与试炼、林纳斯对话授职和旧进度迁移",
+    "阶段互斥、错线纠正与异常目标保护",
+    "弓箭手觉醒冒险档、大会材料和关闭季节任务接取限制"
+  ],
+  "deployment_checks": {
+    "source": "总调回传",
+    "date": "2026-12-29",
+    "manifest_switched": "22:23:53",
+    "services_passed": 3,
+    "ports_passed": 18,
+    "saves_passed": 9,
+    "raid_recovered": true,
+    "historical_quest_receipts_read": true,
+    "database_backups": 3,
+    "manual_database_edits": false,
+    "public_launcher": "passed",
+    "gameplay": "pending",
+    "independent_verification": "22:24:54",
+    "loaded_replacements_matched": 3,
+    "tables_per_backup": 51,
+    "public_update": {
+      "source": "RoleV3",
+      "target": "RoleV4",
+      "applied_deltas": 1,
+      "second_check": "current",
+      "delta_files_verified": 8,
+      "full_package_verified": true
+    },
+    "pending_gameplay": [
+      "F1 显示",
+      "林纳斯真实对话",
+      "历史进度实际补认"
+    ]
+  }
+}

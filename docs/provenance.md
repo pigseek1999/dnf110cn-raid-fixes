@@ -205,3 +205,19 @@
 |本服提示调整|本服自研，`src/Serve100.Host/LocalEntryModule.cs` 删除进城时待首转角色的林纳斯公告。|仅该提示，未改其他公告或一觉。实机待验。|
 
 两处改动同属首转版 Host。2026-12-29 21:46:31 独立核验通过。若出现流程阻断或转职错误，按本版清单仅恢复 RoleV3 Host。全任务互斥修复不在本版范围内。
+
+## linus-trial
+
+[RoleV4 林纳斯两段首转](../versions/spring95-linus-trial/README.md) · [清单](../versions/spring95-linus-trial/manifest.json) · [逐项来源、前后对照及回退](../records/2026-12-29/22-linus-trial.md)
+
+本服 v31 基于 native-job（8b9b71b）整合。2026-12-29 22:23:53 已切换清单。22:24:54 独立复核通过，原启动器公网差分升级及二次检查通过。F1、真实对话与历史进度补认待验。
+
+|项目|依据与修改处|验证边界|
+|---|---|---|
+|林纳斯会面与试炼|实机无法选择 7143。客户端新增会面 63 项、试炼改写 63 项、文案 441 条。LocalQuestCatalog.cs、SpringFirstJob.Linus.cs、SpringFirstJob.cs、Client110QuestsCommerceModule.cs 接入两段任务。|双端映射 63/63。真实 F1 和 NPC 对话待验。|
+|1000 结算与返回|Client110DungeonModule.Flow.cs、Client110DungeonModule.TownAndMechanics.cs。通关后由林纳斯授职，未合入 7143 双人补丁。|单人与双人离线通过。|
+|迁移、互斥与错线|LocalEntryModule.cs、LocalQuests.cs、LocalQuestAwards.cs、SpringQuestConflicts.cs、SpringStoryBranch.cs。先迁移再清理，异常目标保留。|迁移 126 次、异常保留 252 次、冲突 210 组。|
+|觉醒与季节限制|LocalQuestCatalog.cs 修正 21102、21139 冒险档。LocalQuests.cs 限制 7012、7013 新接，旧进度保留。|离线任务读回通过。|
+|大会材料|LocalDungeonCombat.Executor.cs、LocalDungeonTournament.cs、LocalQuestDrops.cs、LocalTournamentQuestDrops.cs 限定 4099 与 4100。|大会 4697 项断言。|
+
+回退前核查新增任务及在途大会记录，按清单配套恢复前版三件及 RoleV3 客户端。历史记录与任务进度需另核。

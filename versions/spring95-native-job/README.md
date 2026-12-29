@@ -1,6 +1,6 @@
 # 原生 K 键首转
 
-2026-12-29，21:45:26 切入，21:46:02 就绪，21:46:31 独立核验通过。**已部署，实机待验。** 前版为 [RoleV3](../spring95-rolev3/README.md)。
+2026-12-29，21:45:26 切入，21:46:02 就绪，21:46:31 独立核验通过。**历史部署。** 实机无法选择 7143，后续切换至[林纳斯两段首转](../spring95-linus-trial/README.md)。 前版为 [RoleV3](../spring95-rolev3/README.md)。
 
 [增量清单](manifest.json) · [测试及回退](../../records/2026-12-29/21-native-job.md) · [来源台账](../../docs/provenance.md#native-job) · [版本对照](../../docs/spring95.md)
 
