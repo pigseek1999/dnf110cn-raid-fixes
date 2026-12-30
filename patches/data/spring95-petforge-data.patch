@@ -1,0 +1,3010 @@
+diff --git a/equipment/creature/petforge/990009111.equ b/equipment/creature/petforge/990009111.equ
+new file mode 100644
+index 0000000..3b950d1
+--- /dev/null
++++ b/equipment/creature/petforge/990009111.equ
+@@ -0,0 +1,48 @@
++[name]
++`宠物装备·赤红·稀有`
++[explain]
++`项目二新增的稀有宠物装备（赤红）。由「宠物装备融合精粹·初阶」融合现有基础宠物装备得到；可作为「宠物装备融合精粹·高阶」的目标。`
++[grade]
++50
++[rarity]
++2
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++25
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009112.equ b/equipment/creature/petforge/990009112.equ
+new file mode 100644
+index 0000000..147145b
+--- /dev/null
++++ b/equipment/creature/petforge/990009112.equ
+@@ -0,0 +1,48 @@
++[name]
++`宠物装备·湛蓝·稀有`
++[explain]
++`项目二新增的稀有宠物装备（湛蓝）。由「宠物装备融合精粹·初阶」融合现有基础宠物装备得到；可作为「宠物装备融合精粹·高阶」的目标。`
++[grade]
++50
++[rarity]
++2
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++25
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009113.equ b/equipment/creature/petforge/990009113.equ
+new file mode 100644
+index 0000000..4745010
+--- /dev/null
++++ b/equipment/creature/petforge/990009113.equ
+@@ -0,0 +1,48 @@
++[name]
++`宠物装备·翠绿·稀有`
++[explain]
++`项目二新增的稀有宠物装备（翠绿）。由「宠物装备融合精粹·初阶」融合现有基础宠物装备得到；可作为「宠物装备融合精粹·高阶」的目标。`
++[grade]
++50
++[rarity]
++2
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[all elemental attack]
++2
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009121.equ b/equipment/creature/petforge/990009121.equ
+new file mode 100644
+index 0000000..0240ceb
+--- /dev/null
++++ b/equipment/creature/petforge/990009121.equ
+@@ -0,0 +1,46 @@
++[name]
++`碎裂的宠物装备·赤红`
++[explain]
++`宠物装备融合失败后留下的赤红残片。没有词条，不能作为融合或淬炼的目标。`
++[grade]
++50
++[rarity]
++1
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009122.equ b/equipment/creature/petforge/990009122.equ
+new file mode 100644
+index 0000000..f73cb76
+--- /dev/null
++++ b/equipment/creature/petforge/990009122.equ
+@@ -0,0 +1,46 @@
++[name]
++`碎裂的宠物装备·湛蓝`
++[explain]
++`宠物装备融合失败后留下的湛蓝残片。没有词条，不能作为融合或淬炼的目标。`
++[grade]
++50
++[rarity]
++1
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009123.equ b/equipment/creature/petforge/990009123.equ
+new file mode 100644
+index 0000000..0d370d5
+--- /dev/null
++++ b/equipment/creature/petforge/990009123.equ
+@@ -0,0 +1,46 @@
++[name]
++`碎裂的宠物装备·翠绿`
++[explain]
++`宠物装备融合失败后留下的翠绿残片。没有词条，不能作为融合或淬炼的目标。`
++[grade]
++50
++[rarity]
++1
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009201.equ b/equipment/creature/petforge/990009201.equ
+new file mode 100644
+index 0000000..dc58e27
+--- /dev/null
++++ b/equipment/creature/petforge/990009201.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·赤红·宠攻`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有1条词条：宠物物理攻击 +30。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009202.equ b/equipment/creature/petforge/990009202.equ
+new file mode 100644
+index 0000000..efe9d4b
+--- /dev/null
++++ b/equipment/creature/petforge/990009202.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·赤红·物暴`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有1条词条：物理暴击率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical critical hit]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009203.equ b/equipment/creature/petforge/990009203.equ
+new file mode 100644
+index 0000000..9454434
+--- /dev/null
++++ b/equipment/creature/petforge/990009203.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·赤红·攻速`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有1条词条：攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009204.equ b/equipment/creature/petforge/990009204.equ
+new file mode 100644
+index 0000000..84b3a09
+--- /dev/null
++++ b/equipment/creature/petforge/990009204.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·赤红·伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有1条词条：装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009205.equ b/equipment/creature/petforge/990009205.equ
+new file mode 100644
+index 0000000..a53b1c4
+--- /dev/null
++++ b/equipment/creature/petforge/990009205.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·赤红·宠攻+物暴`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有2条词条：宠物物理攻击 +30；物理暴击率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[physical critical hit]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009206.equ b/equipment/creature/petforge/990009206.equ
+new file mode 100644
+index 0000000..531b771
+--- /dev/null
++++ b/equipment/creature/petforge/990009206.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·赤红·宠攻+攻速`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有2条词条：宠物物理攻击 +30；攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009207.equ b/equipment/creature/petforge/990009207.equ
+new file mode 100644
+index 0000000..79bf624
+--- /dev/null
++++ b/equipment/creature/petforge/990009207.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·赤红·宠攻+伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有2条词条：宠物物理攻击 +30；装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009208.equ b/equipment/creature/petforge/990009208.equ
+new file mode 100644
+index 0000000..378bc55
+--- /dev/null
++++ b/equipment/creature/petforge/990009208.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·赤红·物暴+攻速`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有2条词条：物理暴击率 +1%；攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical critical hit]
++1
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009209.equ b/equipment/creature/petforge/990009209.equ
+new file mode 100644
+index 0000000..9028e5f
+--- /dev/null
++++ b/equipment/creature/petforge/990009209.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·赤红·物暴+伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有2条词条：物理暴击率 +1%；装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical critical hit]
++1
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009210.equ b/equipment/creature/petforge/990009210.equ
+new file mode 100644
+index 0000000..107cfde
+--- /dev/null
++++ b/equipment/creature/petforge/990009210.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·赤红·攻速+伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有2条词条：攻击速度 +1%；装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[attack speed]
++1
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009211.equ b/equipment/creature/petforge/990009211.equ
+new file mode 100644
+index 0000000..4aa0f5d
+--- /dev/null
++++ b/equipment/creature/petforge/990009211.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·赤红·宠攻+物暴+攻速`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有3条词条：宠物物理攻击 +30；物理暴击率 +1%；攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[physical critical hit]
++1
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009212.equ b/equipment/creature/petforge/990009212.equ
+new file mode 100644
+index 0000000..c2dd4e9
+--- /dev/null
++++ b/equipment/creature/petforge/990009212.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·赤红·宠攻+物暴+伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有3条词条：宠物物理攻击 +30；物理暴击率 +1%；装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[physical critical hit]
++1
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009213.equ b/equipment/creature/petforge/990009213.equ
+new file mode 100644
+index 0000000..1e5e0c0
+--- /dev/null
++++ b/equipment/creature/petforge/990009213.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·赤红·宠攻+攻速+伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有3条词条：宠物物理攻击 +30；攻击速度 +1%；装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature physical attack]
++30
++[attack speed]
++1
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009214.equ b/equipment/creature/petforge/990009214.equ
+new file mode 100644
+index 0000000..b4f1965
+--- /dev/null
++++ b/equipment/creature/petforge/990009214.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·赤红·物暴+攻速+伤率`
++[explain]
++`以精粹淬炼的赤红高阶宠物装备，当前带有3条词条：物理暴击率 +1%；攻击速度 +1%；装备伤害率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_red_cn.img` 67
++[field image]
++`Item/field_creature.img` 0
++[equipment type]
++`[artifact red]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical critical hit]
++1
++[attack speed]
++1
++[equipment damage rate]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009221.equ b/equipment/creature/petforge/990009221.equ
+new file mode 100644
+index 0000000..676df01
+--- /dev/null
++++ b/equipment/creature/petforge/990009221.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·湛蓝·宠魔`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有1条词条：宠物魔法攻击 +30。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009222.equ b/equipment/creature/petforge/990009222.equ
+new file mode 100644
+index 0000000..114fe30
+--- /dev/null
++++ b/equipment/creature/petforge/990009222.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·湛蓝·魔暴`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有1条词条：魔法暴击率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical critical hit]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009223.equ b/equipment/creature/petforge/990009223.equ
+new file mode 100644
+index 0000000..7fb517c
+--- /dev/null
++++ b/equipment/creature/petforge/990009223.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·湛蓝·施放`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有1条词条：施放速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[cast speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009224.equ b/equipment/creature/petforge/990009224.equ
+new file mode 100644
+index 0000000..8b1a1e4
+--- /dev/null
++++ b/equipment/creature/petforge/990009224.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·湛蓝·移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有1条词条：移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009225.equ b/equipment/creature/petforge/990009225.equ
+new file mode 100644
+index 0000000..2f70c48
+--- /dev/null
++++ b/equipment/creature/petforge/990009225.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·湛蓝·宠魔+魔暴`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有2条词条：宠物魔法攻击 +30；魔法暴击率 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[magical critical hit]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009226.equ b/equipment/creature/petforge/990009226.equ
+new file mode 100644
+index 0000000..945c9d0
+--- /dev/null
++++ b/equipment/creature/petforge/990009226.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·湛蓝·宠魔+施放`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有2条词条：宠物魔法攻击 +30；施放速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[cast speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009227.equ b/equipment/creature/petforge/990009227.equ
+new file mode 100644
+index 0000000..775cd71
+--- /dev/null
++++ b/equipment/creature/petforge/990009227.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·湛蓝·宠魔+移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有2条词条：宠物魔法攻击 +30；移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009228.equ b/equipment/creature/petforge/990009228.equ
+new file mode 100644
+index 0000000..27e17c6
+--- /dev/null
++++ b/equipment/creature/petforge/990009228.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·湛蓝·魔暴+施放`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有2条词条：魔法暴击率 +1%；施放速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical critical hit]
++1
++[cast speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009229.equ b/equipment/creature/petforge/990009229.equ
+new file mode 100644
+index 0000000..662bcf7
+--- /dev/null
++++ b/equipment/creature/petforge/990009229.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·湛蓝·魔暴+移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有2条词条：魔法暴击率 +1%；移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical critical hit]
++1
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009230.equ b/equipment/creature/petforge/990009230.equ
+new file mode 100644
+index 0000000..7a29e9d
+--- /dev/null
++++ b/equipment/creature/petforge/990009230.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·湛蓝·施放+移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有2条词条：施放速度 +1%；移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[cast speed]
++1
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009231.equ b/equipment/creature/petforge/990009231.equ
+new file mode 100644
+index 0000000..9508e62
+--- /dev/null
++++ b/equipment/creature/petforge/990009231.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·湛蓝·宠魔+魔暴+施放`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有3条词条：宠物魔法攻击 +30；魔法暴击率 +1%；施放速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[magical critical hit]
++1
++[cast speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009232.equ b/equipment/creature/petforge/990009232.equ
+new file mode 100644
+index 0000000..968aca2
+--- /dev/null
++++ b/equipment/creature/petforge/990009232.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·湛蓝·宠魔+魔暴+移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有3条词条：宠物魔法攻击 +30；魔法暴击率 +1%；移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[magical critical hit]
++1
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009233.equ b/equipment/creature/petforge/990009233.equ
+new file mode 100644
+index 0000000..45cdfd1
+--- /dev/null
++++ b/equipment/creature/petforge/990009233.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·湛蓝·宠魔+施放+移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有3条词条：宠物魔法攻击 +30；施放速度 +1%；移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[creature magical attack]
++30
++[cast speed]
++1
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009234.equ b/equipment/creature/petforge/990009234.equ
+new file mode 100644
+index 0000000..ea9ebb2
+--- /dev/null
++++ b/equipment/creature/petforge/990009234.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·湛蓝·魔暴+施放+移速`
++[explain]
++`以精粹淬炼的湛蓝高阶宠物装备，当前带有3条词条：魔法暴击率 +1%；施放速度 +1%；移动速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_blue_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact blue]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical critical hit]
++1
++[cast speed]
++1
++[move speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009241.equ b/equipment/creature/petforge/990009241.equ
+new file mode 100644
+index 0000000..57b0f7a
+--- /dev/null
++++ b/equipment/creature/petforge/990009241.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·翠绿·物攻`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有1条词条：物理攻击力 +5。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009242.equ b/equipment/creature/petforge/990009242.equ
+new file mode 100644
+index 0000000..9a42e24
+--- /dev/null
++++ b/equipment/creature/petforge/990009242.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·翠绿·魔攻`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有1条词条：魔法攻击力 +5。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical attack]
++5
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009243.equ b/equipment/creature/petforge/990009243.equ
+new file mode 100644
+index 0000000..6f611b9
+--- /dev/null
++++ b/equipment/creature/petforge/990009243.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·翠绿·攻速`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有1条词条：攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009244.equ b/equipment/creature/petforge/990009244.equ
+new file mode 100644
+index 0000000..58a83d5
+--- /dev/null
++++ b/equipment/creature/petforge/990009244.equ
+@@ -0,0 +1,48 @@
++[name]
++`淬炼·翠绿·全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有1条词条：全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009245.equ b/equipment/creature/petforge/990009245.equ
+new file mode 100644
+index 0000000..1bdf54a
+--- /dev/null
++++ b/equipment/creature/petforge/990009245.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·翠绿·物攻+魔攻`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有2条词条：物理攻击力 +5；魔法攻击力 +5。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[magical attack]
++5
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009246.equ b/equipment/creature/petforge/990009246.equ
+new file mode 100644
+index 0000000..63d37a1
+--- /dev/null
++++ b/equipment/creature/petforge/990009246.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·翠绿·物攻+攻速`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有2条词条：物理攻击力 +5；攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009247.equ b/equipment/creature/petforge/990009247.equ
+new file mode 100644
+index 0000000..f4ac9dd
+--- /dev/null
++++ b/equipment/creature/petforge/990009247.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·翠绿·物攻+全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有2条词条：物理攻击力 +5；全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009248.equ b/equipment/creature/petforge/990009248.equ
+new file mode 100644
+index 0000000..f6dc455
+--- /dev/null
++++ b/equipment/creature/petforge/990009248.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·翠绿·魔攻+攻速`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有2条词条：魔法攻击力 +5；攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical attack]
++5
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009249.equ b/equipment/creature/petforge/990009249.equ
+new file mode 100644
+index 0000000..54c3190
+--- /dev/null
++++ b/equipment/creature/petforge/990009249.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·翠绿·魔攻+全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有2条词条：魔法攻击力 +5；全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical attack]
++5
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009250.equ b/equipment/creature/petforge/990009250.equ
+new file mode 100644
+index 0000000..3246b4d
+--- /dev/null
++++ b/equipment/creature/petforge/990009250.equ
+@@ -0,0 +1,50 @@
++[name]
++`淬炼·翠绿·攻速+全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有2条词条：攻击速度 +1%；全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[attack speed]
++1
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009251.equ b/equipment/creature/petforge/990009251.equ
+new file mode 100644
+index 0000000..fd006b3
+--- /dev/null
++++ b/equipment/creature/petforge/990009251.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·翠绿·物攻+魔攻+攻速`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有3条词条：物理攻击力 +5；魔法攻击力 +5；攻击速度 +1%。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[magical attack]
++5
++[attack speed]
++1
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009252.equ b/equipment/creature/petforge/990009252.equ
+new file mode 100644
+index 0000000..a10bd3a
+--- /dev/null
++++ b/equipment/creature/petforge/990009252.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·翠绿·物攻+魔攻+全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有3条词条：物理攻击力 +5；魔法攻击力 +5；全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[magical attack]
++5
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009253.equ b/equipment/creature/petforge/990009253.equ
+new file mode 100644
+index 0000000..15ba7e1
+--- /dev/null
++++ b/equipment/creature/petforge/990009253.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·翠绿·物攻+攻速+全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有3条词条：物理攻击力 +5；攻击速度 +1%；全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[physical attack]
++5
++[attack speed]
++1
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/equipment/creature/petforge/990009254.equ b/equipment/creature/petforge/990009254.equ
+new file mode 100644
+index 0000000..d08c1b4
+--- /dev/null
++++ b/equipment/creature/petforge/990009254.equ
+@@ -0,0 +1,52 @@
++[name]
++`淬炼·翠绿·魔攻+攻速+全属强`
++[explain]
++`以精粹淬炼的翠绿高阶宠物装备，当前带有3条词条：魔法攻击力 +5；攻击速度 +1%；全属性强化 +3。累计淬炼未满100次时使用「宠物装备淬炼精粹·一阶」重铸1条；满100次后用二阶重铸2条；满1000次后用三阶重铸3条。`
++[grade]
++50
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[trade]`
++[minimum level]
++1
++[creature minimum level]
++1
++[weight]
++50
++[price]
++100
++[value]
++0
++[cool time]
++10000
++[icon]
++`Item/creature/artifact_green_cn.img` 55
++[field image]
++`Item/field_creature.img` 1
++[equipment type]
++`[artifact green]` 15
++[sub type]
++0
++[creature food consume rate]
++100
++[magical attack]
++5
++[attack speed]
++1
++[all elemental attack]
++3
++[move wav]
++`BONE_TOUCH`
++[set item master]
++-1
++[item category]
++`no random`
++[/item category]
++
++[fame table]
++`artifact` 103
+diff --git a/list/equipment.lst b/list/equipment.lst
+index aeba50c5b595cc9a90ef212b44ad862992a1db05..d49e62c552dc51cab35db8e066ce30ed7dbf880e 100644
+GIT binary patch
+delta 2412
+zcmZvcX;_s-7>2JG6~!GFKu`n$SA_Eo=YV7zdPKC9iuOe+v|TZ6U$pMbYFeytS|!S|
+zJ*lK9TPQLsslco#E2wO>f|541q$_`%IrIIU>$&E6-sin%R&T10Yiz5JTY?Zn4|>vz
+zSbEckIQr6${tRFsgBVOaLm0|1hLb=dNsJ(w6h<<NR7R6VI%CKnlPtzEj`2)jB9q8w
+zGCAZDz(bKokP!J4Foi<)VJiEwANz9v2U5f|rW0lc#muCHS<L1j4(1RJ<uDGXlp{Ej
+zqbTEOj^S92<9JTsL{8#lPGJt^oXTmOP6czB#~GZ-S)9!|oXdI4X91Ng<a`#fm<za&
+zi@2CexRlGdoGZAJB`oDCt_H4Q8P~F$>$sj9(A>yP+{`Vk;8t$qcB)v3;STQPF7D<Y
+z?qwC#+(!-f^8l-PkcU{q!#u*HJjUZZ!IM12T55TkXLy!%)bSk8Q_l;$$a-GlWnSS`
+z8hDM@Y2*zy@Fp91i??})O*HW?@9{p(w6K{E*usZ=#K*Mq37@i+&-k1#XrrAk`HHXE
+z#y5P+cYMze{K$5G;%9!LgHC?sH+Im)@BG1^{KenwWEZ>nhkuug7SS=Hdx-8Sx|ir!
+z(Y;0Y5gjMGujqcF`->hRdZ6e*q6dqP7d=GuP|?Fg4;P&vI#G0z=n<lmMW=`!DSDLX
+zRMDeFr-@D%Jw|kf=uFXBqQ{CJCwjc-38E*8o+LV3^ki9|Bbjq!3kw5*K%uD#H6^7k
+zs8}?2{=#_`x&I$}o|jWmxp+?6UQJt0m#a~>reRuB(&(srRKU_G)1I>}(G{skGi5p(
+z*Cj?LQh~fkk@2ScxdkIN%G73;C8jx%LY63CIyZ+CT)X^8m8tQyD~Qyn>hh|1@d-X9
+zQe`UZ%bY4zpwQC9hkb_g0+AYJYBI{)D($@~Q?#|rP2^d9o29;PR^7^!X8O5VeS5xc
+zUX)wMt~v)3Pg#ln!=%fN9mQMo43}GFUt~&KN*pt#qDD(^ZS^s;Ml(gler6U)tEQ%i
+zyIEy%R9%$sE3!Z`wcTdUBT*Jc$}~5I-SsPrBUN3rJK2ZGJc}fgKGSEmJnP|_j;f7r
+zq`auDHRSqiEzfG(tnf9n%Wm6Q=M?FA_C4hVZbx49W^1?aa61ZGlXd?#8^Xyck)NLm
+zT63B964y!vtvIT>v?WG-ysW{x-)xpoLqQ88Q##Af&cdksIktpdW`j0HYa4uinxKV|
+zY4A0(DKeeQirvvd7DUQ;Th_RVLRQzto9#nd$ZC7#*08gC6|%}UUbiMG`dbg}t$Gi=
+Cu{iMn
+
+delta 661
+zcmV~$2eb$T6adik>~HVAeS1V^Q^=?^Y15FDinNp>s%umarL9G&Xz%){C`745LxqrN
+zX=zfpciHBmf_bZp3ML7~6jwq?rIc1ifwIaeuY!sysjP~ss;RDqnrf-7j=JipuYrad
+zX{?E+nkm#=3oW(MS{rS((_RM$=%|web=E~!-E`N(K@N6^LmlRDJsqK!-ugIFU;Xqq
+zz)_BNjDe1Ioa3F~L?;<!u#=tQRHr%J8O}7sP-i*YInFiAd4@aR2p71}NEf--B}N(T
+zQe#}^a#y(0RmQs7HO9Htb;g_EdJ|1@gB#t1$)=cUnw#C?R%yB!X1dMoX1T+i?sB(#
+z-0MEG-R}VpddS1(nClUbn&&Z(d%}DRJn1P<d&aY#^Sl?l=p`?E#j9TPx*`iLve+Bm
+z^p+)-dfPjeS#E`Qt+dK}-nZHZKJ<|_KDO36pZL^gKDXW%zVww1HrnKCn{BbxH@5lK
+zb~}9Mdq4QmPj>p*FMjo#-|g~;KmFxz|M=H#d;I5rd+nPR8Ii>zi$|7-EE!oUvUFsb
+z$b!hSk>w)GM^=ce7+EQ@a%7drs*%+qt4G#|tQlD=vUX&h$hwjBBI`#sh-?_yD6(;6
+klgOr#%_0jUn@6^YY#G@qvUOye$hMK~BHPE}4pBH_KX9EU_5c6?
+
+diff --git a/list/stackable.lst b/list/stackable.lst
+index 5b778c0c06477045d7b1a28689c0b065c94a367e..b39ea664637c9ab7d0c9745330c2476e6fc58206 100644
+GIT binary patch
+delta 414
+zcmaLNIZgs$06^h5iW{i7p}4@fuP{HesDm3Sf`YrCmVg;8Ai>D=TD;zP7dsEY9ca0T
+z1(9T$DPP{#_-abO-%aV04kSA1!b3Mb^wLK^UVIEN$Pj*p8DW$$#tAUNBtfQ_W`<cp
+zgprwJo&^?JVwn|IS!10IHi-~LK@dYlL&so?ZFVq;v&$a)9B@d2BaS&C$tfw)oN-Qu
+zEEimI#WgqFa>qS6@;vbP^VFz+n5GcI)J04#)a>GOxmc=L%9~}sRNr4MrG29{yIhd}
+aQ+36v6Kig`Bs8bi-L%l1*l@*03;zMUgop+J
+
+delta 187
+zcmV~$Njic7007XhpD1I=5G7Q~JZ7FlWXO=A<5;}C&t2>~KzC@{MS8FK*9qFco#01E
+zphvH;KK&x11`HZ9Y{aOTxG@RiCQO==G;Kyo+N_K@^A=>~<Si;FTC!}#sx|92Y}&GI
+x$F7n+`wkpBa_q#ZGv_W`x>9!S#;uAw_o^N|dh)F1#j7{(>OOq>^8Mdvx4K{8Lwx`M
+
+diff --git a/stackable/10343001/10343728.stk b/stackable/10343001/10343728.stk
+index d1a5d9c..e4990cf 100644
+--- a/stackable/10343001/10343728.stk
++++ b/stackable/10343001/10343728.stk
+@@ -30,7 +30,7 @@
+ [booster info]
+ 
+ [etc]
+-1 100950221 420729 1 100950222 420729 1 100950223 420729 1 100950224 420729 1 100950225 420729 1 100950241 420729 1 100950242 420728 1 100950243 420728 1 100960221 466691 1 100960222 466691 1 100960223 466691 1 100960224 466691 1 100960240 466691 1 100960241 466690 1 100960242 466690 1 400970027 1088945 1 400970028 1088945 1 400970029 1088945 1 100950226 2616 1 100950227 2616 1 100950228 2616 1 100950229 2616 1 100950230 2616 1 100950231 2615 1 100950232 2615 1 100950233 2615 1 100950234 2615 1 100950235 2615 1 100950244 2615 1 100950245 2615 1 100950246 2615 1 100960227 3000 1 100960228 3000 1 100960229 3000 1 100960230 3000 1 100960231 3000 1 100960232 3000 1 100960233 3000 1 100960234 3000 1 100960243 3000 1 100960244 3000 1 100960245 3000 1 400970030 11000 1 400970031 11000 1 400970032 11000 1 100950236 29 1 100950237 29 1 100950238 28 1 100950239 28 1 100960225 28 1 100950247 28 1 100960235 33 1 100960236 33 1 100960237 33 1 100960238 33 1 100960246 33 1 400970033 165 1 
++1 100950221 420729 1 100950222 420729 1 100950223 420729 1 100950224 420729 1 100950225 420729 1 100950241 420729 1 100950242 420728 1 100950243 420728 1 100960221 466691 1 100960222 466691 1 100960223 466691 1 100960224 466691 1 100960240 466691 1 100960241 466690 1 100960242 466690 1 400970027 1088945 1 400970028 1088945 1 400970029 1088945 1 100950226 2616 1 100950227 2616 1 100950228 2616 1 100950229 2616 1 100950230 2616 1 100950231 2615 1 100950232 2615 1 100950233 2615 1 100950234 2615 1 100950235 2615 1 100950244 2615 1 100950245 2615 1 100950246 2615 1 100960227 3000 1 100960228 3000 1 100960229 3000 1 100960230 3000 1 100960231 3000 1 100960232 3000 1 100960233 3000 1 100960234 3000 1 100960243 3000 1 100960244 3000 1 100960245 3000 1 400970030 11000 1 400970031 11000 1 400970032 11000 1 100950236 29 1 100950237 29 1 100950238 28 1 100950239 28 1 100960225 28 1 100950247 28 1 100960235 33 1 100960236 33 1 100960237 33 1 100960238 33 1 100960246 33 1 400970033 165 1 990009401 100000 1 990009402 100000 1 990009403 100000 1 990009404 100000 1 990009405 100000 1
+ [/etc]
+ 
+ [/booster info]
+diff --git a/stackable/petforge/990009401.stk b/stackable/petforge/990009401.stk
+new file mode 100644
+index 0000000..870c365
+--- /dev/null
++++ b/stackable/petforge/990009401.stk
+@@ -0,0 +1,49 @@
++[name]
++`宠物装备融合精粹·初阶`
++[explain]
++`在物品变换中选择宠物装备包内一件基础（稀有度1）宠物装备使用：消耗1个精粹，50%概率获得同色本系统稀有宠物装备；失败时目标装备碎裂为同色残片。`
++[grade]
++1
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[etc]` 0
++[move wav]
++`BONE_TOUCH`
++[stack limit]
++1000
++[price]
++0
++[value]
++0
++[action type]
++`[item change]`
++[/action type]
++
++[transformation input]
++1 63501 63502 63504 63505 63507 63508 63510 63511 63513 63514 63516 63517 63519 63520 63522 63523 63524 63525 63526 64001 64002 64004 64005 64007 64008 64010 64011 64013 64015 64016 64017 64018 64019 2747155 2747156 2747170 2747171 100950221 100950222 100950223 100950224 100950225 100950241 100950242 100950243 100960221 100960222 100960223 100960224 100960226 100960240 100960241 100960242 100970221 100970222 100970223 400970027 400970028 400970029
++[/transformation input]
++
++[transformation output]
++1 990009111 1 990009112 1 990009113 1 990009121 1 990009122 1 990009123 1
++[/transformation output]
++
++[ban continuous transform]
++
++[action usable place]
++`[village]` `[seria room]` `[dont use assult]`
++[/action usable place]
+diff --git a/stackable/petforge/990009402.stk b/stackable/petforge/990009402.stk
+new file mode 100644
+index 0000000..7c3dc7b
+--- /dev/null
++++ b/stackable/petforge/990009402.stk
+@@ -0,0 +1,49 @@
++[name]
++`宠物装备融合精粹·高阶`
++[explain]
++`在物品变换中选择宠物装备包内一件稀有（稀有度2）宠物装备使用：消耗1个精粹，25%概率获得同色高阶宠物装备（1条词条）；失败时目标装备碎裂为同色残片。`
++[grade]
++1
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[etc]` 0
++[move wav]
++`BONE_TOUCH`
++[stack limit]
++1000
++[price]
++0
++[value]
++0
++[action type]
++`[item change]`
++[/action type]
++
++[transformation input]
++1 63500 63503 63506 63509 63512 63515 63518 63521 64000 64003 64006 64009 64012 64014 64500 64501 64502 64503 64505 2680000 2747157 2747158 2747159 2747160 2747161 2747162 2747163 2747164 2747165 2747172 2747173 2747174 2747175 2747176 2747177 2747178 2747179 2747180 2747185 2747186 2747187 2747188 2747189 2747190 2747191 2747192 2747193 2747194 2747195 10006780 10006781 10006782 10006789 10006796 10006797 10006798 100950226 100950227 100950228 100950229 100950230 100950231 100950232 100950233 100950234 100950235 100950244 100950245 100950246 100960227 100960228 100960229 100960230 100960231 100960232 100960233 100960234 100960243 100960244 100960245 100970224 100970225 100970226 400950003 400950004 400950005 400950013 400950014 400950015 400960003 400960004 400960005 400960011 400960012 400960013 400970003 400970004 400970005 400970011 400970012 400970013 400970030 400970031 400970032 990009111 990009112 990009113
++[/transformation input]
++
++[transformation output]
++1 990009201 1 990009202 1 990009203 1 990009204 1 990009221 1 990009222 1 990009223 1 990009224 1 990009241 1 990009242 1 990009243 1 990009244 1 990009121 12 990009122 12 990009123 12
++[/transformation output]
++
++[ban continuous transform]
++
++[action usable place]
++`[village]` `[seria room]` `[dont use assult]`
++[/action usable place]
+diff --git a/stackable/petforge/990009403.stk b/stackable/petforge/990009403.stk
+new file mode 100644
+index 0000000..6c6bd44
+--- /dev/null
++++ b/stackable/petforge/990009403.stk
+@@ -0,0 +1,49 @@
++[name]
++`宠物装备淬炼精粹·一阶`
++[explain]
++`累计淬炼未满100次时使用：选择宠物装备包内一件高阶宠物装备，随机重铸1条词条，并累计1次淬炼。满100次后请改用二阶精粹。`
++[grade]
++1
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[etc]` 0
++[move wav]
++`BONE_TOUCH`
++[stack limit]
++1000
++[price]
++0
++[value]
++0
++[action type]
++`[item change]`
++[/action type]
++
++[transformation input]
++1 990009201 990009202 990009203 990009204 990009205 990009206 990009207 990009208 990009209 990009210 990009211 990009212 990009213 990009214 990009221 990009222 990009223 990009224 990009225 990009226 990009227 990009228 990009229 990009230 990009231 990009232 990009233 990009234 990009241 990009242 990009243 990009244 990009245 990009246 990009247 990009248 990009249 990009250 990009251 990009252 990009253 990009254
++[/transformation input]
++
++[transformation output]
++1 990009201 1 990009202 1 990009203 1 990009204 1 990009221 1 990009222 1 990009223 1 990009224 1 990009241 1 990009242 1 990009243 1 990009244 1
++[/transformation output]
++
++[ban continuous transform]
++
++[action usable place]
++`[village]` `[seria room]` `[dont use assult]`
++[/action usable place]
+diff --git a/stackable/petforge/990009404.stk b/stackable/petforge/990009404.stk
+new file mode 100644
+index 0000000..c8a98b7
+--- /dev/null
++++ b/stackable/petforge/990009404.stk
+@@ -0,0 +1,49 @@
++[name]
++`宠物装备淬炼精粹·二阶`
++[explain]
++`累计淬炼满100次且未满1000次时使用：选择宠物装备包内一件高阶宠物装备，随机重铸2条词条，并累计1次淬炼。满1000次后请改用三阶精粹。`
++[grade]
++1
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[etc]` 0
++[move wav]
++`BONE_TOUCH`
++[stack limit]
++1000
++[price]
++0
++[value]
++0
++[action type]
++`[item change]`
++[/action type]
++
++[transformation input]
++1 990009201 990009202 990009203 990009204 990009205 990009206 990009207 990009208 990009209 990009210 990009211 990009212 990009213 990009214 990009221 990009222 990009223 990009224 990009225 990009226 990009227 990009228 990009229 990009230 990009231 990009232 990009233 990009234 990009241 990009242 990009243 990009244 990009245 990009246 990009247 990009248 990009249 990009250 990009251 990009252 990009253 990009254
++[/transformation input]
++
++[transformation output]
++1 990009205 1 990009206 1 990009207 1 990009208 1 990009209 1 990009210 1 990009225 1 990009226 1 990009227 1 990009228 1 990009229 1 990009230 1 990009245 1 990009246 1 990009247 1 990009248 1 990009249 1 990009250 1
++[/transformation output]
++
++[ban continuous transform]
++
++[action usable place]
++`[village]` `[seria room]` `[dont use assult]`
++[/action usable place]
+diff --git a/stackable/petforge/990009405.stk b/stackable/petforge/990009405.stk
+new file mode 100644
+index 0000000..3b74b46
+--- /dev/null
++++ b/stackable/petforge/990009405.stk
+@@ -0,0 +1,49 @@
++[name]
++`宠物装备淬炼精粹·三阶`
++[explain]
++`累计淬炼满1000次时使用：选择宠物装备包内一件高阶宠物装备，随机重铸3条词条，并累计1次淬炼。`
++[grade]
++1
++[rarity]
++3
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[etc]` 0
++[move wav]
++`BONE_TOUCH`
++[stack limit]
++1000
++[price]
++0
++[value]
++0
++[action type]
++`[item change]`
++[/action type]
++
++[transformation input]
++1 990009201 990009202 990009203 990009204 990009205 990009206 990009207 990009208 990009209 990009210 990009211 990009212 990009213 990009214 990009221 990009222 990009223 990009224 990009225 990009226 990009227 990009228 990009229 990009230 990009231 990009232 990009233 990009234 990009241 990009242 990009243 990009244 990009245 990009246 990009247 990009248 990009249 990009250 990009251 990009252 990009253 990009254
++[/transformation input]
++
++[transformation output]
++1 990009211 1 990009212 1 990009213 1 990009214 1 990009231 1 990009232 1 990009233 1 990009234 1 990009251 1 990009252 1 990009253 1 990009254 1
++[/transformation output]
++
++[ban continuous transform]
++
++[action usable place]
++`[village]` `[seria room]` `[dont use assult]`
++[/action usable place]

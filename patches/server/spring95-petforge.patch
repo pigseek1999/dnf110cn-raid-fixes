@@ -1,0 +1,739 @@
+diff --git a/src/Serve100.Game/LocalPetArtifactForgeRules.cs b/src/Serve100.Game/LocalPetArtifactForgeRules.cs
+new file mode 100644
+index 0000000..d233209
+--- /dev/null
++++ b/src/Serve100.Game/LocalPetArtifactForgeRules.cs
+@@ -0,0 +1,32 @@
++namespace Serve100.Game;
++
++// Fixed resource identities for the custom pet-artifact forge line. The
++// resource templates are ordinary native item-change definitions; these
++// constants only describe how the server preserves the refinement ladder.
++public static class LocalPetArtifactForgeRules
++{
++    public const uint FusionNormalToRare = 990009401;
++    public const uint FusionRareToHigh = 990009402;
++    public const uint RefineTier1 = 990009403;
++    public const uint RefineTier2 = 990009404;
++    public const uint RefineTier3 = 990009405;
++    public const uint Tier2Unlock = 100;
++    public const uint Tier3Unlock = 1000;
++    public const uint MaximumRefinements = 1_000_000;
++
++    public static bool IsRefinementSource(uint source)
++        => source is RefineTier1 or RefineTier2 or RefineTier3;
++    public static bool IsFusionSource(uint source)
++        => source is FusionNormalToRare or FusionRareToHigh;
++    public static uint RequiredRefinementSource(uint count)
++        => count < Tier2Unlock ? RefineTier1 : count < Tier3Unlock ? RefineTier2 : RefineTier3;
++    public static uint NextRefinementCount(uint count)
++        => count < MaximumRefinements ? checked(count + 1)
++            : throw new InvalidDataException("Pet equipment refinement count reaches its supported bound");
++    public static string ProgressNotice(uint count) => count switch
++    {
++        < Tier2Unlock => $"宠物装备淬炼完成：累计淬炼 {count} 次。累计满100次后解锁第2条词条，请改用二阶精粹。",
++        < Tier3Unlock => $"宠物装备淬炼完成：累计淬炼 {count} 次，已解锁2条词条。累计满1000次后解锁第3条词条，请改用三阶精粹。",
++        _ => $"宠物装备淬炼完成：累计淬炼 {count} 次，已解锁3条词条。"
++    };
++}
+diff --git a/src/Serve100.Game/LocalPetEvolution.cs b/src/Serve100.Game/LocalPetEvolution.cs
+index d7520e7..3ab2e39 100644
+--- a/src/Serve100.Game/LocalPetEvolution.cs
++++ b/src/Serve100.Game/LocalPetEvolution.cs
+@@ -16,6 +16,7 @@ public interface ILocalPetEvolutionCatalog
+     LocalPetEvolutionDefinition? GetEvolution(uint id);
+     LocalPetEvolutionTarget? GetTarget(uint id);
+     LocalItemTemplate? GetEquipmentTemplate(uint id) => null;
++    LocalSpecialTemplate? GetPetArtifactTemplate(uint id) => null;
+ }
+ 
+ public sealed record LocalPetEvolutionCommand(ushort Sequence, ushort SourceSlot, byte List, uint Reserved, uint Action, uint Argument0, uint Argument1) : SessionCommand
+@@ -127,6 +128,8 @@ public static class LocalPetEvolutionRules
+         }
+         if (definition.IsEquipmentConverter)
+         {
++            if (request.Argument0 == 7)
++                return PlanArtifactConversion(account, before, request, definition, catalog, character, source, now, townScene);
+             var equipTarget = FindEquipmentTarget(before, definition, request)
+                 ?? throw new InvalidDataException("Equipment converter target is absent or ineligible");
+             if(request.ExpectedTargetTemplate is {} expected && (request.Argument0!=0||equipTarget.Template.TemplateId!=expected))
+@@ -199,6 +202,79 @@ public static class LocalPetEvolutionRules
+         return new(request, now, nextCharacter, nextAssets, catalog, target.Location, target.Slot, townScene);
+     }
+ 
++    private static LocalPetEvolutionPlan PlanArtifactConversion(LocalAccountSnapshot account, LocalAssetsSnapshot before,
++        LocalPetEvolutionCommand request, LocalPetEvolutionDefinition definition, ILocalPetEvolutionCatalog catalog,
++        LocalCharacter character, LocalItemAsset source, long now, LocalChannelTownScene? townScene)
++    {
++        if (request.Argument0 != 7 || request.Argument1 is < 160 or > 215)
++            throw new InvalidDataException("Pet equipment conversion requires the pet equipment bag");
++        var state = character.Gameplay.SpecialAssets;
++        LocalSpecialAssetsRules.Validate(state);
++        var target = state.Items.SingleOrDefault(x => x.Location == 7 && x.Slot == (ushort)request.Argument1);
++        if (target is not { Template.Kind: LocalSpecialItemKind.PetArtifact, Artifact: not null }
++            || target.InstanceId == Guid.Empty || target.Template.TemplateId == 0)
++            throw new InvalidDataException("Pet equipment conversion target is absent or ineligible");
++        if (target.Attributes.Locked || target.Attributes.ExpiresAt is not null
++            || target.Attributes.DisjointRestricted || target.Attributes.Amalgamation is not null
++            || LocalFixedExpirationPolicy.IsExpired(target, now)
++            || LocalFixedExpirationPolicy.EffectiveResourceExpiration(target.Template) is { } resourceEnd && resourceEnd <= now)
++            throw new InvalidDataException("Pet equipment conversion target is locked or time-limited");
++        if (!definition.EquipmentInputs.Contains(target.Template.TemplateId))
++            throw new InvalidDataException("Pet equipment target is not listed by this converter");
++        if (request.ExpectedTargetTemplate is { } expected && target.Template.TemplateId != expected)
++            throw new InvalidDataException("Pet equipment conversion target identity changed");
++
++        uint nextRefinements;
++        if (LocalPetArtifactForgeRules.IsRefinementSource(source.Template.TemplateId))
++        {
++            uint count = target.Artifact!.Refinements;
++            if (source.Template.TemplateId != LocalPetArtifactForgeRules.RequiredRefinementSource(count))
++                throw new InvalidDataException("Pet equipment refinement source does not match the unlocked affix tier");
++            nextRefinements = LocalPetArtifactForgeRules.NextRefinementCount(count);
++        }
++        else
++        {
++            // Fusion and generic equipment converters start the new artifact at tier one.
++            nextRefinements = 0;
++        }
++
++        var candidates = new List<(uint TemplateId, uint Weight, LocalSpecialTemplate Template)>();
++        foreach (var (outId, weight) in definition.EquipmentOutputs)
++        {
++            if (weight == 0 || outId == target.Template.TemplateId) continue;
++            var outTemplate = catalog.GetPetArtifactTemplate(outId)
++                ?? throw new InvalidDataException("Pet equipment output template is unavailable");
++            if (outTemplate.Kind != LocalSpecialItemKind.PetArtifact || outTemplate.WornSlot != target.Template.WornSlot)
++                continue;
++            candidates.Add((outId, weight, outTemplate));
++        }
++        if (candidates.Count == 0)
++            throw new InvalidDataException("Pet equipment output pool has no same-color target");
++
++        ulong seed = unchecked((ulong)HashCode.Combine(account.OwnerGuid, before.Revision, target.InstanceId, request.Sequence));
++        long totalWeight = candidates.Sum(x => (long)x.Weight);
++        long roll = (long)(seed % (ulong)totalWeight);
++        var chosen = candidates[^1];
++        long accumulated = 0;
++        foreach (var candidate in candidates)
++        {
++            accumulated += candidate.Weight;
++            if (roll < accumulated) { chosen = candidate; break; }
++        }
++
++        uint qualitySeed = (uint)((seed / 97u) % 999999990u) + 1u;
++        var grant = LocalGiftSpecialRewards.Artifact(chosen.Template, DateTimeOffset.FromUnixTimeSeconds(now), qualitySeed);
++        if (grant.Artifact is not { } artifact)
++            throw new InvalidDataException("Pet equipment output did not create an artifact detail");
++        var pending = new LocalSpecialAsset(Guid.Empty, grant.Template, target.Location, target.Slot,
++            grant.Attributes, grant.Core153, Artifact: artifact with { Refinements = nextRefinements });
++        var nextSpecial = state with { Items = state.Items.Remove(target).Add(pending).ToImmutableArray() };
++        LocalSpecialAssetsRules.Validate(nextSpecial, pending: true);
++        var nextCharacter = character with { Gameplay = character.Gameplay with { SpecialAssets = nextSpecial } };
++        var nextAssets = LocalAssetsRules.Consume(account, before, new LocalAssetDebit(source.InstanceId, 1));
++        return new(request, now, nextCharacter, nextAssets, catalog, 7, target.Slot, townScene);
++    }
++
+     public static LocalCharacter RestoreDetails(LocalCharacter changed, LocalCharacter original)
+         => changed with { Gameplay = changed.Gameplay with { SpecialAssets = original.Gameplay.SpecialAssets } };
+ 
+diff --git a/src/Serve100.Game/LocalSpecialAssets.cs b/src/Serve100.Game/LocalSpecialAssets.cs
+index 3dbae3f..33beec7 100644
+--- a/src/Serve100.Game/LocalSpecialAssets.cs
++++ b/src/Serve100.Game/LocalSpecialAssets.cs
+@@ -76,7 +76,8 @@ public sealed record LocalPetDetail(Guid DetailId,uint NativeSerial,string Name,
+     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+     public LocalPetSatietyClock? SatietyClock {get;init;}
+ }
+-public sealed record LocalPetArtifactDetail(Guid DetailId,byte Color);
++public sealed record LocalPetArtifactDetail(Guid DetailId,byte Color,
++    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] uint Refinements=0);
+ public sealed record LocalRuneDetail(Guid DetailId)
+ {
+     public byte First {get;init;}
+@@ -201,7 +202,10 @@ public static class LocalSpecialAssetsRules
+                     Text(p.Name);if(p.SatietyClock is {} clock)LocalPetCareRules.ValidateClock(clock);break;
+                 case LocalSpecialItemKind.PetArtifact:
+                     if(row.Artifact is not {} artifact || artifact.Color!=row.Template.WornSlot)
+-                        throw new InvalidDataException("Pet artifact detail color does not match its native endpoint");break;
++                        throw new InvalidDataException("Pet artifact detail color does not match its native endpoint");
++                    if(artifact.Refinements>LocalPetArtifactForgeRules.MaximumRefinements)
++                        throw new InvalidDataException("Pet artifact refinement count exceeds its supported bound");
++                    break;
+                 case LocalSpecialItemKind.RuneTotem:
+                     if(row.Rune is null || !LocalRuneAssetsRules.Valid(row))
+                         throw new InvalidDataException("Talisman requires its complete native core and independent detail identity");
+diff --git a/src/Serve100.Host/Client110FestivalItemsModule.ItemActions.cs b/src/Serve100.Host/Client110FestivalItemsModule.ItemActions.cs
+index 1a7e7d3..586887c 100644
+--- a/src/Serve100.Host/Client110FestivalItemsModule.ItemActions.cs
++++ b/src/Serve100.Host/Client110FestivalItemsModule.ItemActions.cs
+@@ -1095,6 +1095,13 @@ public static partial class Client110FestivalItemsModule
+ 
+             await SendAckAsync(context, Client110FestivalItemsPackets.PetEvolutionOpcode, packet.Sequence,
+                 Client110FestivalItemsPackets.PetEvolutionAccepted6(outcome.TargetLocation, outcome.TargetSlot), token);
++            if (outcome.Result == LocalPetEvolutionStatus.Used && outcome.TargetLocation == 7)
++            {
++                var refined = character.Gameplay.SpecialAssets.Items.SingleOrDefault(row => row.Location == 7 && row.Slot == outcome.TargetSlot);
++                if (refined?.Artifact is { Refinements: > 0 } artifact)
++                    await SendNoticeAsync(context, LocalServerNoticePackets.Opcode, packet.Sequence,
++                        LocalServerNoticePackets.Announcement(LocalPetArtifactForgeRules.ProgressNotice(artifact.Refinements)), token);
++            }
+             return new("Client110PetEvolution" + outcome.Result);
+         }
+     }
+diff --git a/src/Serve100.Host/LocalItemTransformationModule.cs b/src/Serve100.Host/LocalItemTransformationModule.cs
+index 4680d30..46053d4 100644
+--- a/src/Serve100.Host/LocalItemTransformationModule.cs
++++ b/src/Serve100.Host/LocalItemTransformationModule.cs
+@@ -38,9 +38,25 @@ internal static class LocalItemTransformationModule
+                         var definition=catalog.GetEvolution(source.Template.TemplateId)!;
+                         if(definition.IsEquipmentConverter)
+                         {
+-                            if(dto.List!=0)throw new InvalidDataException("Equipment converter requires an ordinary bag target");
+-                            foreach(var output in definition.EquipmentOutputs)
+-                                _=catalog.GetEquipmentTemplate(output.TemplateId)??throw new InvalidDataException("Transformation output resource is unavailable");
++                            if(dto.List==7)
++                            {
++                                var target=account?.Selected?.Gameplay.SpecialAssets.Items.SingleOrDefault(row=>row.Location==7&&row.Slot==dto.Slot);
++                                if(target is not {Template.Kind:LocalSpecialItemKind.PetArtifact,Artifact:not null}
++                                    || target.Template.TemplateId!=dto.TemplateId
++                                    || !definition.EquipmentInputs.Contains(dto.TemplateId))
++                                    throw new InvalidDataException("Pet equipment converter target is absent or ineligible");
++                                if(target.Attributes.Locked)
++                                    throw new InvalidDataException("Pet equipment converter target is locked");
++                                foreach(var output in definition.EquipmentOutputs)
++                                    if(catalog.GetPetArtifactTemplate(output.TemplateId) is null)
++                                        throw new InvalidDataException("Pet equipment converter output resource is unavailable");
++                            }
++                            else if(dto.List==0)
++                            {
++                                foreach(var output in definition.EquipmentOutputs)
++                                    _=catalog.GetEquipmentTemplate(output.TemplateId)??throw new InvalidDataException("Transformation output resource is unavailable");
++                            }
++                            else throw new InvalidDataException("Equipment converter requires an ordinary bag or pet equipment target");
+                         }
+                         else
+                         {
+@@ -66,6 +82,13 @@ internal static class LocalItemTransformationModule
+                     .Select(row=>LocalSpecialAssetsModule.CreatureView(row,names:context.PetNames)).ToArray()));
+             }
+             await Send(1,874,LocalItemTransformationPackets.Succeeded(outcome.TargetLocation,outcome.TargetSlot));
++            if(outcome.Result==LocalPetEvolutionStatus.Used&&outcome.TargetLocation==7)
++            {
++                var refined=character.Gameplay.SpecialAssets.Items.SingleOrDefault(row=>row.Location==7&&row.Slot==outcome.TargetSlot);
++                if(refined?.Artifact is { Refinements: >0 } artifact)
++                    await Send(0,LocalServerNoticePackets.Opcode,
++                        LocalServerNoticePackets.Announcement(LocalPetArtifactForgeRules.ProgressNotice(artifact.Refinements)));
++            }
+             string status="LocalItemTransformation"+outcome.Result;
+             await context.RecordResultAsync(status,System.Text.Json.JsonSerializer.Serialize(new
+                 {dto.List,dto.Slot,dto.TemplateId,dto.SourceSlot,Character=character.Id,Revision=saved.Revision,ClientUI="NOT_OBSERVED"}));
+diff --git a/src/Serve100.Infrastructure/Resources/LocalPetEvolutionCatalog.cs b/src/Serve100.Infrastructure/Resources/LocalPetEvolutionCatalog.cs
+index 183a232..10e1831 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalPetEvolutionCatalog.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalPetEvolutionCatalog.cs
+@@ -12,6 +12,7 @@ public sealed class LocalPetEvolutionCatalog : ILocalPetEvolutionCatalog
+     private readonly Dictionary<uint, LocalPetEvolutionDefinition?> _sources = [];
+     private readonly Dictionary<uint, LocalPetEvolutionTarget> _targets = [];
+     private readonly Dictionary<uint, LocalItemTemplate> _equipTemplates = [];
++    private readonly Dictionary<uint, LocalSpecialTemplate?> _artifactTemplates = [];
+     private ImmutableDictionary<uint, ImmutableDictionary<byte, ushort>>? _avatarCases;
+ 
+     public LocalPetEvolutionCatalog(PvfResourceProvider provider) => _resources = new(provider);
+@@ -42,6 +43,27 @@ public sealed class LocalPetEvolutionCatalog : ILocalPetEvolutionCatalog
+         }
+     }
+ 
++    public LocalSpecialTemplate? GetPetArtifactTemplate(uint id)
++    {
++        lock (_gate)
++        {
++            if (_artifactTemplates.TryGetValue(id, out var cached)) return cached;
++            LocalSpecialTemplate? parsed = null;
++            if (_resources.TryResolve("equipment", id) is { } path)
++            {
++                try
++                {
++                    var template = LocalPvfSpecialTemplates.ParseGift(id, _resources.Text(path), _resources.Hash(path), out _);
++                    if (template.Kind == LocalSpecialItemKind.PetArtifact && LocalSpecialAssetsRules.ValidTemplate(template))
++                        parsed = template;
++                }
++                catch (InvalidDataException) { }
++            }
++            _artifactTemplates[id] = parsed;
++            return parsed;
++        }
++    }
++
+     public void PrepareAny(uint sourceId, uint inputId)
+     {
+         if (!IsCandidate(sourceId))
+@@ -51,6 +73,15 @@ public sealed class LocalPetEvolutionCatalog : ILocalPetEvolutionCatalog
+             return;
+         if (def.IsEquipmentConverter)
+         {
++            if (GetPetArtifactTemplate(inputId) is { Kind: LocalSpecialItemKind.PetArtifact })
++            {
++                if (!def.EquipmentInputs.Contains(inputId))
++                    throw new InvalidDataException("This converter does not list the selected pet equipment");
++                foreach (var (outId, _) in def.EquipmentOutputs)
++                    if (GetPetArtifactTemplate(outId) is not { Kind: LocalSpecialItemKind.PetArtifact })
++                        throw new InvalidDataException("Pet equipment converter output is unavailable");
++                return;
++            }
+             if (sourceId == LocalPetEvolutionRules.AutumnAuraTicket)
+             {
+                 if (!LocalPetEvolutionRules.IsAutumnAura(inputId) || !def.EquipmentInputs.Contains(inputId))
+diff --git a/tests/Serve100.Tests/PetArtifactForgeTests.cs b/tests/Serve100.Tests/PetArtifactForgeTests.cs
+new file mode 100644
+index 0000000..b73f716
+--- /dev/null
++++ b/tests/Serve100.Tests/PetArtifactForgeTests.cs
+@@ -0,0 +1,435 @@
++using System.Collections.Immutable;
++using System.Text;
++using System.Text.Json;
++using Serve100.Game;
++using Serve100.Infrastructure.Resources;
++
++namespace Serve100.Tests;
++
++internal static class PetArtifactForgeTests
++{
++    private const long Now = 1_800_000_000;
++    private const uint RedNormal = 990009101, BlueNormal = 990009102, GreenNormal = 990009103;
++    private const uint RedRare = 990009111, BlueRare = 990009112, GreenRare = 990009113;
++    private const uint RedBroken = 990009121, BlueBroken = 990009122, GreenBroken = 990009123;
++    private static readonly uint[] RedTier1 = [990009201, 990009202, 990009203, 990009204];
++    private static readonly uint[] BlueTier1 = [990009221, 990009222, 990009223, 990009224];
++    private static readonly uint[] GreenTier1 = [990009241, 990009242, 990009243, 990009244];
++    private static readonly uint[] RedTier2 = [990009205, 990009206, 990009207, 990009208, 990009209, 990009210];
++    private static readonly uint[] BlueTier2 = [990009225, 990009226, 990009227, 990009228, 990009229, 990009230];
++    private static readonly uint[] GreenTier2 = [990009245, 990009246, 990009247, 990009248, 990009249, 990009250];
++    private static readonly uint[] RedTier3 = [990009211, 990009212, 990009213, 990009214];
++    private static readonly uint[] BlueTier3 = [990009231, 990009232, 990009233, 990009234];
++    private static readonly uint[] GreenTier3 = [990009251, 990009252, 990009253, 990009254];
++    private static readonly uint[] AllEpic = [.. RedTier1, .. BlueTier1, .. GreenTier1, .. RedTier2, .. BlueTier2, .. GreenTier2, .. RedTier3, .. BlueTier3, .. GreenTier3];
++    private static readonly uint[] Tier1Flat = [.. RedTier1, .. BlueTier1, .. GreenTier1];
++    private static readonly uint[] Tier2Flat = [.. RedTier2, .. BlueTier2, .. GreenTier2];
++    private static readonly uint[] Tier3Flat = [.. RedTier3, .. BlueTier3, .. GreenTier3];
++
++    public static IEnumerable<(string, Func<Task>)> Cases()
++    {
++        yield return ("Pet artifact refinement consumes its source and advances the retained artifact counter", Refinement);
++        yield return ("Pet artifact refinement enforces the one/two/three affix unlock ladder", RefinementTiers);
++        yield return ("Pet artifact fusion stays in the target color and resets the refinement counter", Fusion);
++        yield return ("Pet artifact conversion rejects locked, mismatched, out-of-tier and wrong-container targets", Rejections);
++        yield return ("Pet artifact refinement commits the retained artifact and counter through the real asset store", Persistence);
++        if (Environment.GetEnvironmentVariable("DNF110_PETFORGE_DATA") is { Length: > 0 } data)
++            yield return ("Generated pet artifact forge data package parses through the real catalog", () => GeneratedData(data));
++        if (Environment.GetEnvironmentVariable("DNF110_PETFORGE_DATA") is { Length: > 0 } data2
++            && Environment.GetEnvironmentVariable("DNF110_PVF_PATH") is { Length: > 0 } pvf
++            && Environment.GetEnvironmentVariable("DNF110_PROFILE_PATH") is { Length: > 0 } profile)
++            yield return ("Existing V4-Pots pet artifact fusion targets parse from the actual PVF", () => ExistingTargets(data2, pvf, profile));
++    }
++
++    private static LocalPetEvolutionCatalog ForgeCatalog()
++    {
++        var texts = new Dictionary<string, string>();
++        var equipment = new Dictionary<long, string>();
++        var stackable = new Dictionary<long, string>();
++
++        void AddArtifact(uint id, string color, string name, int rarity)
++        {
++            string path = $"forge/equipment/{id}.equ";
++            texts[path] = Artifact(id, color, name, rarity);
++            equipment[id] = path;
++        }
++        void AddSource(uint id, string name, IEnumerable<uint> inputs, params (uint Id, uint Weight)[] outputs)
++        {
++            string path = $"forge/stackable/{id}.stk";
++            texts[path] = Source(id, name, inputs, outputs);
++            stackable[id] = path;
++        }
++
++        AddArtifact(RedNormal, "red", "宠物装备·赤红·普通", 1);
++        AddArtifact(BlueNormal, "blue", "宠物装备·湛蓝·普通", 1);
++        AddArtifact(GreenNormal, "green", "宠物装备·翠绿·普通", 1);
++        AddArtifact(RedRare, "red", "宠物装备·赤红·稀有", 2);
++        AddArtifact(BlueRare, "blue", "宠物装备·湛蓝·稀有", 2);
++        AddArtifact(GreenRare, "green", "宠物装备·翠绿·稀有", 2);
++        AddArtifact(RedBroken, "red", "碎裂的宠物装备·赤红", 1);
++        AddArtifact(BlueBroken, "blue", "碎裂的宠物装备·湛蓝", 1);
++        AddArtifact(GreenBroken, "green", "碎裂的宠物装备·翠绿", 1);
++        foreach (uint id in AllEpic)
++        {
++            string color = RedTier1.Contains(id) || RedTier2.Contains(id) || RedTier3.Contains(id) ? "red"
++                : BlueTier1.Contains(id) || BlueTier2.Contains(id) || BlueTier3.Contains(id) ? "blue" : "green";
++            AddArtifact(id, color, $"精粹淬炼宠物装备·{id}", 3);
++        }
++
++        AddSource(990009401, "宠物装备融合精粹（普通→稀有）",
++            [RedNormal, BlueNormal, GreenNormal],
++            [(RedRare, 1), (BlueRare, 1), (GreenRare, 1), (RedBroken, 1), (BlueBroken, 1), (GreenBroken, 1)]);
++        AddSource(990009402, "宠物装备融合精粹（稀有→史诗）",
++            [RedRare, BlueRare, GreenRare],
++            [(RedTier1[0], 1), (RedTier1[1], 1), (RedTier1[2], 1), (RedTier1[3], 1),
++             (BlueTier1[0], 1), (BlueTier1[1], 1), (BlueTier1[2], 1), (BlueTier1[3], 1),
++             (GreenTier1[0], 1), (GreenTier1[1], 1), (GreenTier1[2], 1), (GreenTier1[3], 1),
++             (RedBroken, 12), (BlueBroken, 12), (GreenBroken, 12)]);
++        AddSource(990009403, "宠物装备淬炼精粹·一阶", AllEpic,
++            [.. RedTier1.Select(id => (id, 1u)), .. BlueTier1.Select(id => (id, 1u)), .. GreenTier1.Select(id => (id, 1u))]);
++        AddSource(990009404, "宠物装备淬炼精粹·二阶", AllEpic,
++            [.. RedTier2.Select(id => (id, 1u)), .. BlueTier2.Select(id => (id, 1u)), .. GreenTier2.Select(id => (id, 1u))]);
++        AddSource(990009405, "宠物装备淬炼精粹·三阶", AllEpic,
++            [.. RedTier3.Select(id => (id, 1u)), .. BlueTier3.Select(id => (id, 1u)), .. GreenTier3.Select(id => (id, 1u))]);
++
++        return new LocalPetEvolutionCatalog(new CommerceResourceTexts(texts,
++            new Dictionary<string, IReadOnlyDictionary<long, string>>
++            {
++                ["equipment"] = equipment, ["stackable"] = stackable
++            }));
++    }
++
++    private static string Artifact(uint id, string color, string name, int rarity) => $"""
++        [name]
++        `{name}`
++        [equipment type]
++        `[artifact {color}]` 15
++        [sub type]
++        0
++        [attach type]
++        `[trade]`
++        [minimum level]
++        1
++        [usable job]
++        `[all]`
++        [/usable job]
++        [rarity]
++        {rarity}
++        [fame table]
++        `artifact` 100
++        """;
++
++    private static string Source(uint id, string name, IEnumerable<uint> inputs, params (uint Id, uint Weight)[] outputs) => $"""
++        [name]
++        `{name}`
++        [usable job]
++        `[all]`
++        [/usable job]
++        [attach type]
++        `[account]`
++        [minimum level]
++        1
++        [stackable type]
++        `[etc]` 0
++        [action type]
++        `[item change]`
++        [/action type]
++        [transformation input]
++        1 {string.Join(' ', inputs)}
++        [/transformation input]
++        [transformation output]
++        1 {string.Join(' ', outputs.Select(x => $"{x.Id} {x.Weight}"))}
++        [/transformation output]
++        [ban continuous transform]
++        [action usable place]
++        `[village]` `[seria room]` `[dont use assult]`
++        [/action usable place]
++        """;
++
++    private static (LocalAccountSnapshot Account, LocalAssetsSnapshot Assets, LocalSpecialAsset Target) SeedArtifact(
++        LocalPetEvolutionCatalog catalog, uint artifact, uint refinements = 0, bool locked = false)
++    {
++        var (account, assets) = AvatarServiceTestSeed.Empty();
++        var template = catalog.GetPetArtifactTemplate(artifact) ?? throw new InvalidDataException("Test artifact resource is unavailable");
++        var grant = LocalGiftSpecialRewards.Artifact(template, DateTimeOffset.FromUnixTimeSeconds(Now), 12345);
++        var profile = LocalSpecialAssetsRules.PlanGrant(account.Selected!.Gameplay, [grant]);
++        int counter = 0;
++        Guid Allocate() => Guid.Parse($"00000000-0000-0000-0000-{++counter:D12}");
++        profile = profile.MaterializeSpecialAssets(Allocate, () => 91);
++        var target = profile.SpecialAssets.Items.Single();
++        target = target with
++        {
++            Artifact = target.Artifact! with { Refinements = refinements },
++            Attributes = target.Attributes with { Locked = locked }
++        };
++        profile = profile with { SpecialAssets = profile.SpecialAssets with { Items = [target] } };
++        LocalSpecialAssetsRules.Validate(profile.SpecialAssets);
++        var character = account.Selected! with { Gameplay = profile };
++        account = account with
++        {
++            Selected = character,
++            Characters = account.Characters.Select(row => row.Id == character.Id ? character : row).ToImmutableArray()
++        };
++        return (account, assets, target);
++    }
++
++    private static LocalItemAsset AddSource(LocalAccountSnapshot account, LocalAssetsSnapshot assets,
++        LocalPetEvolutionCatalog catalog, uint source, out LocalAssetsSnapshot next)
++    {
++        var template = catalog.GetEquipmentTemplate(source) ?? throw new InvalidDataException("Test source resource is unavailable");
++        var now = DateTimeOffset.FromUnixTimeSeconds(Now);
++        next = LocalAssetsRules.PlanGrant(account, assets, LocalGiftBoxRules.Grant(template, 1, now));
++        var item = LocalItemRules.All(next).Single(row => row.Location == 0 && row.Template.TemplateId == source);
++        // PlanGrant leaves newly granted item details for the store's pending
++        // materializer; this in-memory unit test normalizes the empty detail.
++        if (item.InstanceId == Guid.Empty || item.Detail.IsDefault)
++        {
++            var oldId = item.InstanceId;
++            item = item with
++            {
++                InstanceId = item.InstanceId == Guid.Empty ? Guid.NewGuid() : item.InstanceId,
++                Detail = item.Detail.IsDefault ? ImmutableArray<byte>.Empty : item.Detail
++            };
++            next = LocalItemRules.WithItems(next, LocalItemRules.All(next).Select(row => row.InstanceId == oldId ? item : row));
++        }
++        return item;
++    }
++
++    private static LocalPetEvolutionPlan Plan(LocalAccountSnapshot account, LocalAssetsSnapshot assets,
++        LocalPetEvolutionCatalog catalog, uint targetSlot, uint sourceSlot, byte targetList = 7, uint? expected = null)
++    {
++        var source = LocalItemRules.All(assets).Single(row => row.Location == 0 && row.Slot == sourceSlot);
++        _ = catalog.IsCandidate(source.Template.TemplateId);
++        return LocalPetEvolutionRules.Plan(account, assets,
++            new LocalPetEvolutionCommand(42, (ushort)sourceSlot, 0, 0, 0, targetList, targetSlot)
++            { ExpectedTargetTemplate = expected },
++            catalog, Now);
++    }
++
++    private static Task Refinement()
++    {
++        var catalog = ForgeCatalog();
++        var (account, assets, target) = SeedArtifact(catalog, RedTier1[0]);
++        var source = AddSource(account, assets, catalog, 990009403, out assets);
++        var plan = Plan(account, assets, catalog, target.Slot, source.Slot, expected: target.Template.TemplateId);
++        Check.Equal((byte)7, plan.TargetLocation);
++        Check.Equal(target.Slot, plan.TargetSlot);
++        Check.Equal(0, LocalItemRules.All(plan.Assets).Count(row => row.Location == 0 && row.Template.TemplateId == 990009403));
++        var changed = plan.Character.Gameplay.SpecialAssets.Items.Single();
++        Check.Equal(Guid.Empty, changed.InstanceId);
++        Check.Equal(target.Slot, changed.Slot);
++        Check.Equal((uint)1, changed.Artifact!.Refinements);
++        Check.True(RedTier1.Contains(changed.Template.TemplateId));
++        LocalPetEvolutionRules.ValidatePlan(account, assets, plan);
++        return Task.CompletedTask;
++    }
++
++    private static Task RefinementTiers()
++    {
++        var catalog = ForgeCatalog();
++        var cases = new (uint Count, uint Source, bool Accept, uint Expected, uint[]? Pool)[]
++        {
++            (99, 990009403, true, 100, RedTier1),
++            (99, 990009404, false, 0, null),
++            (100, 990009403, false, 0, null),
++            (100, 990009404, true, 101, RedTier2),
++            (999, 990009404, true, 1000, RedTier2),
++            (999, 990009405, false, 0, null),
++            (1000, 990009404, false, 0, null),
++            (1000, 990009405, true, 1001, RedTier3)
++        };
++        foreach (var row in cases)
++        {
++            var (account, assets, target) = SeedArtifact(catalog, RedTier1[0], row.Count);
++            var source = AddSource(account, assets, catalog, row.Source, out assets);
++            if (!row.Accept)
++            {
++                Check.Throws<InvalidDataException>(() => Plan(account, assets, catalog, target.Slot, source.Slot,
++                    expected: target.Template.TemplateId));
++                continue;
++            }
++            var plan = Plan(account, assets, catalog, target.Slot, source.Slot, expected: target.Template.TemplateId);
++            var changed = plan.Character.Gameplay.SpecialAssets.Items.Single();
++            Check.Equal(row.Expected, changed.Artifact!.Refinements);
++            Check.True(row.Pool!.Contains(changed.Template.TemplateId));
++            LocalPetEvolutionRules.ValidatePlan(account, assets, plan);
++        }
++        return Task.CompletedTask;
++    }
++
++    private static Task Fusion()
++    {
++        var catalog = ForgeCatalog();
++        foreach (uint normal in new[] { RedNormal, BlueNormal, GreenNormal })
++        {
++            var (account, assets, target) = SeedArtifact(catalog, normal);
++            var source = AddSource(account, assets, catalog, 990009401, out assets);
++            var plan = Plan(account, assets, catalog, target.Slot, source.Slot, expected: target.Template.TemplateId);
++            var changed = plan.Character.Gameplay.SpecialAssets.Items.Single();
++            Check.Equal(target.Template.WornSlot, changed.Template.WornSlot);
++            Check.Equal(0u, changed.Artifact!.Refinements);
++            Check.True(changed.Template.TemplateId is RedRare or BlueRare or GreenRare or RedBroken or BlueBroken or GreenBroken);
++            LocalPetEvolutionRules.ValidatePlan(account, assets, plan);
++        }
++        foreach (uint rare in new[] { RedRare, BlueRare, GreenRare })
++        {
++            var (account, assets, target) = SeedArtifact(catalog, rare);
++            var source = AddSource(account, assets, catalog, 990009402, out assets);
++            var plan = Plan(account, assets, catalog, target.Slot, source.Slot, expected: target.Template.TemplateId);
++            var changed = plan.Character.Gameplay.SpecialAssets.Items.Single();
++            Check.Equal(target.Template.WornSlot, changed.Template.WornSlot);
++            Check.Equal(0u, changed.Artifact!.Refinements);
++            Check.True(changed.Template.TemplateId is RedBroken or BlueBroken or GreenBroken || AllEpic.Contains(changed.Template.TemplateId));
++            LocalPetEvolutionRules.ValidatePlan(account, assets, plan);
++        }
++        return Task.CompletedTask;
++    }
++
++    private static Task Rejections()
++    {
++        var catalog = ForgeCatalog();
++        var (account, assets, target) = SeedArtifact(catalog, RedTier1[0], locked: true);
++        var source = AddSource(account, assets, catalog, 990009403, out assets);
++        Check.Throws<InvalidDataException>(() => Plan(account, assets, catalog, target.Slot, source.Slot, expected: target.Template.TemplateId));
++
++        (account, assets, target) = SeedArtifact(catalog, RedTier1[0]);
++        source = AddSource(account, assets, catalog, 990009404, out assets);
++        Check.Throws<InvalidDataException>(() => Plan(account, assets, catalog, target.Slot, source.Slot, expected: target.Template.TemplateId));
++
++        source = AddSource(account, assets, catalog, 990009403, out assets);
++        Check.Throws<InvalidDataException>(() => Plan(account, assets, catalog, target.Slot, source.Slot, targetList: 0, expected: target.Template.TemplateId));
++        Check.Throws<InvalidDataException>(() => Plan(account, assets, catalog, target.Slot, source.Slot, expected: RedTier1[1]));
++        Check.Throws<InvalidDataException>(() => Plan(account, assets, catalog, 215, source.Slot, expected: target.Template.TemplateId));
++        return Task.CompletedTask;
++    }
++
++    private static async Task Persistence()
++    {
++        var catalog = ForgeCatalog();
++        await using var fixture = await QuestCinematicTests.Fixture.Create("pet-artifact-forge");
++        var now = DateTimeOffset.UtcNow;
++        var template = catalog.GetPetArtifactTemplate(RedTier1[0]) ?? throw new InvalidDataException("Test artifact resource is unavailable");
++        var grant = LocalGiftSpecialRewards.Artifact(template, now, 12345);
++        var profile = LocalSpecialAssetsRules.PlanGrant(fixture.Account.Selected!.Gameplay, [grant]);
++        await fixture.Save(fixture.Account.Selected! with { Gameplay = profile });
++        var target = fixture.Account.Selected!.Gameplay.SpecialAssets.Items.Single();
++        Check.Equal((uint)0, target.Artifact!.Refinements);
++        var sourceTemplate = catalog.GetEquipmentTemplate(990009403) ?? throw new InvalidDataException("Test source resource is unavailable");
++        var granted = LocalAssetsRules.PlanGrant(fixture.Account, fixture.Assets,
++            LocalGiftBoxRules.Grant(sourceTemplate, 1, now));
++        using (var write = await fixture.AssetsStore.PrepareGameplayChangeAsync(fixture.Account, fixture.Assets,
++            fixture.Account.Selected!, granted, default))
++        {
++            write.Commit();
++            fixture.Account = write.ProposedAccount;
++            fixture.Assets = write.ProposedAssets;
++        }
++        var source = LocalItemRules.All(fixture.Assets).Single(row => row.Location == 0 && row.Template.TemplateId == 990009403);
++        catalog.PrepareAny(990009403, target.Template.TemplateId);
++        var plan = LocalPetEvolutionRules.Plan(fixture.Account, fixture.Assets,
++            new LocalPetEvolutionCommand(7, source.Slot, 0, 0, 0, 7, target.Slot)
++            { ExpectedTargetTemplate = target.Template.TemplateId }, catalog, now.ToUnixTimeSeconds());
++        LocalPetEvolutionRules.ValidatePlan(fixture.Account, fixture.Assets, plan);
++        using (var write = await fixture.AssetsStore.PreparePetEvolutionAsync(fixture.Account, fixture.Assets, plan, default))
++        {
++            write.Commit();
++            fixture.Account = write.ProposedAccount;
++            fixture.Assets = write.ProposedAssets;
++        }
++        var saved = fixture.Account.Selected!.Gameplay.SpecialAssets.Items.Single();
++        Check.Equal((uint)1, saved.Artifact!.Refinements);
++        Check.Equal(target.Slot, saved.Slot);
++        Check.Equal(1, fixture.Account.Selected!.Gameplay.SpecialAssets.Items.Length);
++        Check.True(RedTier1.Contains(saved.Template.TemplateId));
++        Check.Equal(0, LocalItemRules.All(fixture.Assets).Count(row => row.Location == 0 && row.Template.TemplateId == 990009403));
++        var reread = await fixture.AssetsStore.ReadAssetsAsync(fixture.Account, default);
++        Check.Equal(0, LocalItemRules.All(reread).Count(row => row.Location == 0 && row.Template.TemplateId == 990009403));
++        var persisted = await fixture.EntryStore.ReadLocalEntryAsync(fixture.Account.OwnerGuid, fixture.Account.Epoch, default);
++        Check.Equal((uint)1, persisted.Selected!.Gameplay.SpecialAssets.Items.Single().Artifact!.Refinements);
++    }
++
++    private static Task GeneratedData(string root)
++    {
++        var texts = new Dictionary<string, string>();
++        var equipment = new Dictionary<long, string>();
++        var stackable = new Dictionary<long, string>();
++        foreach (string file in Directory.EnumerateFiles(Path.Combine(root, "equipment"), "*.equ", SearchOption.AllDirectories))
++        {
++            string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
++            equipment[long.Parse(Path.GetFileNameWithoutExtension(file))] = rel;
++            texts[rel] = File.ReadAllText(file, Encoding.UTF8);
++        }
++        foreach (string file in Directory.EnumerateFiles(Path.Combine(root, "stackable"), "*.stk", SearchOption.AllDirectories))
++        {
++            string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
++            stackable[long.Parse(Path.GetFileNameWithoutExtension(file))] = rel;
++            texts[rel] = File.ReadAllText(file, Encoding.UTF8);
++        }
++        var catalog = new LocalPetEvolutionCatalog(new CommerceResourceTexts(texts,
++            new Dictionary<string, IReadOnlyDictionary<long, string>>
++            {
++                ["equipment"] = equipment, ["stackable"] = stackable
++            }));
++        Check.Equal(48, equipment.Count);
++        Check.Equal(6, stackable.Count);
++        Check.True(stackable.ContainsKey(10343728));
++        foreach (uint sourceId in new uint[] { 990009401, 990009402, 990009403, 990009404, 990009405 })
++            Check.True(stackable.ContainsKey(sourceId));
++        foreach (long id in equipment.Keys)
++        {
++            var template = catalog.GetPetArtifactTemplate((uint)id)
++                ?? throw new InvalidDataException("Generated artifact resource is unavailable: " + id);
++            Check.True(template.Kind == LocalSpecialItemKind.PetArtifact);
++            Check.True(template.WornSlot is >= 27 and <= 29);
++        }
++        var expected = new Dictionary<uint, (uint[]? Inputs, (uint Id, uint Weight)[] Outputs)>
++        {
++            [990009401] = (null,
++                [(RedRare, 1), (BlueRare, 1), (GreenRare, 1), (RedBroken, 1), (BlueBroken, 1), (GreenBroken, 1)]),
++            [990009402] = (null,
++                [.. Tier1Flat.Select(id => (id, 1u)), (RedBroken, 12u), (BlueBroken, 12u), (GreenBroken, 12u)]),
++            [990009403] = (AllEpic, [.. Tier1Flat.Select(id => (id, 1u))]),
++            [990009404] = (AllEpic, [.. Tier2Flat.Select(id => (id, 1u))]),
++            [990009405] = (AllEpic, [.. Tier3Flat.Select(id => (id, 1u))])
++        };
++        foreach (var (sourceId, want) in expected)
++        {
++            Check.True(catalog.IsCandidate(sourceId));
++            var definition = catalog.GetEvolution(sourceId) ?? throw new InvalidDataException("Generated source is unavailable: " + sourceId);
++            Check.True(definition.IsEquipmentConverter);
++            if (want.Inputs is not null)
++                Check.True(definition.EquipmentInputs.SetEquals(want.Inputs));
++            else
++            {
++                Check.True(definition.EquipmentInputs.Count > 2);
++            }
++            if (sourceId == 990009402)
++                Check.True(definition.EquipmentInputs.IsSupersetOf([RedRare, BlueRare, GreenRare]));
++            Check.True(definition.EquipmentOutputs.SequenceEqual(want.Outputs));
++            foreach (var (outputId, _) in definition.EquipmentOutputs)
++                Check.True(catalog.GetPetArtifactTemplate(outputId) is { Kind: LocalSpecialItemKind.PetArtifact });
++        }
++        return Task.CompletedTask;
++    }
++
++    private static Task ExistingTargets(string data, string pvf, string profile)
++    {
++        using var provider = new PvfResourceProvider(pvf, profile, budgetPolicy: ResourceBudgetPolicy.Client110);
++        var catalog = new LocalPetEvolutionCatalog(provider);
++        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(data, "..", "manifest.json"), Encoding.UTF8));
++        var groups = manifest.RootElement.GetProperty("existing_fusion_inputs");
++        int count = 0;
++        foreach (string group in new[] { "rarity1", "rarity2" })
++            foreach (var element in groups.GetProperty(group).EnumerateArray())
++            {
++                uint id = element.GetUInt32();
++                var template = catalog.GetPetArtifactTemplate(id)
++                    ?? throw new InvalidDataException("Existing fusion target does not parse as a pet artifact: " + id);
++                Check.True(template.Kind == LocalSpecialItemKind.PetArtifact);
++                Check.True(template.WornSlot is >= 27 and <= 29);
++                count++;
++            }
++        Check.True(count >= 100);
++        return Task.CompletedTask;
++    }
++}
+diff --git a/tests/Serve100.Tests/Program.cs b/tests/Serve100.Tests/Program.cs
+index 7bff018..2ddebec 100644
+--- a/tests/Serve100.Tests/Program.cs
++++ b/tests/Serve100.Tests/Program.cs
+@@ -243,6 +243,7 @@ internal static class Program
+                 .Concat(suite=="full"?Group(nameof(FixedExpirationAndRuneGmTests),FixedExpirationAndRuneGmTests.FullCases()):[])
+                 .Concat(Group(nameof(PetEvolutionPersistenceTests),PetEvolutionPersistenceTests.Cases()))
+                 .Concat(suite=="full"?Group("PetEvolutionMySql",PetEvolutionPersistenceTests.MySqlCases()):[])
++                .Concat(Group(nameof(PetArtifactForgeTests),PetArtifactForgeTests.Cases()))
+                 .Concat(suite=="full"?Group(nameof(LegacyTradeRepairTests),LegacyTradeRepairTests.Cases()):[])
+                 .Concat(suite=="full"?Group(nameof(FiniteTradeAccountTransferTests),FiniteTradeAccountTransferTests.Cases()):[])
+                 .Concat(Group(nameof(FestivalPurchaseBonusTests),FestivalPurchaseBonusTests.Cases()))

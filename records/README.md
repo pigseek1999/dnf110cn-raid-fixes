@@ -19,6 +19,10 @@
 - 2026-12-30 [台服95参考PVF：85→90 循环差异与移植建议（研究，未上服）](2026-12-30/06-95-pvf-85-90-loop.md)
 - 2026-12-30 [台服95参考PVF：85–90 数据对照与材料映射](2026-12-30/07-95-85-90-data.md) · [90级材料补丁草稿](../patches/data/spring95-90-blueprints-tw95.patch)（60 个 `.stk` 文本，**暂不采用**，留作后续调整）
 
+## 项目二：宠物装备精粹淬炼（本地原型，未上服）
+
+- 2026-12-30 [宠物装备精粹淬炼：C874 宠物装备目标 + 48 件新装备 + 5 个精粹（本地原型，未上服、未实机）](2026-12-30/11-petforge.md) · [服务端补丁](../patches/server/spring95-petforge.patch) · [数据补丁](../patches/data/spring95-petforge-data.patch)
+
 ## Spring95 补档
 
 - 2026-12-30 [spring95-side96-manual](../versions/spring95-side96-manual/README.md) · [联合部署与核验](../records/2026-12-30/01-side96-manual-deployment.md) · [12 月 29 日候选与故障追溯](../records/2026-12-29/24-side96-manual.md)
