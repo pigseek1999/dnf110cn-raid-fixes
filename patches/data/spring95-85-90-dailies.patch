@@ -497,7 +497,7 @@ index 0000000..5e5da79
 +`太好了， 安徒恩的身体正在瓦解， 我们胜利了！`
 diff --git a/n_quest/Port95/luke_01_birth.qst b/n_quest/Port95/luke_01_birth.qst
 new file mode 100644
-index 0000000..3e9c39b
+index 0000000..c35fa3f
 --- /dev/null
 +++ b/n_quest/Port95/luke_01_birth.qst
 @@ -0,0 +1,49 @@
@@ -511,7 +511,7 @@ index 0000000..3e9c39b
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
@@ -552,7 +552,7 @@ index 0000000..3e9c39b
 +`太好了， 我们进入下个区域。`
 diff --git a/n_quest/Port95/luke_02_extinction.qst b/n_quest/Port95/luke_02_extinction.qst
 new file mode 100644
-index 0000000..ff83960
+index 0000000..5078957
 --- /dev/null
 +++ b/n_quest/Port95/luke_02_extinction.qst
 @@ -0,0 +1,53 @@
@@ -566,7 +566,7 @@ index 0000000..ff83960
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
@@ -611,7 +611,7 @@ index 0000000..ff83960
 +`太好了， 我们进入下个区域。`
 diff --git a/n_quest/Port95/luke_03_spread.qst b/n_quest/Port95/luke_03_spread.qst
 new file mode 100644
-index 0000000..90dba39
+index 0000000..c41598c
 --- /dev/null
 +++ b/n_quest/Port95/luke_03_spread.qst
 @@ -0,0 +1,53 @@
@@ -625,7 +625,7 @@ index 0000000..90dba39
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
@@ -670,7 +670,7 @@ index 0000000..90dba39
 +`太好了， 我们进入下个区域。`
 diff --git a/n_quest/Port95/luke_04_light.qst b/n_quest/Port95/luke_04_light.qst
 new file mode 100644
-index 0000000..6b97a44
+index 0000000..d4d38d0
 --- /dev/null
 +++ b/n_quest/Port95/luke_04_light.qst
 @@ -0,0 +1,53 @@
@@ -684,7 +684,7 @@ index 0000000..6b97a44
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
@@ -729,7 +729,7 @@ index 0000000..6b97a44
 +`太好了， 我们进入下个区域。`
 diff --git a/n_quest/Port95/luke_05_dark.qst b/n_quest/Port95/luke_05_dark.qst
 new file mode 100644
-index 0000000..b12b38f
+index 0000000..c881706
 --- /dev/null
 +++ b/n_quest/Port95/luke_05_dark.qst
 @@ -0,0 +1,53 @@
@@ -743,7 +743,7 @@ index 0000000..b12b38f
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
@@ -788,7 +788,7 @@ index 0000000..b12b38f
 +`太好了， 我们进入下个区域。`
 diff --git a/n_quest/Port95/luke_06_solium.qst b/n_quest/Port95/luke_06_solium.qst
 new file mode 100644
-index 0000000..95a9f75
+index 0000000..427a643
 --- /dev/null
 +++ b/n_quest/Port95/luke_06_solium.qst
 @@ -0,0 +1,53 @@
@@ -802,7 +802,7 @@ index 0000000..95a9f75
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
@@ -847,7 +847,7 @@ index 0000000..95a9f75
 +`卢克事件调查完毕。`
 diff --git a/n_quest/Port95/luke_07_awakening.qst b/n_quest/Port95/luke_07_awakening.qst
 new file mode 100644
-index 0000000..d7546dc
+index 0000000..efdbb2d
 --- /dev/null
 +++ b/n_quest/Port95/luke_07_awakening.qst
 @@ -0,0 +1,45 @@
@@ -861,7 +861,7 @@ index 0000000..d7546dc
 +[gold multiple]
 +100
 +[npc index]
-+353
++347
 +[complete npc index]
 +-1
 +[job]
