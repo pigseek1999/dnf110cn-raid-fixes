@@ -21,7 +21,7 @@
 
 ## 方案三：80+ 新每日任务（数据包，未导入）
 
-- 2026-12-31 [方案三：80+ 手搓每日任务数据包（21 个新任务，未导入 PVF）](2026-12-31/01-daily-plan3.md) · [数据补丁](../patches/data/spring95-plan3-dailies.patch)（21 个 `.qst` + `list/quest.lst` + 8 张 `.dgn` 入场等级）
+- 2026-12-31 [方案三最终版：80+ 手工每日任务（22 条）+ 卢克装备升级图纸自选箱（未导入 PVF）](2026-12-31/01-daily-plan3.md) · [数据补丁](../patches/data/spring95-plan3-dailies.patch)（22 个 `.qst` + 新 `.stk` + `list/quest.lst`、`list/stackable.lst`；旧 21 条初稿已替换）
 
 ## Spring95 补档
 
