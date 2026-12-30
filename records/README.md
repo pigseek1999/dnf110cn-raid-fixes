@@ -1,6 +1,8 @@
 # 过程记录
 
-> **Spring95 当前归档**　[挑战手动接交与解锁提醒](../versions/spring95-side96-manual/README.md) 12 月 30 日已部署，公网核验通过，游戏内验收中。[版本表](../docs/spring95.md) · [来源](../docs/provenance.md#side96-manual) · [部署核验](../records/2026-12-30/01-side96-manual-deployment.md)。
+> **Spring95 当前归档**　[独立版 V4](../versions/spring95-linus-hell-party-v4/README.md) · [来源与部署核验](../records/2026-12-30/10-linus-hell-party-v4.md) · [清单](../versions/spring95-linus-hell-party-v4/manifest.json)。2026-12-30 11:15:54 已上线，自动关注度按发电站前主线进度启用，游戏内实测待验证。
+
+> **Spring95 历史归档**　[挑战手动接交与解锁提醒](../versions/spring95-side96-manual/README.md) 12 月 30 日已部署，公网核验通过，游戏内验收中。[版本表](../docs/spring95.md) · [来源](../docs/provenance.md#side96-manual) · [部署核验](../records/2026-12-30/01-side96-manual-deployment.md)。
 
 [Growth95 配套更新 · 独立登录器 1.2.2+dnf95.1 与当时差分](../records/2026-12-29/17-launcher-deltas.md)。本轮见 [手动接交版八份差分](../versions/spring95-side96-manual/manifest.json)。
 

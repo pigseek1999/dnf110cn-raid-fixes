@@ -1,5 +1,7 @@
 # 补丁来源台账
 
+> **Spring95 V4 来源**　[独立版 V4](../versions/spring95-linus-hell-party-v4/README.md) · [来源与部署核验](../records/2026-12-30/10-linus-hell-party-v4.md) · [清单](../versions/spring95-linus-hell-party-v4/manifest.json)。2026-12-30 11:15:54 已上线，自动关注度按发电站前主线进度启用，游戏内实测待验证。 008-A 在本地修订，010 和 008-B 沿用前版。
+
 [版本对照](spring95.md) · [新增规范](../CONTRIBUTING.md) · [历史补丁明细](provenance-history.md) · [历史来源复核](../records/2026-12-29/14-provenance.md)
 
 以下为本次发布链。点击每个版本的记录查看测试范围、替代关系与回退边界。没有单独说明的补丁随该版整组回退，禁止单文件混降。每项实机验收待核实。PR 对应 lingzhang-web/110cn 的固定提交。日服参考为 [dance-z/95jp-server 固定快照](https://github.com/dance-z/95jp-server/tree/af5561ecd45a1eb92e6dfd5d883862006203e709) 的行为与文档，不分发其实现。

@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "spring95-linus-hell-party-v4",
+  "date": "2026-12-30",
+  "title": "独立版 V4 发电站前主线限定与空池保护",
+  "status": "released",
+  "record": "records/2026-12-30/10-linus-hell-party-v4.md",
+  "parent": "spring95-side96-manual",
+  "baseline": {
+    "repository": "pigseek1999/dnf110cn-raid-fixes",
+    "branch": "docs/95-reverse-plan",
+    "commit": "fe491dfc7ee2f64aac4cd0e2649b005fc138d31d"
+  },
+  "acceptance": "pending",
+  "approval": "approved",
+  "deployment_state": "deployed",
+  "pair_test": {
+    "source": "coordinator_report",
+    "result": "passed",
+    "participants": 2,
+    "interest_debits": 1,
+    "extra_equipment_per_player": 1,
+    "ownership": "individual",
+    "replay_duplicates": false,
+    "scope": "separate_test_only"
+  },
+  "superseded_by": null,
+  "scope": [
+    "before_power_station",
+    "visit_debit_protection"
+  ],
+  "client": {
+    "sha256": "aa566ff61460331288ae344f3dfa30535025847cdff10ede0fe8f68376e6c15c",
+    "bytes": 473387993,
+    "update_version": "Spring95-Linus63-Region96-ManualChallenge-AA566FF61460"
+  },
+  "artifacts": {},
+  "server": {
+    "baseline": "spring95-linus-hell-party-v3",
+    "deployment": "spring95-linus-hell-party-v4",
+    "files": {
+      "Serve100.Game.dll": "fb0c63274e69934d69846f0bebd4c9300cd3af676a7e867a16b38606df305789",
+      "Serve100.Host.dll": "99cc2d121ba68e89bd2007395e66262b0de322ca676e7f2bdb918943d92737aa",
+      "Serve100.Infrastructure.dll": "c08650075e93f821441735dd52f6db65e2ee03551a8250c3e0cb4720200c0800",
+      "Serve100.Protocol.dll": "42e4c9889e8dabd84ac3dd541dbe4d0efdd17c929e1718e4920f836d53e1a9e0"
+    },
+    "bytes": {
+      "Serve100.Game.dll": 12630016,
+      "Serve100.Host.dll": 7105536,
+      "Serve100.Infrastructure.dll": 6883328,
+      "Serve100.Protocol.dll": 2152960
+    },
+    "replace": [
+      "Serve100.Game.dll",
+      "Serve100.Host.dll",
+      "Serve100.Infrastructure.dll"
+    ],
+    "rollback": {
+      "Serve100.Game.dll": "b30ad5535a2ad29bfa79c5febb2f34cdddb2a430e8084b91179bb47837dd47a9",
+      "Serve100.Host.dll": "407d731981316b4476fab31522a40e05d714d6e72fa80f0c2baeddb7699eda84",
+      "Serve100.Infrastructure.dll": "b313e9b88d86cf952f9559d3f8e746f21f381731fe938d2e0dcf1e038759b5c7"
+    },
+    "rollback_attention": "disabled",
+    "pvf_sha256": "e27c312bc569d9bbcce90727bb26508d1d522414670b6ce3a1540b3593a5e32a",
+    "pvf_bytes": 473344441,
+    "pvf_changed": false,
+    "unchanged_rules_sha256": "28d4bf1faba1fbf48a306f9d8bc17d265709972f4ec4c32d6d51a5e14f8c7d2d"
+  },
+  "provenance": "docs/provenance.md",
+  "deployment_checks": {
+    "source": "coordinator_report",
+    "deployed_at": "2026-12-30T11:15:54+08:00",
+    "verification": "passed",
+    "previous_exit": "normal",
+    "database_backups": [
+      "before_shutdown",
+      "after_shutdown"
+    ],
+    "configuration_backup_items": 14,
+    "backup_checks": "passed",
+    "attention_enabled": true,
+    "level_cap_removed": true,
+    "client_changed": false,
+    "in_game": "unverified"
+  },
+  "local_combination_sha256": "36127f39559cf40d0d3b571f6a649b5643bee0ce3099c0130cec5a4c1447f206",
+  "source_group3_sha256": "120ea605eefb3eb75f06301a37b1b2c8590d147d6e1c48083150d128e06169ed",
+  "source_group8_sha256": "047e84221b39335bec79e381b8c3a83eafdbc772380aeff1db5f5c8237fee603",
+  "ordinary_definition_count": 52,
+  "source_files": [
+    "src/Serve100.Game/LocalClassicHellRules.cs",
+    "src/Serve100.Game/LocalDungeon.cs",
+    "src/Serve100.Game/LocalDungeonCheckpoint.cs",
+    "src/Serve100.Game/LocalDungeonCombat.Batch.cs",
+    "src/Serve100.Game/LocalDungeonCombat.Executor.cs",
+    "src/Serve100.Game/LocalDungeonDrops.cs",
+    "src/Serve100.Game/LocalDungeonSettlement.Executor.cs",
+    "src/Serve100.Game/LocalGameplayProfile.cs",
+    "src/Serve100.Game/LocalHellParty.cs",
+    "src/Serve100.Game/LocalPartyDungeonCoordinator.cs",
+    "src/Serve100.Game/SpringFirstJob.Linus.cs",
+    "src/Serve100.Host/Client110DungeonModule.Flow.cs",
+    "src/Serve100.Host/Client110DungeonModule.Settlement.cs",
+    "src/Serve100.Host/Program.Executors.cs",
+    "src/Serve100.Host/Program.Services.cs",
+    "src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs"
+  ]
+}
