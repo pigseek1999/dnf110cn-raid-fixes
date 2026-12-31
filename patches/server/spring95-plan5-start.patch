@@ -36,6 +36,23 @@ index 7e776ad..ca8f8b4 100644
      /// </summary>
      public static Client110AvatarAutoPickupPolicy Evaluate(LocalCharacter? character, Func<uint, byte>? gradeLookup)
      {
+diff --git a/src/Serve100.Game/LocalEntry.cs b/src/Serve100.Game/LocalEntry.cs
+index d986eb8..e578610 100644
+--- a/src/Serve100.Game/LocalEntry.cs
++++ b/src/Serve100.Game/LocalEntry.cs
+@@ -272,6 +272,12 @@
+ {
+     public const int MaximumCharacters=LocalCharacterSlots.MaximumCapacity;
+     public const long InitialRevivalCoins=10;
++    // Spring95: a freshly created character starts with all three bag expansions
++    // and both personal cargo containers fully opened. Existing characters keep
++    // their saved capacities; the legacy personal_capacity column stays at 152.
++    public const ushort InitialBagExpansion=24;
++    public const ushort InitialPersonalCargoCapacity=264;
++    public const ushort InitialExtendedPersonalCargoCapacity=264;
+     public static bool ValidName(string? name)
+     {
+         if(string.IsNullOrEmpty(name))return false;
 diff --git a/src/Serve100.Game/LocalLevel100Capsule.cs b/src/Serve100.Game/LocalLevel100Capsule.cs
 index ca2fdfe..adbfd7b 100644
 --- a/src/Serve100.Game/LocalLevel100Capsule.cs
@@ -352,6 +369,33 @@ index 135fe6f..1876d4d 100644
          };
      }
  
+diff --git a/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntry.cs b/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntry.cs
+index 4a3f5ae..9319231 100644
+--- a/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntry.cs
++++ b/src/Serve100.Infrastructure/Storage/MySqlStateStore.LocalEntry.cs
+@@ -100,9 +100,10 @@
+             var point = opening?.ReturnPoint ?? new LocalTownPoint(38, 1, 450, 234, 5);
+             using var create = LocalCommand(write, """
+                 INSERT INTO local_entry_characters(id,account,storage_slot,name,name_key,job,level,created,revision,
+-                    stats_json,resource_hash,town,area,x,y,direction,state,wire_tail,gameplay_json,bag_expansion,coin)
++                    stats_json,resource_hash,town,area,x,y,direction,state,wire_tail,gameplay_json,bag_expansion,
++                    personal_capacity_100,extended_cargo_capacity,coin)
+                 SELECT @id,@account,@slot,@name,@nameKey,@job,1,@created,0,@stats,@hash,@town,@area,@x,@y,
+-                    @direction,@state,100,@gameplay,0,@coin
++                    @direction,@state,100,@gameplay,@bagExpansion,@personalCapacity,@extendedCapacity,@coin
+                 WHERE EXISTS(SELECT 1 FROM local_entry_accounts WHERE account=@account AND owner=@owner
+                     AND epoch=@epoch AND phase=@phase)
+                 """);
+@@ -121,6 +122,9 @@
+             create.Parameters.AddWithValue("@direction", point.Direction);
+             create.Parameters.AddWithValue("@state", opening is null ? 3 : 0);
+             create.Parameters.AddWithValue("@gameplay", JsonSerializer.SerializeToUtf8Bytes(gameplay));
++            create.Parameters.AddWithValue("@bagExpansion", LocalEntryRules.InitialBagExpansion);
++            create.Parameters.AddWithValue("@personalCapacity", LocalEntryRules.InitialPersonalCargoCapacity);
++            create.Parameters.AddWithValue("@extendedCapacity", LocalEntryRules.InitialExtendedPersonalCargoCapacity);
+             create.Parameters.AddWithValue("@coin", LocalEntryRules.InitialRevivalCoins);
+             AddLocalExpected(create, expected);
+             await RequireLocalWriteAsync(create, token);
 diff --git a/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs b/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs
 index 74d1376..d366075 100644
 --- a/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs
@@ -436,6 +480,183 @@ index 74d1376..d366075 100644
          }
          finally
          {
+diff --git a/tests/Serve100.Tests/CommerceIntegrationTests.cs b/tests/Serve100.Tests/CommerceIntegrationTests.cs
+index 3be9f04..4b7f086 100644
+--- a/tests/Serve100.Tests/CommerceIntegrationTests.cs
++++ b/tests/Serve100.Tests/CommerceIntegrationTests.cs
+@@ -154,7 +154,9 @@
+         using(var change=await store.PrepareGameplayChangeAsync(account,before,account.Selected!,next,default)){change.Commit();account=change.ProposedAccount;}
+         using(var exit=await store.PrepareSaveAsync(account,account with {Selected=null,OwnerGuid=Guid.Empty,Phase=LocalEntryPhase.Exited},true,default))exit.Commit();
+         // Offline synthetic fixture placement; no running owner or player database is modified.
+-        Sql(database,"UPDATE local_entry_characters SET town=38,area=0,revision=revision+1");
++        // Commerce fixtures model a pre-existing character; new characters now
++        // start with the Spring95 expanded bag/cargo defaults.
++        Sql(database,"UPDATE local_entry_characters SET town=38,area=0,revision=revision+1,bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8");
+         await database.ReleaseWriterAsync();
+     }
+     private static GameSession Owner(MySqlStateStore store,bool equipment=false)=>new(8,new LocalCommerceExecutor(store,CommerceTests.FixtureCatalog(equipment:equipment),new Items(),new LocalEntryExecutor(store,new Characters())));
+diff --git a/tests/Serve100.Tests/DungeonDropTests.cs b/tests/Serve100.Tests/DungeonDropTests.cs
+index 560795b..dff7353 100644
+--- a/tests/Serve100.Tests/DungeonDropTests.cs
++++ b/tests/Serve100.Tests/DungeonDropTests.cs
+@@ -264,6 +264,14 @@
+             using(var write=await store.PrepareCreateAsync(account,"DropTest",template,1,default)){write.Commit();account=write.Proposed;}
+             using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.TownReady,Selected=account.Characters.Single()},false,default))
+             {write.Commit();account=write.Proposed;}
++            // Drop fixtures model a pre-existing character; new characters now
++            // start with the Spring95 expanded bag/cargo defaults.
++            await using(var db=await database.Factory.OpenAsync(default))
++            using(var reset=db.CreateCommand())
++            {
++                reset.CommandText="UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8";
++                await reset.ExecuteNonQueryAsync();
++            }
+             var fixture=new Fixture{Database=database,Lease=lease,Store=store,Account=account,Assets=await store.ReadAssetsAsync(account,default),Clock=clock??TimeProvider.System};
+             await fixture.IssueSource(rewards,402);return fixture;
+         }
+diff --git a/tests/Serve100.Tests/EmblemPurchaseTests.cs b/tests/Serve100.Tests/EmblemPurchaseTests.cs
+index effcd7b..d2f807f 100644
+--- a/tests/Serve100.Tests/EmblemPurchaseTests.cs
++++ b/tests/Serve100.Tests/EmblemPurchaseTests.cs
+@@ -75,7 +75,9 @@
+         foreach(ushort expansion in new ushort[]{0,24})
+         {
+             var f=await New("capacity-"+expansion);
+-            if(expansion!=f.Assets.BagExpansion){Sql(f.Path,"UPDATE local_entry_characters SET bag_expansion=24");f.Assets=await f.Store.ReadAssetsAsync(f.Account,default);}
++            // New characters now start at bag_expansion=24; this case still
++            // covers the pre-existing expansion=0 state explicitly.
++            if(expansion!=f.Assets.BagExpansion){Sql(f.Path,$"UPDATE local_entry_characters SET bag_expansion={(int)expansion}");f.Assets=await f.Store.ReadAssetsAsync(f.Account,default);}
+             Check.Equal(expansion,f.Assets.BagExpansion);Check.Equal((ushort)360,LocalItemRules.BagLastSlot(Emblem(),f.Assets));
+             await f.Save(f.Account.Selected!,LocalAssetMutations.PlanChange(f.Account,f.Assets,[],[new(Emblem(),72,new(0,0))],new(Gold:10000)));
+             Check.True(f.Assets.Items.Select(r=>r.Slot).Order().SequenceEqual(Enumerable.Range(289,72).Select(i=>(ushort)i)));Check.Equal(72,f.Assets.Items.Select(r=>r.InstanceId).Distinct().Count());
+diff --git a/tests/Serve100.Tests/InventoryExpansionTests.cs b/tests/Serve100.Tests/InventoryExpansionTests.cs
+index 3692c7f..f379908 100644
+--- a/tests/Serve100.Tests/InventoryExpansionTests.cs
++++ b/tests/Serve100.Tests/InventoryExpansionTests.cs
+@@ -89,6 +89,9 @@
+         using(var write=await store.PrepareCreateAsync(account,"Expansion",new Characters().Get(0)!,1,default)){write.Commit();account=write.Proposed;}
+         var character=account.Characters.Single();
+         using(var write=await store.PrepareSaveAsync(account,account with {Selected=character,Phase=LocalEntryPhase.TownReady},false,default)){write.Commit();account=write.Proposed;}
++        // Expansion-stage tests model a pre-existing character; new characters
++        // now start at bag_expansion=24 (verified in LocalEntry defaults tests).
++        await Sql(factory,"UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8");
+         var before=await store.ReadAssetsAsync(account,default);Check.Equal((ushort)0,before.BagExpansion);
+         using(var write=await store.PrepareGameplayChangeAsync(account,before,account.Selected!,LocalAssetMutations.PlanChange(account,before,[],[],new(Cera:10000)),default))
+         {write.Commit();account=write.ProposedAccount;}
+diff --git a/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalAssets.cs b/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalAssets.cs
+index fdf835c..6f2465a 100644
+--- a/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalAssets.cs
++++ b/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalAssets.cs
+@@ -89,7 +89,7 @@
+             }
+         }
+         using var wallet=db.CreateCommand();wallet.Transaction=transaction;
+-        wallet.CommandText="SELECT gold,coin,personal_capacity_100,(SELECT cargo_capacity FROM local_entry_accounts WHERE account='local'),bag_expansion,(SELECT oculus_guide_bindings_json FROM local_entry_accounts WHERE account='local'),(SELECT treasure_gauge FROM local_entry_accounts WHERE account='local'),(SELECT unique_avatar_gauge FROM local_entry_accounts WHERE account='local') FROM local_entry_characters WHERE id=$id";
++        wallet.CommandText="SELECT gold,coin,personal_capacity_100,(SELECT cargo_capacity FROM local_entry_accounts WHERE account='local'),bag_expansion,COALESCE((SELECT capacity FROM local_character_extended_capacity WHERE character_id=$id),8),(SELECT oculus_guide_bindings_json FROM local_entry_accounts WHERE account='local'),(SELECT treasure_gauge FROM local_entry_accounts WHERE account='local'),(SELECT unique_avatar_gauge FROM local_entry_accounts WHERE account='local') FROM local_entry_characters WHERE id=$id";
+         wallet.Parameters.AddWithValue("$id",selected.Id);using var values=await wallet.ExecuteReaderAsync(token);
+         if(!await values.ReadAsync(token))throw new LocalEntryLeaseException();
+         var receipts=ReadReceiptJson(db,transaction,selected.Id,token);
+@@ -98,9 +98,10 @@
+             Items=items.ToImmutable(),Gold=values.GetInt64(0),Coin=values.GetInt64(1),PersonalCargoCapacity=checked((ushort)values.GetInt32(2)),
+             Receipts=receipts.Values,
+             AccountCargoCapacity=checked((ushort)values.GetInt32(3)),Cera=account.Cera,AccountCargoGold=account.AccountCargoGold,AccountRevision=account.AssetRevision,
+-            BagExpansion=checked((ushort)values.GetInt32(4)),CashPurchases=cashPurchases.ToImmutable(),Exchange=account.Exchange,Premium=account.Premium,
+-            OculusGuideBindings=JsonSerializer.Deserialize<ImmutableArray<LocalOculusGuideBinding>>(values.GetString(5)),
+-            UniqueAvatarGauge=values.GetInt32(7),TreasureGauge=checked((uint)values.GetInt64(6))
++            BagExpansion=checked((ushort)values.GetInt32(4)),ExtendedPersonalCargoCapacity=checked((ushort)values.GetInt32(5)),
++            CashPurchases=cashPurchases.ToImmutable(),Exchange=account.Exchange,Premium=account.Premium,
++            OculusGuideBindings=JsonSerializer.Deserialize<ImmutableArray<LocalOculusGuideBinding>>(values.GetString(6)),
++            UniqueAvatarGauge=values.GetInt32(8),TreasureGauge=checked((uint)values.GetInt64(7))
+         }),receipts.Memo);
+     }
+     public ValueTask<IPreparedLocalAssetsWrite> PrepareAssetsAsync(LocalAccountSnapshot expected,
+@@ -109,7 +110,8 @@
+         if(next.AccountCargoGold!=before.AccountCargoGold||next.Gold!=before.Gold||next.Coin!=before.Coin||next.Cera!=before.Cera||next.Receipts!=before.Receipts||!LocalItemRules.SameCashPurchases(before,next)
+             ||!LocalOculusGuideBindingRules.Same(before,next))
+             throw new InvalidDataException("Inventory move cannot change a wallet or receipt");
+-        if(next.PersonalCargoCapacity!=before.PersonalCargoCapacity || next.AccountCargoCapacity!=before.AccountCargoCapacity || next.BagExpansion!=before.BagExpansion
++        if(next.PersonalCargoCapacity!=before.PersonalCargoCapacity || next.ExtendedPersonalCargoCapacity!=before.ExtendedPersonalCargoCapacity
++            || next.AccountCargoCapacity!=before.AccountCargoCapacity || next.BagExpansion!=before.BagExpansion
+             || !LocalAssetsRules.ConservesMoveQuantities(expected,before,next))throw new InvalidDataException("Inventory move must conserve every frozen asset quantity and container capacity");
+         return PrepareGameplayChangeAsync(expected,before,expected.Selected! with {Weapon=next.Equipped},next,token);
+     }
+@@ -543,9 +545,16 @@
+                 update.Parameters.AddWithValue("$stats",JsonSerializer.Serialize(character.Stats));update.Parameters.AddWithValue("$gameplay",await SerializeGameplayAsync(db,transaction,character.Id,character.Gameplay,token));
+                 update.Parameters.AddWithValue("$gold",materialized.Gold);update.Parameters.AddWithValue("$coin",materialized.Coin);
+                 update.Parameters.AddWithValue("$capacity",materialized.PersonalCargoCapacity);
++                update.Parameters.AddWithValue("$extendedCapacity",materialized.ExtendedPersonalCargoCapacity);
+                 update.Parameters.AddWithValue("$bagExpansion",materialized.BagExpansion);
+                 update.Parameters.AddWithValue("$assetRevision",before.AccountRevision);update.Parameters.AddWithValue("$oldCera",before.Cera);LocalExpected(update,expected);
+                 if(await update.ExecuteNonQueryAsync(token)!=1)throw new LocalEntryLeaseException();
++                using var extended=db.CreateCommand();
++                extended.Transaction=transaction;
++                extended.CommandText="INSERT INTO local_character_extended_capacity(character_id,capacity) VALUES($id,$extendedCapacity) ON CONFLICT(character_id) DO UPDATE SET capacity=excluded.capacity";
++                extended.Parameters.AddWithValue("$id",character.Id);
++                extended.Parameters.AddWithValue("$extendedCapacity",materialized.ExtendedPersonalCargoCapacity);
++                await extended.ExecuteNonQueryAsync(token);
+             }
+             if(mailRecipient is not null)
+                 await SavePlayerMailRecipient(db,transaction,expected,playerMail!.Recipient.Revision,mailRecipient,token);
+diff --git a/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalEntry.cs b/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalEntry.cs
+index 2d7beba..f143339 100644
+--- a/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalEntry.cs
++++ b/tests/Serve100.Tests/LegacySqlite/SqliteStateStore.LocalEntry.cs
+@@ -11,12 +11,23 @@
+     {
+         using var db=await OpenLocal(token);
+         await SqliteSchemaMigrations.InitializeAsync(db, NextSchemaModule.LocalEntry, token);
++        // The legacy SQLite store predates the MySQL extended personal cargo
++        // capacity. Keep the test store able to persist the Spring95 new-character
++        // default (and later capacity changes) in a companion table so the
++        // published SQLite migration catalog stays byte-identical and revalidates.
++        await EnsureExtendedCargoCapacityAsync(db,token);
+         // Select WAL only after recognizing/upgrading the database. Keep FULL
+         // synchronous commits; separate receipt pages then avoid rewriting and
+         // syncing the whole history for each small character/receipt mutation.
+         using var journal=db.CreateCommand();journal.CommandText="PRAGMA journal_mode=WAL";
+         if(!string.Equals(await journal.ExecuteScalarAsync(token) as string,"wal",StringComparison.OrdinalIgnoreCase))
+             throw new InvalidDataException("Local gameplay storage requires WAL journal mode");
++    }
++    private static async Task EnsureExtendedCargoCapacityAsync(SqliteConnection db,CancellationToken token)
++    {
++        using var create=db.CreateCommand();
++        create.CommandText="CREATE TABLE IF NOT EXISTS local_character_extended_capacity(character_id INTEGER PRIMARY KEY REFERENCES local_entry_characters(id) ON DELETE CASCADE, capacity INTEGER NOT NULL CHECK(capacity BETWEEN 8 AND 264))";
++        await create.ExecuteNonQueryAsync(token);
+     }
+     public async Task<LocalAccountSnapshot> ReadLocalEntryAsync(Guid owner,long epoch,CancellationToken token)
+     {
+@@ -77,8 +88,9 @@
+             // openings retain their outdoor return point until completion.
+             command.CommandText="""
+                 INSERT INTO local_entry_characters(account,storage_slot,name,name_key,job,level,created,revision,
+-                    stats_json,resource_hash,town,area,x,y,direction,state,wire_tail,gameplay_json,bag_expansion,coin)
+-                SELECT 'local',$slot,$name,$nameKey,$job,1,$created,0,$stats,$hash,$town,$area,$x,$y,$direction,$state,100,$gameplay,0,$coin
++                    stats_json,resource_hash,town,area,x,y,direction,state,wire_tail,gameplay_json,bag_expansion,
++                    personal_capacity_100,coin)
++                SELECT 'local',$slot,$name,$nameKey,$job,1,$created,0,$stats,$hash,$town,$area,$x,$y,$direction,$state,100,$gameplay,$bagExpansion,$personalCapacity,$coin
+                 WHERE EXISTS(SELECT 1 FROM local_entry_accounts WHERE account='local' AND owner=$owner AND epoch=$epoch AND phase=$phase);
+                 """;
+             command.Parameters.AddWithValue("$slot",slot);command.Parameters.AddWithValue("$name",name);command.Parameters.AddWithValue("$nameKey",key);
+@@ -90,9 +102,19 @@
+             command.Parameters.AddWithValue("$x",point.X);command.Parameters.AddWithValue("$y",point.Y);
+             command.Parameters.AddWithValue("$direction",point.Direction);command.Parameters.AddWithValue("$state",opening is null?3:0);
+             command.Parameters.AddWithValue("$gameplay",JsonSerializer.Serialize(template.Gameplay));
++            command.Parameters.AddWithValue("$bagExpansion",LocalEntryRules.InitialBagExpansion);
++            command.Parameters.AddWithValue("$personalCapacity",LocalEntryRules.InitialPersonalCargoCapacity);
+             command.Parameters.AddWithValue("$coin",LocalEntryRules.InitialRevivalCoins);
+             LocalExpected(command,expected);
+             if(await command.ExecuteNonQueryAsync(token)!=1)throw new LocalEntryLeaseException();
++            using(var extended=db.CreateCommand())
++            {
++                extended.Transaction=transaction;
++                extended.CommandText="INSERT INTO local_character_extended_capacity(character_id,capacity) SELECT id,$capacity FROM local_entry_characters WHERE account='local' AND name_key=$nameKey";
++                extended.Parameters.AddWithValue("$capacity",LocalEntryRules.InitialExtendedPersonalCargoCapacity);
++                extended.Parameters.AddWithValue("$nameKey",key);
++                if(await extended.ExecuteNonQueryAsync(token)!=1)throw new LocalEntryLeaseException();
++            }
+             var proposed=await ReadLocalSnapshot(db,transaction,token);
+             if(!SameSharedAccount(expected,proposed))throw new InvalidDataException("Character creation cannot change shared account facts");
+             token.ThrowIfCancellationRequested();
 diff --git a/tests/Serve100.Tests/Level100CapsuleResourceTests.cs b/tests/Serve100.Tests/Level100CapsuleResourceTests.cs
 index 0072264..7ccade3 100644
 --- a/tests/Serve100.Tests/Level100CapsuleResourceTests.cs
@@ -595,6 +816,178 @@ index 642f182..8414150 100644
      private static async Task Rejections()
      {
          var f=await Fixture.Create();string original=f.F.Facts();var assets=f.F.Assets;
+diff --git a/tests/Serve100.Tests/MySqlLocalEntryTests.cs b/tests/Serve100.Tests/MySqlLocalEntryTests.cs
+index e92b2af..f25ea3c 100644
+--- a/tests/Serve100.Tests/MySqlLocalEntryTests.cs
++++ b/tests/Serve100.Tests/MySqlLocalEntryTests.cs
+@@ -27,6 +27,39 @@
+         yield return ("MySQL rename completes a saved entitlement, reserves its old name and keeps opaque gameplay facts", Rename);
+         yield return ("MySQL cloud accounts isolate rosters wallets cargo assets and owner fences", CloudAccounts);
+         yield return ("MySQL cloud account schema V2 upgrades the published V1 tables and preserves local data", CloudSchemaMigration);
++        yield return ("MySQL new character creation opens bag and both personal cargo containers and keeps them on reload", NewCharacterCapacities);
++    }
++
++    private static async Task NewCharacterCapacities()
++    {
++        await using var fixture=await MySqlTestDatabase.CreateAsync();
++        await using var lease=await Activate(fixture);
++        var store=new MySqlStateStore(lease);
++        await store.InitializeLocalEntryAsync(default);
++        var list=await Roster(store,Guid.NewGuid());
++        var template=new LocalEntryTests.SyntheticTemplates().Get(0)!;
++        list=Commit(await store.PrepareCreateAsync(list,"容量验证",template,100,default));
++        var selected=Commit(await store.PrepareSaveAsync(list,list with {Phase=LocalEntryPhase.TownReady,Selected=list.Characters.Single()},false,default));
++        var assets=await store.ReadAssetsAsync(selected,default);
++        Check.Equal(LocalEntryRules.InitialBagExpansion,assets.BagExpansion);
++        Check.Equal(LocalEntryRules.InitialPersonalCargoCapacity,assets.PersonalCargoCapacity);
++        Check.Equal(LocalEntryRules.InitialExtendedPersonalCargoCapacity,assets.ExtendedPersonalCargoCapacity);
++        Check.Equal((ushort)24,assets.BagExpansion);
++        Check.Equal((ushort)264,assets.PersonalCargoCapacity);
++        Check.Equal((ushort)264,assets.ExtendedPersonalCargoCapacity);
++        await using(var db=await fixture.Factory.OpenAsync(default))
++        using(var query=db.CreateCommand())
++        {
++            query.CommandText="SELECT bag_expansion,personal_capacity,personal_capacity_100,extended_cargo_capacity FROM local_entry_characters WHERE id=@id";
++            query.Parameters.AddWithValue("@id",selected.Selected!.Id);
++            using var rows=await query.ExecuteReaderAsync();Check.True(await rows.ReadAsync());
++            Check.True(rows.GetInt64(0)==24L);Check.True(rows.GetInt64(1)==152L);
++            Check.True(rows.GetInt64(2)==264L);Check.True(rows.GetInt64(3)==264L);
++        }
++        var reloaded=await store.ReadAssetsAsync(selected,default);
++        Check.Equal((ushort)24,reloaded.BagExpansion);
++        Check.Equal((ushort)264,reloaded.PersonalCargoCapacity);
++        Check.Equal((ushort)264,reloaded.ExtendedPersonalCargoCapacity);
+     }
+ 
+     internal static async Task<MySqlWriteLease> Activate(MySqlTestDatabase fixture, ushort highWater = 0)
+diff --git a/tests/Serve100.Tests/PlayerMailTests.cs b/tests/Serve100.Tests/PlayerMailTests.cs
+index 1eb0348..b5e49e4 100644
+--- a/tests/Serve100.Tests/PlayerMailTests.cs
++++ b/tests/Serve100.Tests/PlayerMailTests.cs
+@@ -85,6 +85,14 @@
+             using(var write=await store.PrepareCreateAsync(account,index==0?"MailSender":"MailReceiver",
+                 new(0,new(ImmutableDictionary<string,long>.Empty.Add("inventory_limit",10000)),new string('A',64)),1,default)){write.Commit();account=write.Proposed;}
+         using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.TownReady,Selected=account.Characters[0]},false,default)){write.Commit();account=write.Proposed;}
++        // Mail fixtures model an existing character; new characters now start
++        // with bag_expansion=24 and both personal cargo containers at 264.
++        await using(var db=await lease.Factory.OpenAsync(default))
++        using(var update=db.CreateCommand())
++        {
++            update.CommandText="UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8";
++            await update.ExecuteNonQueryAsync();
++        }
+         var assets=await store.ReadAssetsAsync(account,default);
+         using(var write=await store.PrepareGameplayChangeAsync(account,assets,account.Selected! with {Level=5},
+             LocalAssetsRules.PlanChange(account,assets,[],[new(Stack,10,new(0,0)),new(Weapon,1,new(77,45))],new(Gold:1000000)),default))
+diff --git a/tests/Serve100.Tests/PotionTests.cs b/tests/Serve100.Tests/PotionTests.cs
+index f7b9b11..e33e678 100644
+--- a/tests/Serve100.Tests/PotionTests.cs
++++ b/tests/Serve100.Tests/PotionTests.cs
+@@ -310,6 +310,8 @@
+         {
+             try
+             {
++                // Potion and quick-slot cases pin legacy bag/cargo capacities.
++                await f.LegacyCapacitiesAsync();
+                 var c=f.Account.Selected!;
+                 await f.Save(c with {Stats=c.Stats with {Values=c.Stats.Values.SetItem("hp_max",10000).SetItem("mp_max",8000)},
+                     Gameplay=c.Gameplay with {Progression=c.Gameplay.Progression with {Hp=1000,Mp=500}}});
+diff --git a/tests/Serve100.Tests/QuestCinematicTests.cs b/tests/Serve100.Tests/QuestCinematicTests.cs
+index c010b43..2403fd1 100644
+--- a/tests/Serve100.Tests/QuestCinematicTests.cs
++++ b/tests/Serve100.Tests/QuestCinematicTests.cs
+@@ -20,6 +20,7 @@
+     public static IEnumerable<(string,Func<Task>)> Cases()
+     {
+         yield return("Quest cinematic3158 exact objective and independent native six-byte callback boundaries",ResourcesAndWire);
++        yield return("New character creation opens bag and both personal cargo containers and keeps them after progression and reload",NewCharacterCapacities);
+     }
+ 
+     internal static IEnumerable<(string,Func<Task>)> MySqlCases()
+@@ -72,6 +73,44 @@
+     private static ILocalQuestCatalog Catalog=>new LocalGameplayRulesTests.QuestCatalog(Prerequisite,Cinematic,Next);
+     private static LocalQuestTriggerCommand Finished()=>new(3158,0,0);
+ 
++    private static async Task NewCharacterCapacities()
++    {
++        await using var f=await Fixture.Create("new-character-capacities");
++        var created=f.Assets;
++        Check.Equal((ushort)LocalEntryRules.InitialBagExpansion,created.BagExpansion);
++        Check.Equal((ushort)LocalEntryRules.InitialPersonalCargoCapacity,created.PersonalCargoCapacity);
++        Check.Equal((ushort)LocalEntryRules.InitialExtendedPersonalCargoCapacity,created.ExtendedPersonalCargoCapacity);
++        Check.Equal((ushort)24,created.BagExpansion);
++        Check.Equal((ushort)264,created.PersonalCargoCapacity);
++        Check.Equal((ushort)264,created.ExtendedPersonalCargoCapacity);
++        async Task Layout(string why)
++        {
++            using var db=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=f.File,Pooling=false}.ToString());db.Open();
++            using var query=db.CreateCommand();
++            query.CommandText="SELECT c.bag_expansion,c.personal_capacity_100,e.capacity FROM local_entry_characters c JOIN local_character_extended_capacity e ON e.character_id=c.id";
++            using var rows=query.ExecuteReader();Check.True(rows.Read(),why);
++            Check.True(rows.GetInt64(0)==24L,why);Check.True(rows.GetInt64(1)==264L,why);Check.True(rows.GetInt64(2)==264L,why);
++        }
++        await Layout("new character row must store all three defaults");
++        // Simulate gaining SP/level and saving gameplay, then reload the roster
++        // with a fresh owner: capacities must remain the new-character defaults.
++        var c=f.Account.Selected!;
++        ushort spBefore=c.Gameplay.Progression.Sp;
++        await f.Save(c with {Level=23,Gameplay=c.Gameplay with
++            {Progression=c.Gameplay.Progression with {Sp=checked((ushort)(c.Gameplay.Progression.Sp+10))}}});
++        Check.Equal((ushort)24,f.Assets.BagExpansion);
++        Check.Equal((ushort)264,f.Assets.PersonalCargoCapacity);
++        Check.Equal((ushort)264,f.Assets.ExtendedPersonalCargoCapacity);
++        await f.Reconnect(Guid.NewGuid());
++        var reloaded=await f.AssetsStore.ReadAssetsAsync(f.Account,default);
++        Check.Equal((ushort)24,reloaded.BagExpansion);
++        Check.Equal((ushort)264,reloaded.PersonalCargoCapacity);
++        Check.Equal((ushort)264,reloaded.ExtendedPersonalCargoCapacity);
++        Check.Equal((byte)23,f.Account.Selected!.Level);
++        Check.Equal((ushort)(spBefore+10),f.Account.Selected.Gameplay.Progression.Sp);
++        await Layout("capacity defaults must persist across gameplay save and reconnect");
++    }
++
+     private static Task ResourcesAndWire()
+     {
+         var q=Cinematic;Check.Equal(LocalQuestKind.Cinematic,q.Kind);Check.Equal(-1,q.Subtype);
+@@ -338,6 +377,23 @@
+             using var write=await EntryStore.PrepareSaveAsync(Account,Account with {Selected=character,Characters=[character]},false,default);
+             write.Commit();Account=write.Proposed;Assets=await AssetsStore.ReadAssetsAsync(Account,default);
+         }
++        // Feature fixtures written before Spring95 assume a character with no
++        // bag expansion and the legacy 152/8 personal cargo capacities. Seed
++        // those explicitly without changing the production new-character default.
++        public async Task LegacyCapacitiesAsync()
++        {
++            if(EntryStore is MySqlStateStore)
++                await ExecuteMySqlAsync("UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8");
++            else
++            {
++                using var db=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=File,Pooling=false}.ToString());db.Open();
++                using var update=db.CreateCommand();
++                update.CommandText="UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152; UPDATE local_character_extended_capacity SET capacity=8";
++                await update.ExecuteNonQueryAsync();
++            }
++            Account=await EntryStore.ReadLocalEntryAsync(Account.OwnerGuid,Account.Epoch,default);
++            Assets=await AssetsStore.ReadAssetsAsync(Account,default);
++        }
+         public async Task Reconnect(Guid owner)
+         {
+             await EntryStore.ReleaseOwnerAsync(Account.OwnerGuid,default);
+@@ -425,6 +481,14 @@
+                 fixture._database = target;
+                 fixture._lease = lease;
+                 fixture._ownsDatabase = ownsDatabase;
++                // The MySQL full-suite feature fixtures model an existing
++                // character (the upgrade/overflow tests below depend on its
++                // pre-Spring95 capacities). New-character defaults are verified
++                // separately by MySqlLocalEntryTests.NewCharacterDefaults.
++                await fixture.ExecuteMySqlAsync(
++                    "UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8");
++                fixture.Account=await fixture.EntryStore.ReadLocalEntryAsync(fixture.Account.OwnerGuid,fixture.Account.Epoch,default);
++                fixture.Assets=await fixture.AssetsStore.ReadAssetsAsync(fixture.Account,default);
+                 return fixture;
+             }
+             catch
 diff --git a/tests/Serve100.Tests/QuestTicketResourceTests.cs b/tests/Serve100.Tests/QuestTicketResourceTests.cs
 index 674f23a..1eff7cb 100644
 --- a/tests/Serve100.Tests/QuestTicketResourceTests.cs
@@ -834,3 +1227,36 @@ index 3650eba..2a8880c 100644
      private sealed class SkillCatalog : ILocalSkillCatalog    {
          public bool SupportsBranch(byte job,byte grow)=>job==0&&grow==1;
          public ImmutableArray<LocalLearnedSkill> Initial(byte job)=>[];
+diff --git a/tests/Serve100.Tests/RewardCarryingTests.cs b/tests/Serve100.Tests/RewardCarryingTests.cs
+index e96430e..f38b9ff 100644
+--- a/tests/Serve100.Tests/RewardCarryingTests.cs
++++ b/tests/Serve100.Tests/RewardCarryingTests.cs
+@@ -55,6 +55,15 @@
+         using(var write=await store.PrepareCreateAsync(account,"RewardCarry",template,1,default)){write.Commit();account=write.Proposed;}
+         using(var write=await store.PrepareSaveAsync(account,account with {Phase=LocalEntryPhase.TownReady,Selected=account.Characters.Single()},false,default))
+         {write.Commit();account=write.Proposed;}
++        // This case pins the carry limit to the legacy inventory_limit baseline;
++        // model a pre-existing character so the Spring95 bag default does not
++        // add its 30000 expansion weight.
++        await using(var db=await database.Factory.OpenAsync(default))
++        using(var reset=db.CreateCommand())
++        {
++            reset.CommandText="UPDATE local_entry_characters SET bag_expansion=0,personal_capacity_100=152,extended_cargo_capacity=8";
++            await reset.ExecuteNonQueryAsync();
++        }
+         var assets=await store.ReadAssetsAsync(account,default);
+         Check.Equal((ushort)0,assets.BagExpansion);Check.Equal(10L,assets.CarryLimits!.MaximumWeight);
+         var item=new LocalItemTemplate(123,LocalItemKind.Stackable,65,120,ushort.MaxValue,999,0,1,ushort.MaxValue,new string('A',64));
+diff --git a/tests/Serve100.Tests/WatcherLifecycleTests.cs b/tests/Serve100.Tests/WatcherLifecycleTests.cs
+index 6d7ea9c..7eabd58 100644
+--- a/tests/Serve100.Tests/WatcherLifecycleTests.cs
++++ b/tests/Serve100.Tests/WatcherLifecycleTests.cs
+@@ -95,6 +95,8 @@
+         public static async Task<Harness> Create(bool mysql=false,Guid? owner=null,bool endGuide=false,int gauge=300000)
+         {
+             var fixture=mysql?await QuestCinematicTests.Fixture.CreateMySql(owner:owner):await QuestCinematicTests.Fixture.Create("WATCHER-LIFECYCLE",owner:owner);
++            // Watcher full-bag refusal cases pin the legacy 32-slot ordinary bag.
++            await fixture.LegacyCapacitiesAsync();
+             var h=new Harness(fixture);var c=h.Account.Selected!;
+             // Only this qualified character boundary is seeded. Every run, actor,
+             // charge, loaded scene and later clear must be produced by commands.
