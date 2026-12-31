@@ -1,0 +1,836 @@
+diff --git a/src/Serve100.Game/Client110AvatarAutoPickupRules.cs b/src/Serve100.Game/Client110AvatarAutoPickupRules.cs
+index 7e776ad..ca8f8b4 100644
+--- a/src/Serve100.Game/Client110AvatarAutoPickupRules.cs
++++ b/src/Serve100.Game/Client110AvatarAutoPickupRules.cs
+@@ -9,7 +9,7 @@
+     /// <summary>未满足 8 件稀有/神器装扮条件，保持原生手动拾取。</summary>
+     None = 0,
+ 
+-    /// <summary>穿戴 8 件稀有及以上装扮（稀有+神器合计 8 件，且神器不足 8 件）：基础自动拾物（延迟较慢，不含切房兜底）。</summary>
++    /// <summary>穿戴 8 件稀有及以上装扮（稀有+神器合计 8 件，且神器不足 8 件）：与神器同档的极速自动拾物（450ms 延迟 + 切房兜底）。</summary>
+     Rare = 1,
+ 
+     /// <summary>穿戴 8 件神器装扮（grade == 4）：全房极速自动拾物 + 切房前兜底扫光。</summary>
+@@ -45,10 +45,13 @@
+         SweepOnRoomMove: false,
+         ChainOnManualPickup: false);
+ 
++    // Spring95 需求：8件稀有及以上（含稀有克隆8件套）与神器档“体验同档”，
++    // 仅保留高级装扮的属性优势。稀有档保留自己的Tier标签，但速度/切房兜底
++    // 与神器档完全一致；高级装扮仍只提升属性。
+     public static readonly Client110AvatarAutoPickupPolicy RarePolicy = new(
+         Client110AvatarAutoPickupTier.Rare,
+-        TimeSpan.FromMilliseconds(1200),
+-        SweepOnRoomMove: false,
++        TimeSpan.FromMilliseconds(450),
++        SweepOnRoomMove: true,
+         ChainOnManualPickup: true);
+ 
+     public static readonly Client110AvatarAutoPickupPolicy ArtifactPolicy = new(
+@@ -66,7 +69,7 @@
+ 
+     /// <summary>
+     /// 按角色当前穿戴的 8 部位核心装扮实时评估自动拾物档位。
+-    /// 8 件神器 -> 神器档；稀有+神器合计 8 件 -> 稀有档；其余 -> 未激活。
++    /// 8 件神器 -> 神器档；稀有+神器合计 8 件 -> 稀有档（与神器档同策略）；其余 -> 未激活。
+     /// </summary>
+     public static Client110AvatarAutoPickupPolicy Evaluate(LocalCharacter? character, Func<uint, byte>? gradeLookup)
+     {
+diff --git a/src/Serve100.Game/LocalLevel100Capsule.cs b/src/Serve100.Game/LocalLevel100Capsule.cs
+index ca2fdfe..adbfd7b 100644
+--- a/src/Serve100.Game/LocalLevel100Capsule.cs
++++ b/src/Serve100.Game/LocalLevel100Capsule.cs
+@@ -23,6 +23,11 @@
+ public static class LocalLevel100CapsuleRules
+ {
+     public const uint TemplateId=490016725;
++    // Spring95 启程胶囊（直达85级）：独立模板、固定1-84级可用并在village与seria room放行。
++    public const uint Spring95StartTemplateId=990009121;
++    public const byte Spring95StartMinimumLevel=1;
++    public const byte Spring95StartMaximumLevel=84;
++    public const byte Spring95StartTargetLevel=85;
+     public const uint NativeAction=193;
+     public static LocalCharacter Use(LocalCharacter character,ILocalProgressionCatalog progression,ILocalSkillCatalog skills,CancellationToken token=default)
+         =>Use(character,100,0,progression,skills,token);
+@@ -185,7 +190,18 @@
+         if(townScene is not {IsClient110Scene:true})
+         {
+             bool room=towns.IsRoom(character.Town,character.Area);
+-            if(!room||capsule.UsablePlaces.IsDefault||!capsule.UsablePlaces.SequenceEqual(new[]{"seria room"})
++            bool spring95=capsule.Template.TemplateId==LocalLevel100CapsuleRules.Spring95StartTemplateId;
++            if(spring95)
++            {
++                // Only this one exact start capsule may be used in both the
++                // ordinary village and Seria's room. Every existing capsule
++                // keeps the room-only restriction below unchanged.
++                if(capsule.UsablePlaces.IsDefault
++                    ||!capsule.UsablePlaces.SequenceEqual(new[]{"village","seria room"})
++                    ||!towns.AllowsPosition(character,LocalTownRules.Point(character)))
++                    throw new InvalidDataException("Spring95 start capsule requires a verified village or Seria room position");
++            }
++            else if(!room||capsule.UsablePlaces.IsDefault||!capsule.UsablePlaces.SequenceEqual(new[]{"seria room"})
+                 ||!towns.AllowsPosition(character,LocalTownRules.Point(character)))
+                 throw new InvalidDataException("Level100 capsule cannot be used in this town scene");
+         }
+diff --git a/src/Serve100.Game/LocalQuestTicketDefinitions.cs b/src/Serve100.Game/LocalQuestTicketDefinitions.cs
+index daf6cdc..6a2b9df 100644
+--- a/src/Serve100.Game/LocalQuestTicketDefinitions.cs
++++ b/src/Serve100.Game/LocalQuestTicketDefinitions.cs
+@@ -2,7 +2,7 @@
+ 
+ namespace Serve100.Game;
+ 
+-public enum LocalQuestTicketKind { FirstAwakening,SecondAwakening,ThirdAwakening,AnyQuest,Quest,Achievement,All,Assist,Epic,Side,Gm,LevelUp }
++public enum LocalQuestTicketKind { FirstAwakening,SecondAwakening,ThirdAwakening,AnyQuest,Quest,Achievement,All,Assist,Epic,Side,Gm,LevelUp,Pre85Archive }
+ 
+ // Acquisition and use keep separate level contracts: native ticket resources can
+ // declare minimum0, while an intact ordinary inventory template starts at1.
+@@ -17,6 +17,10 @@
+     public ImmutableArray<LocalQuestItemRequirement> PurchaseMaterials {get;init;}=[];
+     public string? UnsupportedReason {get;init;}
+     public bool VerifiedPerfectAll110 {get;init;}
++    // The Spring95 84-level archive card is the only ticket with the dedicated
++    // pre-85 one-time scope. It shares native action101 so the client needs no
++    // additional request protocol; the exact resource identity is pinned here.
++    public bool VerifiedPre85Archive {get;init;}
+ }
+ 
+ // Completing a quest with a ticket does not require its ordinary combat/event
+diff --git a/src/Serve100.Game/LocalQuestTickets.Rules.cs b/src/Serve100.Game/LocalQuestTickets.Rules.cs
+index 5f93859..38809e9 100644
+--- a/src/Serve100.Game/LocalQuestTickets.Rules.cs
++++ b/src/Serve100.Game/LocalQuestTickets.Rules.cs
+@@ -12,6 +12,31 @@
+ /// material debits, experience and ordinary item rewards are deliberately absent.</summary>
+ public static class LocalQuestTicketRules
+ {
++    // Spring95 84级任务清理卷卡：只有精确模板990009120、原生动作101、最低等级85
++    // 这一份资源可以进入Pre85Archive范围。普通All券仍走各自的既有契约。
++    public const uint Pre85ArchiveTemplateId=990009120;
++    public const byte Pre85ArchiveMinimumLevel=85;
++    public const byte Pre85ArchiveUpperExclusiveLevel=85;
++
++    // 85前旧任务收口不得命中的保留目标：新的启程，以及现有团本/特殊频道入场任务。
++    // 这些入场任务当前最低等级已≥85，显式保护用于防止未来数据下调后被误清。
++    public static readonly ImmutableHashSet<ushort> Pre85ArchiveProtectedQuests=
++        ImmutableHashSet.Create<ushort>(29750,12829,2903,8672,8935,12312,12422,12361,12392,12380,8751,12167);
++
++    // 110CN当前数据里一觉/二觉任务链（level50/75）的grade是[achievement]。
++    // “保留成就”与“功能性效果真实生效”冲突时，按任务元数据识别功能性旧任务：
++    // 只有带觉醒链/技能/TP/装备栏位效果的achievement才随旧任务清理；普通成就保留。
++    private static bool Pre85ArchiveFunctional(LocalQuestTicketQuestDefinition q)
++        =>q.AdvancementChain is 2 or 3||q.AwakeningAward is not null||q.EquipmentSlotQuest
++            ||q.RewardType=="slot expansion"||q.TpAward!=0||!q.SkillEffects.IsEmpty;
++
++    private static bool Pre85ArchiveInScope(LocalQuestTicketQuestDefinition q)
++        =>q.MinimumLevel<Pre85ArchiveUpperExclusiveLevel
++            &&!Pre85ArchiveProtectedQuests.Contains(q.Id)
++            &&q.UnsupportedReason is null&&q.ProhibitedFlags.IsEmpty
++            &&(q.Grade is "" or "normal" or "epic" or "side" or "sub" or "common unique" or "realization" or "system" or "episode"
++                ||q.Grade=="achievement"&&Pre85ArchiveFunctional(q));
++
+     // Native action130 checks the active/manual lists before sending507. Slot
+     // qualification quests have a supported ticket path even when their ordinary
+     // combat/material objective is unsupported. Project only eligible metadata;
+@@ -135,6 +160,11 @@
+         if(ticket.Kind==LocalQuestTicketKind.All&&(ticket.TemplateId==490017395
+             ||ticket.TemplateId==10319239&&!ticket.VerifiedPerfectAll110))
+             throw new InvalidDataException("This all-quest ticket has no proven exact target scope in the matched resources");
++        bool pre85Shape=ticket.Kind==LocalQuestTicketKind.Pre85Archive&&ticket.VerifiedPre85Archive
++            &&ticket.TemplateId==Pre85ArchiveTemplateId&&ticket.NativeAction==101
++            &&ticket.MinimumLevel==Pre85ArchiveMinimumLevel&&ticket.MaximumLevel>=Pre85ArchiveMinimumLevel;
++        if((ticket.Kind==LocalQuestTicketKind.Pre85Archive||ticket.TemplateId==Pre85ArchiveTemplateId)&&!pre85Shape)
++            throw new InvalidDataException("This pre-85 archive ticket has no proven exact target scope in the matched resources");
+         if(ticket.Kind==LocalQuestTicketKind.AnyQuest&&(ticket.Arguments.IsEmpty
+             ||ticket.Arguments.Any(id=>id is 0 or >=30000)||ticket.Arguments.Distinct().Count()!=ticket.Arguments.Length))
+             throw new InvalidDataException("Explicit quest ticket targets are invalid");
+@@ -162,6 +192,7 @@
+             LocalQuestTicketKind.Quest or LocalQuestTicketKind.LevelUp=>q.Grade=="side",
+             LocalQuestTicketKind.Achievement or LocalQuestTicketKind.Side=>q.Grade is "side" or "achievement",
+             LocalQuestTicketKind.All=>q.Grade is "" or "normal" or "epic" or "side" or "achievement" or "common unique",
++            LocalQuestTicketKind.Pre85Archive=>Pre85ArchiveInScope(q),
+             LocalQuestTicketKind.Epic=>q.Grade=="epic"&&q.MinimumLevel<=epicCap,
+             LocalQuestTicketKind.Gm=>q.Grade=="epic"&&q.MinimumLevel<=90,
+             _=>false
+@@ -170,14 +201,22 @@
+         var scoped=ticket.Kind==LocalQuestTicketKind.AnyQuest
+             ?explicitIds.Select(id=>catalog.GetValueOrDefault(id)).OfType<LocalQuestTicketQuestDefinition>():definitions.Where(Scope);
+         // 同级先处理二觉身份才能领取的卷轴任务，再结算三觉奖励。否则 6423 会抢在 12313 前改变觉醒阶段。
++        bool pre85Archive=ticket.Kind==LocalQuestTicketKind.Pre85Archive;
++        // Pre85Archive clears advancement item steps before the terminal award at
++        // the same level; an item step evaluated after the stage advanced could no
++        // longer match its preceding stage and would be left behind.
+         var candidates=scoped.OrderBy(q=>q.MinimumLevel)
+             .ThenBy(q=>ticket.VerifiedPerfectAll110&&q.AwakeningAward?.Stage==3)
++            .ThenBy(q=>pre85Archive&&q.AwakeningAward is not null)
+             .ThenBy(q=>q.Id).ToArray();
+         var selectedIds=candidates.Select(q=>q.Id).ToHashSet();
+         var children=new Queue<ushort>(candidates.SelectMany(q=>q.Children));
+         while(children.TryDequeue(out ushort childId))
+         {
+             token.ThrowIfCancellationRequested();
++            // Pre85Archive only follows children inside its old one-time scope;
++            // an 85+ or protected child must never be treated as part of the sweep.
++            if(pre85Archive&&(!catalog.TryGetValue(childId,out var pre85Child)||!Pre85ArchiveInScope(pre85Child)))continue;
+             if(selectedIds.Add(childId)&&catalog.TryGetValue(childId,out var child))
+                 foreach(ushort id in child.Children)children.Enqueue(id);
+         }
+@@ -186,7 +225,9 @@
+             // The verified perfect 110CN all-quest ticket is proven by its pinned
+             // resource hash; it clears the whole ordinary mainline in one use, so a
+             // later chapter must not stay blocked behind an unrelated earlier quest.
+-            or LocalQuestTicketKind.All;
++            // The pre-85 archive card likewise sweeps its own old-task scope without
++            // requiring outside 85+ or retained-category prerequisites.
++            or LocalQuestTicketKind.All or LocalQuestTicketKind.Pre85Archive;
+         var current=character;var completed=new List<ushort>();long gold=0;
+         var titles=new Dictionary<uint,uint>();
+ 
+@@ -197,13 +238,18 @@
+             // prerequisite that this same ticket will also clear is satisfied by
+             // that sweep. Rejecting it only because it is still pending would make
+             // every chained chapter unreachable and leave almost nothing cleared.
+-            if(ticket.Kind==LocalQuestTicketKind.All&&selectedIds.Contains(id))return true;
++            if((ticket.Kind is LocalQuestTicketKind.All or LocalQuestTicketKind.Pre85Archive)&&selectedIds.Contains(id))return true;
+             if(!ignoresExternalPrerequisites||selectedIds.Contains(id)||!catalog.TryGetValue(id,out var previous)
+                 ||previous.UnsupportedReason is not null||!previous.ProhibitedFlags.IsEmpty
+                 ||previous.AdvancementChain!=0||previous.AwakeningAward is not null)return false;
+             // A ticket substitutes for an outside ordinary prerequisite; it
+             // never adds that outside quest's completed flag or rewards.
+-            return c.Level>=previous.MinimumLevel&&c.Level<=previous.MaximumLevel&&(previous.Job<0||previous.Job==c.Job)
++            // Pre85Archive runs at level85+ for old quests whose native maximum
++            // can be as low as 30; an outside old prerequisite is judged by its
++            // minimum/qualification metadata instead of the obsolete maximum.
++            return c.Level>=previous.MinimumLevel
++                &&(ticket.Kind==LocalQuestTicketKind.Pre85Archive||c.Level<=previous.MaximumLevel)
++                &&(previous.Job<0||previous.Job==c.Job)
+                 &&(previous.Grow<0||previous.Grow==(c.Gameplay.Progression.GrowType&15))
+                 &&(previous.GrowNumber<0||previous.GrowNumber==c.Gameplay.Progression.GrowType>>4)
+                 &&(previous.Targets.IsEmpty||previous.Targets.Any(t=>t.Matches(c)))&&!previous.NonTargets.Any(t=>t.Matches(c))
+@@ -213,7 +259,14 @@
+ 
+         string? Qualification(LocalCharacter c,LocalQuestTicketQuestDefinition q,bool nested=false)
+         {
+-            if(c.Level<q.MinimumLevel||q.MinimumLevel>scopeLevelCap||c.Level>q.MaximumLevel||q.Job>=0&&q.Job!=c.Job
++            if(ticket.Kind==LocalQuestTicketKind.Pre85Archive&&!Pre85ArchiveInScope(q))
++                return "Pre85 archive target is outside the old one-time quest scope";
++            if(c.Level<q.MinimumLevel||q.MinimumLevel>scopeLevelCap
++                // The archive card deliberately runs at 85+ while most old
++                // one-time quests declare a much lower maximum. For this exact
++                // kind the pre-85 minimum and scope remain the level gate.
++                ||ticket.Kind!=LocalQuestTicketKind.Pre85Archive&&c.Level>q.MaximumLevel
++                ||q.Job>=0&&q.Job!=c.Job
+                 ||q.Grow>=0&&q.Grow!=(c.Gameplay.Progression.GrowType&15)
+                 ||q.AdvancementChain==0&&q.AwakeningAward is null&&q.GrowNumber>=0&&q.GrowNumber!=c.Gameplay.Progression.GrowType>>4
+                 ||!q.Targets.IsEmpty&&!q.Targets.Any(t=>t.Matches(c))||q.NonTargets.Any(t=>t.Matches(c)))
+@@ -261,6 +314,10 @@
+             foreach(ushort id in q.Children)
+             {
+                 if(next.Gameplay.Quests.Cleared.GetValueOrDefault(id)!=0)continue;
++                // Pre85Archive skips out-of-scope children (85+ or protected)
++                // instead of failing the whole parent tree. The skipped child
++                // is never added to Cleared or Active.
++                if(pre85Archive&&(!catalog.TryGetValue(id,out var pre85Child)||!Pre85ArchiveInScope(pre85Child)))continue;
+                 if(!catalog.TryGetValue(id,out var child)||child.Parent!=q.Id
+                     ||!TryTree(next,child,visiting,planned,out next,true))return false;
+             }
+@@ -281,6 +338,8 @@
+             foreach(ushort id in q.CascadeClear)
+             {
+                 if(id is 0 or >=30000||id==q.Id)throw new InvalidDataException("Quest ticket cascade identity is invalid");
++                // Pre85Archive never clears a cascaded 85+ or protected target.
++                if(pre85Archive&&(!catalog.TryGetValue(id,out var cascade)||!Pre85ArchiveInScope(cascade)))continue;
+                 // A declared cascade is its own verified resource fact, even
+                 // when the former quest is no longer in the current quest index.
+                 if(cleared.GetValueOrDefault(id)==0)cleared=cleared.SetItem(id,1);
+@@ -315,7 +374,8 @@
+                 {
+                     completed.Add(row.Id);
+                     foreach(ushort id in row.CascadeClear)
+-                        if(current.Gameplay.Quests.Cleared.GetValueOrDefault(id)==0&&!completed.Contains(id))completed.Add(id);
++                        if(current.Gameplay.Quests.Cleared.GetValueOrDefault(id)==0&&!completed.Contains(id)
++                            &&(!pre85Archive||catalog.TryGetValue(id,out var cascade)&&Pre85ArchiveInScope(cascade)))completed.Add(id);
+                     if(ticket.Kind==LocalQuestTicketKind.Quest)gold=checked(gold+row.GoldAward);
+                     if(ticket.Kind is LocalQuestTicketKind.Achievement or LocalQuestTicketKind.Side)
+                         foreach(var reward in row.RewardRows.Where(r=>row.TitleRewards.Contains(r.Item.Template)
+diff --git a/src/Serve100.Host/Client110AvatarAutoPickup.cs b/src/Serve100.Host/Client110AvatarAutoPickup.cs
+index 8635e7d..263f0d4 100644
+--- a/src/Serve100.Host/Client110AvatarAutoPickup.cs
++++ b/src/Serve100.Host/Client110AvatarAutoPickup.cs
+@@ -24,7 +24,7 @@
+     /// <summary>PVF 装扮稀有度查询器，由 GameplayRoutes 在启动时挂载，单测可直接注入。</summary>
+     internal static Func<uint, byte>? GradeLookup { get; set; }
+ 
+-    /// <summary>单测延迟覆写钩子；生产环境保持 null，使用策略默认延迟（稀有 1200ms / 神器 450ms）。</summary>
++    /// <summary>单测延迟覆写钩子；生产环境保持 null，使用策略默认延迟（稀有与神器同档 450ms）。</summary>
+     internal static Func<Client110AvatarAutoPickupTier, TimeSpan>? DelayOverride { get; set; }
+ 
+     /// <summary>组队共享副本协调器，由 GameplayRoutes 挂载，确保组队本自动拾取走协调器锁与原子事务。</summary>
+@@ -115,7 +115,7 @@
+ 
+     /// <summary>
+     /// 切房（C45）前调用（调用方已持有当前会话或队长投影锁）：
+-    /// 仅神器装扮（8件套，SweepOnRoomMove=true）在过图前同步扫光本房残留掉落，实现全房无死角不漏件。
++    /// 8件稀有及以上（SweepOnRoomMove=true，稀有与神器同策略）在过图前同步扫光本房残留掉落，实现全房无死角不漏件。
+     /// </summary>
+     internal static async ValueTask SweepBeforeRoomMoveLockedAsync(
+         RouteContext context,
+diff --git a/src/Serve100.Infrastructure/Resources/LocalLevel100CapsuleResources.cs b/src/Serve100.Infrastructure/Resources/LocalLevel100CapsuleResources.cs
+index 6c03898..1090f79 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalLevel100CapsuleResources.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalLevel100CapsuleResources.cs
+@@ -55,9 +55,25 @@
+         if(row[0]==0||row[0]>row[1]||row[1]!=maximum||row[2]<=maximum||row[2]>maxTargetLevel
+             ||minimum!=template.MinimumLevel||minimum<row[0]||minimum>maximum)
+             throw new InvalidDataException("Capsule target and usable level range are inconsistent");
++        // 启程胶囊只接受精确的1-84级可用、目标85级；其他胶囊仍按通用行校验。
++        bool spring95=template.TemplateId==LocalLevel100CapsuleRules.Spring95StartTemplateId;
++        if(spring95&&(row[0]!=LocalLevel100CapsuleRules.Spring95StartMinimumLevel
++            ||row[1]!=LocalLevel100CapsuleRules.Spring95StartMaximumLevel
++            ||row[2]!=LocalLevel100CapsuleRules.Spring95StartTargetLevel
++            ||minimum!=LocalLevel100CapsuleRules.Spring95StartMinimumLevel
++            ||maximum!=LocalLevel100CapsuleRules.Spring95StartMaximumLevel))
++            throw new InvalidDataException("Spring95 start capsule requires its verified 1-84 to 85 level row");
+         var places=Tags(script.Section("action usable place"));
+         bool forbidScene8=places.Contains("[dont use assult]");
+-        if(!places.Where(p=>p!="[dont use assult]").SequenceEqual(new[]{"[seria room]"}))
++        string[] scenePlaces=places.Where(p=>p!="[dont use assult]").ToArray();
++        if(spring95)
++        {
++            // 启程胶囊特别放行普通城镇[village]并保留赛丽亚房间；其他场景仍拒绝。
++            if(!scenePlaces.SequenceEqual(new[]{"[village]","[seria room]"})
++                &&!scenePlaces.SequenceEqual(new[]{"[seria room]","[village]"}))
++                throw new InvalidDataException("Spring95 start capsule requires village and Seria room scenes");
++        }
++        else if(!scenePlaces.SequenceEqual(new[]{"[seria room]"}))
+             throw new InvalidDataException("Capsule requires an unsupported scene restriction");
+         foreach(string content in Tags(script.Section("impossible contents")))
+             if(content is not ("ban redeemitem" or "hardcore mode"))
+@@ -93,7 +109,9 @@
+             "usable period","item category","impossible contents","need material","daily purchase limit"];
+         var unknown=script.Fields.Where(f=>!known.Contains(f.Name.TrimStart('/'),StringComparer.Ordinal)
+             &&!(isClient110&&f.Name.TrimStart('/') is "fatiguetime monthly delete" or "icon marks" or "purchase limit")).Select(f=>f.Name).Distinct().ToArray();
+-        return new(template,LocalLevel100CapsuleRules.NativeAction,(byte)row[2],Number("cool time",0,int.MaxValue),["seria room"])
++        ImmutableArray<string> usablePlaces=spring95
++            ?ImmutableArray.Create("village","seria room"):ImmutableArray.Create("seria room");
++        return new(template,LocalLevel100CapsuleRules.NativeAction,(byte)row[2],Number("cool time",0,int.MaxValue),usablePlaces)
+         {MaximumLevel=(byte)maximum,ForbidScene8=forbidScene8,CooldownGroup=script.Fields.Any(f=>f.Name=="cooltime group")?Number("cooltime group"):null,
+             UnsupportedReason=unknown.Length==0?null:"Unsupported capsule metadata: "+string.Join(", ",unknown)};
+     }
+diff --git a/src/Serve100.Infrastructure/Resources/LocalQuestTicketResources.cs b/src/Serve100.Infrastructure/Resources/LocalQuestTicketResources.cs
+index 135fe6f..1876d4d 100644
+--- a/src/Serve100.Infrastructure/Resources/LocalQuestTicketResources.cs
++++ b/src/Serve100.Infrastructure/Resources/LocalQuestTicketResources.cs
+@@ -89,21 +89,27 @@
+         // 允许调整商店定价，仍按版本、券号、动作和最低等级限定整券清理范围。
+         bool perfectAll110=isClient110&&id==10319239&&policy.Kind==LocalQuestTicketKind.All
+             &&minimum==110;
++        // 84级任务清理卷卡使用同一原生101动作，但只允许这张精确资源进入
++        // Pre85Archive 专用范围；最低等级必须是85，动作必须仍是 [all quest clear]。
++        bool pre85Archive=isClient110&&id==LocalQuestTicketRules.Pre85ArchiveTemplateId
++            &&policy.Kind==LocalQuestTicketKind.All&&minimum==LocalQuestTicketRules.Pre85ArchiveMinimumLevel;
++        var kind=pre85Archive?LocalQuestTicketKind.Pre85Archive:policy.Kind;
+         string? reason=policy.Action==0?"Quest ticket native GM action has not been verified":null;
+-        if((policy.Kind==LocalQuestTicketKind.All&&id==490017395)||(id==10319239&&!perfectAll110))
++        if((policy.Kind==LocalQuestTicketKind.All&&id==490017395)||(id==10319239&&!perfectAll110)
++            ||(id==LocalQuestTicketRules.Pre85ArchiveTemplateId&&!pre85Archive))
+             reason="This all-quest ticket has no proven exact target scope in the matched resources";
+         if(!isClient110)
+         {
+             var unknown=script.Fields.Where(f=>!f.Name.StartsWith('/')&&!known.Contains(f.Name,StringComparer.Ordinal)).Select(f=>f.Name).Distinct().ToArray();
+             if(unknown.Length!=0)reason="Quest ticket contains unsupported metadata: "+string.Join(", ",unknown);
+         }
+-        return new(id,policy.Kind,resourceHash,(byte)minimum,(byte)maximum,JobMask(script.Section("usable job")),places,
++        return new(id,kind,resourceHash,(byte)minimum,(byte)maximum,JobMask(script.Section("usable job")),places,
+             Number("cool time",0),arguments,packet==1,policy.Action)
+         {
+             ImpossibleJobs=JobMask(script.Section("impossible jobs"),optional:true),ImpossibleContents=contents,
+             UnableUseGrowTypes=deniedGrow.Chunk(2).Select(row=>((byte)row[0],(byte)row[1])).ToImmutableArray(),
+             PurchaseMaterials=materials.Chunk(2).Select(row=>new LocalQuestItemRequirement(row[0],row[1])).ToImmutableArray(),
+-            UnsupportedReason=reason,VerifiedPerfectAll110=perfectAll110
++            UnsupportedReason=reason,VerifiedPerfectAll110=perfectAll110,VerifiedPre85Archive=pre85Archive
+         };
+     }
+ 
+diff --git a/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs b/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs
+index 74d1376..d366075 100644
+--- a/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs
++++ b/tests/Serve100.Tests/Client110AvatarAutoPickupTests.cs
+@@ -31,8 +31,8 @@
+             EligibleDropsFilterByRoomAndOwnerAndOrderBySceneSlot();
+             return Task.CompletedTask;
+         });
+-        yield return ("Rare8SetAutoPicksUpAfterDelayWithoutFakeAck43AndSkipsRoomMoveSweep",
+-            Rare8SetAutoPicksUpAfterDelayWithoutFakeAck43AndSkipsRoomMoveSweep);
++        yield return ("Rare8SetAutoPicksUpAfterDelayAndSweepsBeforeRoomMoveLikeArtifact",
++            Rare8SetAutoPicksUpAfterDelayAndSweepsBeforeRoomMoveLikeArtifact);
+         yield return ("Artifact8SetSweepsRemainingDropsBeforeRoomMoveAndNeverMisses",
+             Artifact8SetSweepsRemainingDropsBeforeRoomMoveAndNeverMisses);
+         yield return ("Rare8SetChainsRemainingDropsOnManualPickup",
+@@ -72,19 +72,25 @@
+                 .Append(((ushort)7, 2007u)));
+         Check.Equal(Client110AvatarAutoPickupTier.None, Client110AvatarAutoPickupRules.Evaluate(sevenRareOneAdvanced, Lookup).Tier);
+ 
+-        // 3) 8件稀有 -> Rare (1200ms, 不切房兜底, 支持连锁)
++        // 3) 8件稀有 -> Rare（体验与神器同档：450ms + 切房兜底 + 连锁；Tier仍区分资格）
+         var eightRare = MakeCharacterWithAvatars(Enumerable.Range(0, 8).Select(s => ((ushort)s, 3000u + (uint)s)));
+         var rarePolicy = Client110AvatarAutoPickupRules.Evaluate(eightRare, Lookup);
+         Check.Equal(Client110AvatarAutoPickupTier.Rare, rarePolicy.Tier);
+-        Check.Equal(TimeSpan.FromMilliseconds(1200), rarePolicy.Delay);
+-        Check.True(!rarePolicy.SweepOnRoomMove, "Rare 8-piece must not sweep on room move");
++        Check.Equal(TimeSpan.FromMilliseconds(450), rarePolicy.Delay);
++        Check.True(rarePolicy.SweepOnRoomMove, "Rare 8-piece must sweep remaining drops before room move like artifact");
+         Check.True(rarePolicy.ChainOnManualPickup, "Rare 8-piece must chain remaining drops on manual pickup");
+-
+-        // 4) 6件稀有 + 2件神器混搭 -> Rare（不因升级单件龙袍失去自动拾物）
++        Check.Equal(Client110AvatarAutoPickupRules.ArtifactPolicy.Delay, rarePolicy.Delay);
++        Check.Equal(Client110AvatarAutoPickupRules.ArtifactPolicy.SweepOnRoomMove, rarePolicy.SweepOnRoomMove);
++        Check.Equal(Client110AvatarAutoPickupRules.ArtifactPolicy.ChainOnManualPickup, rarePolicy.ChainOnManualPickup);
++
++        // 4) 6件稀有 + 2件神器混搭 -> Rare（不因升级单件龙袍失去自动拾物，仍与神器同档）
+         var mixed = MakeCharacterWithAvatars(
+             Enumerable.Range(0, 6).Select(s => ((ushort)s, 3000u + (uint)s))
+                 .Concat(new[] { ((ushort)6, 4006u), ((ushort)7, 4007u) }));
+-        Check.Equal(Client110AvatarAutoPickupTier.Rare, Client110AvatarAutoPickupRules.Evaluate(mixed, Lookup).Tier);
++        var mixedPolicy = Client110AvatarAutoPickupRules.Evaluate(mixed, Lookup);
++        Check.Equal(Client110AvatarAutoPickupTier.Rare, mixedPolicy.Tier);
++        Check.Equal(TimeSpan.FromMilliseconds(450), mixedPolicy.Delay);
++        Check.True(mixedPolicy.SweepOnRoomMove);
+ 
+         // 5) 8件全神器 -> Artifact (450ms, 切房兜底 + 连锁)
+         var eightArtifact = MakeCharacterWithAvatars(Enumerable.Range(0, 8).Select(s => ((ushort)s, 4000u + (uint)s)));
+@@ -120,7 +126,7 @@
+         Check.Equal((ushort)5, eligible[1].SceneSlot);
+     }
+ 
+-    private static async Task Rare8SetAutoPicksUpAfterDelayWithoutFakeAck43AndSkipsRoomMoveSweep()
++    private static async Task Rare8SetAutoPicksUpAfterDelayAndSweepsBeforeRoomMoveLikeArtifact()
+     {
+         var drops = new FixedDropCatalog(
+             new LocalDungeonDropReward(1500),
+@@ -163,7 +169,7 @@
+             Check.Equal(3u, LocalItemRules.All(harness.Assets).Single(i => i.Template.TemplateId == 121).Count);
+             Check.Equal(1, LocalItemRules.All(harness.Assets).Count(i => i.Template.TemplateId == 5001));
+ 
+-            // 测试稀有档切房前不兜底：把延迟拉长到 10 秒，进 Boss 房杀小怪前先切房场景
++            // 测试稀有档与神器同档的切房兜底：把延迟拉长到 10 秒，进 Boss 房杀小怪前先切房场景
+             Client110AvatarAutoPickup.DelayOverride = _ => TimeSpan.FromSeconds(10);
+             var (moveRes, _) = await harness.SendAsync(45, BuildMoveRoom118(1, 0), seq: 11);
+             Check.Equal("LocalDungeonRoomStarted", moveRes.Outcome);
+@@ -175,11 +181,15 @@
+             Check.Equal("LocalDungeonCombatAccepted", kill2Res.Outcome);
+             Check.Equal(3, harness.Run.GroundDrops.Count);
+ 
+-            // 稀有档清完中间房 (1,0) 后立刻切往 Boss 房 (2,0)：不会同步兜底，掉落仍留在地上
++            // 稀有档清完中间房 (1,0) 后立刻切往 Boss 房 (2,0)：必须像神器档一样同步兜底扫光
+             var (moveBossRes, moveBossFrames) = await harness.SendAsync(45, BuildMoveRoom118(2, 0), seq: 14);
+             Check.Equal("LocalDungeonRoomStarted", moveBossRes.Outcome);
+-            Check.True(!moveBossFrames.Any(f => f.Class == 0 && f.Opcode == 39), "Rare 8-piece must not sweep on room move");
+-            Check.Equal(3, harness.Run.GroundDrops.Count);
++            Check.True(harness.Run.GroundDrops.IsEmpty, "Rare 8-piece must sweep all remaining drops before room move like artifact");
++            Check.Equal(3, moveBossFrames.Count(f => f.Class == 0 && f.Opcode == 39));
++            Check.True(!moveBossFrames.Any(f => f.Class == 1 && f.Opcode == 43), "Room-move sweep must not emit fake ACK43");
++            Check.Equal(3000L, harness.Assets.Gold);
++            Check.Equal(6u, LocalItemRules.All(harness.Assets).Single(i => i.Template.TemplateId == 121).Count);
++            Check.Equal(2, LocalItemRules.All(harness.Assets).Count(i => i.Template.TemplateId == 5001));
+         }
+         finally
+         {
+diff --git a/tests/Serve100.Tests/Level100CapsuleResourceTests.cs b/tests/Serve100.Tests/Level100CapsuleResourceTests.cs
+index 0072264..7ccade3 100644
+--- a/tests/Serve100.Tests/Level100CapsuleResourceTests.cs
++++ b/tests/Serve100.Tests/Level100CapsuleResourceTests.cs
+@@ -1,4 +1,4 @@
+-﻿using Serve100.Game;
++using Serve100.Game;
+ using Serve100.Host;
+ using Serve100.Infrastructure.Resources;
+ 
+@@ -18,6 +18,7 @@
+         yield return("Level100 capsule bounded gift dependency preparation exposes a frozen intact capsule without unrelated archive roots",Dependencies);
+         yield return("Level capsule family freezes target85 95 96 100 professions purchase costs and relative deadlines",FamilyDefinitions);
+         yield return("Client110 capsule catalog prepares parameterized targets and validates native metadata",Client110Definitions);
++        yield return("Spring95 start capsule 990009121 allows village and Seria room while existing capsules keep room-only",Spring95StartCapsule);
+     }
+     public static IEnumerable<(string,Func<Task>)> FullCases()
+     {
+@@ -134,6 +135,49 @@
+         return Task.CompletedTask;
+     }
+ 
++    private static Task Spring95StartCapsule()
++    {
++        const uint springId=LocalLevel100CapsuleRules.Spring95StartTemplateId;
++        string spring=Original.Replace("[maximum level]\n85","[maximum level]\n84",StringComparison.Ordinal)
++            .Replace("[levelUpByTable]` 1 85 100","[levelUpByTable]` 1 84 85",StringComparison.Ordinal)
++            .Replace("`[seria room]`","`[village]` `[seria room]`",StringComparison.Ordinal);
++        var template=LocalPvfGiftItemTemplates.Parse(springId,false,spring,Hash);
++        var parsed=LocalLevel100CapsuleResources.Parse(template,spring);
++        Check.True(parsed.UnsupportedReason is null);
++        Check.Equal(193u,parsed.NativeAction);Check.Equal((byte)85,parsed.TargetLevel);
++        Check.Equal((byte)84,parsed.MaximumLevel);Check.Equal((byte)1,parsed.Template.MinimumLevel);
++        Check.True(parsed.UsablePlaces.SequenceEqual(new[]{"village","seria room"}));
++        foreach(string invalid in new[]{
++            // Only one of the two towns is not enough.
++            spring.Replace("`[village]` `[seria room]`","`[village]`",StringComparison.Ordinal),
++            spring.Replace("`[village]` `[seria room]`","`[seria room]`",StringComparison.Ordinal),
++            spring.Replace("`[village]` `[seria room]`","`[village]` `[dont use assult]`",StringComparison.Ordinal),
++            // The start capsule must stay the exact 1-84 -> 85 row.
++            spring.Replace("[levelUpByTable]` 1 84 85","[levelUpByTable]` 1 84 100",StringComparison.Ordinal),
++            spring.Replace("[maximum level]\n84","[maximum level]\n85",StringComparison.Ordinal),
++            spring.Replace("[minimum level]\n1","[minimum level]\n0",StringComparison.Ordinal),
++            spring.Replace("[jumping lv]","[level up ticket]",StringComparison.Ordinal)})
++            Check.Throws<InvalidDataException>(()=>LocalLevel100CapsuleResources.Parse(template,invalid));
++        // Existing capsules remain prohibited from both village and the new pair.
++        var oldTemplate=LocalPvfGiftItemTemplates.Parse(CapsuleId,false,Original,Hash);
++        foreach(string invalid in new[]{Original.Replace("`[seria room]`","`[village]`",StringComparison.Ordinal),
++            Original.Replace("`[seria room]`","`[village]` `[seria room]`",StringComparison.Ordinal)})
++            Check.Throws<InvalidDataException>(()=>LocalLevel100CapsuleResources.Parse(oldTemplate,invalid));
++        Check.True(LocalLevel100CapsuleResources.Parse(oldTemplate,Original).UsablePlaces.SequenceEqual(new[]{"seria room"}));
++        // Catalog preparation exposes the same verified definition on demand.
++        var resources=new CommerceResourceTexts(new Dictionary<string,string>{{"stackable/990009121.stk",spring}},
++            new Dictionary<string,IReadOnlyDictionary<long,string>>
++            {
++                {"stackable",new Dictionary<long,string>{{springId,"stackable/990009121.stk"}}},
++                {"equipment",new Dictionary<long,string>()}
++            });
++        var catalog=new LocalPvfGiftBoxCatalog(resources);catalog.Prepare([springId]);
++        var prepared=catalog.GetLevelCapsule(springId);
++        Check.True(prepared is {UnsupportedReason:null,TargetLevel:85,MaximumLevel:84});
++        Check.True(prepared!.UsablePlaces.SequenceEqual(new[]{"village","seria room"}));
++        return Task.CompletedTask;
++    }
++
+     private static Task ActualFamily()
+     {
+         using var effective=EffectiveConfiguration.Load(Program.Root);using var provider=new PvfResourceProvider(effective.PvfPath,effective.ClientProfilePath);
+diff --git a/tests/Serve100.Tests/Level100CapsuleTests.cs b/tests/Serve100.Tests/Level100CapsuleTests.cs
+index 642f182..8414150 100644
+--- a/tests/Serve100.Tests/Level100CapsuleTests.cs
++++ b/tests/Serve100.Tests/Level100CapsuleTests.cs
+@@ -19,6 +19,7 @@
+         yield return("Level100 capsule uncertain COMMIT retires owner and restores only actual persisted growth and source count",UnknownCommit);
+         yield return("Level capsule family four U64 targets grant only reached skills SP TP and preserve branch and quests",FamilyTargets);
+         yield return("Level capsule family actual source selection quick slot shared cooldown lifetime and old DPL deadline are independent",FamilyLifecycle);
++        yield return("Spring95 start capsule works in the initial village reaches85 with branch growth while old capsules stay room-only",Spring95StartCapsule);
+     }
+ 
+     private static LocalCharacter Character(byte level,byte grow=0x21)=>new(1,0,"CAPSULE",0,level,1,0,
+@@ -89,6 +90,13 @@
+         public bool AllowsTransition(LocalTownPoint from,LocalTownPoint to,byte level)=>false;
+         public LocalTownPoint? RoomExit(ushort town,ushort area,byte level)=>null;
+     }
++    private sealed class VillageTowns:ILocalTownRoutes
++    {
++        public bool IsRoom(ushort town,ushort area)=>town==38&&area==1;
++        public bool AllowsPosition(ushort town,ushort area,byte level,ushort x,ushort y)=>true;
++        public bool AllowsTransition(LocalTownPoint from,LocalTownPoint to,byte level)=>false;
++        public LocalTownPoint? RoomExit(ushort town,ushort area,byte level)=>null;
++    }
+     private enum Fault {None,Before,After}
+     private sealed class FaultStore(SqliteStateStore actual):ILocalAssetsStore
+     {
+@@ -114,14 +122,15 @@
+         public required QuestCinematicTests.Fixture F;
+         public required FaultStore Store;
+         public required LocalLevel100CapsuleDefinition Definition;
++        public ILocalTownRoutes Towns=new Towns();
+         public Dictionary<uint,LocalLevel100CapsuleDefinition>? Definitions;
+         public long Now=1_000_000;
+         public LocalLevel100CapsuleReplay? Replay;
+         public LocalLevel100CapsuleCommand Request=>new(LocalItemRules.All(F.Assets)
+             .Single(i=>i.Template.TemplateId==LocalLevel100CapsuleRules.TemplateId).Slot,0,0,Definition.NativeAction,0,0,321);
+         public ICommandExecutor Executor=>Definitions is {} definitions
+-            ?new LocalLevel100CapsuleExecutor(Store,id=>definitions.GetValueOrDefault(id),SkillCatalog,ProgressionCatalog,new Towns(),F.Executor(),()=>Now)
+-            :new LocalLevel100CapsuleExecutor(Store,()=>Definition,SkillCatalog,ProgressionCatalog,new Towns(),F.Executor(),()=>Now);
++            ?new LocalLevel100CapsuleExecutor(Store,id=>definitions.GetValueOrDefault(id),SkillCatalog,ProgressionCatalog,Towns,F.Executor(),()=>Now)
++            :new LocalLevel100CapsuleExecutor(Store,()=>Definition,SkillCatalog,ProgressionCatalog,Towns,F.Executor(),()=>Now);
+         public CommandContext Context(LocalAccountSnapshot? account=null)
+         {
+             var context=F.Context(account);return Replay is null?context:context with {Snapshot=context.Snapshot with
+@@ -269,6 +278,46 @@
+         await choice.Apply(LocalLevel100CapsuleStatus.Replay,request);await choice.Unchanged(committed,assets);
+         await choice.Apply(LocalLevel100CapsuleStatus.Rejected,request with {Argument0=2});await choice.Unchanged(committed,assets);
+     }
++    private static async Task Spring95StartCapsule()
++    {
++        // Fixture.Create places the character at Town39/Area0, which the village
++        // routes treat as an ordinary non-room town position.
++        var f=await Fixture.Create(grow:0);f.Towns=new VillageTowns();
++        // The old room-only capsule must not gain village access.
++        string original=f.F.Facts();var assets=f.F.Assets;
++        await f.Apply(LocalLevel100CapsuleStatus.Rejected);await f.Unchanged(original,assets);
++
++        var template=new LocalItemTemplate(LocalLevel100CapsuleRules.Spring95StartTemplateId,LocalItemKind.Stackable,
++            65,120,ushort.MaxValue,100,0,1,ushort.MaxValue,Hash){PvfGiftItem=true};
++        var spring=new LocalLevel100CapsuleDefinition(template,LocalLevel100CapsuleRules.NativeAction,
++            LocalLevel100CapsuleRules.Spring95StartTargetLevel,0,["village","seria room"])
++            {MaximumLevel=LocalLevel100CapsuleRules.Spring95StartMaximumLevel};
++        var source=await f.Grant(spring);
++        var before=f.F.Account.Selected!;
++        await f.F.Save(before with {Level=1,Gameplay=before.Gameplay with
++            {Progression=before.Gameplay.Progression with {Experience=0,GrowType=0,Sp=17,Tp=3}}});
++        var request=new LocalLevel100CapsuleCommand(source.Slot,0,0,spring.NativeAction,1,0,401);
++        await f.Apply(LocalLevel100CapsuleStatus.Used,request);
++        var after=f.F.Account.Selected!;
++        Check.Equal((byte)85,after.Level);
++        Check.Equal((byte)1,after.Gameplay.Progression.GrowType);
++        Check.Equal(7_056_000_000UL,after.Gameplay.Progression.Experience);
++        Check.Equal((ushort)(17+84*2),after.Gameplay.Progression.Sp);
++        Check.Equal((ushort)(3+36),after.Gameplay.Progression.Tp);
++        Check.Equal(new LocalLearnedSkill(10,3,8),after.Gameplay.Skills.Single(s=>s.Id==10));
++        Check.Equal(1u,LocalItemRules.All(f.F.Assets).Single(i=>i.InstanceId==source.InstanceId).Count);
++
++        // 85 is already at/above the maximum usable level (84) and is refused;
++        // the single use never creates an extra target or reward on rejection.
++        string committed=f.F.Facts();var saved=f.F.Assets;
++        await f.Apply(LocalLevel100CapsuleStatus.Rejected,request with {Sequence=402});
++        await f.Unchanged(committed,saved);
++        await f.F.Save(f.F.Account.Selected! with {Level=100});
++        committed=f.F.Facts();saved=f.F.Assets;
++        await f.Apply(LocalLevel100CapsuleStatus.Rejected,request with {Sequence=403});
++        await f.Unchanged(committed,saved);
++        Check.Equal(1u,LocalItemRules.All(f.F.Assets).Single(i=>i.InstanceId==source.InstanceId).Count);
++    }
+     private static async Task Rejections()
+     {
+         var f=await Fixture.Create();string original=f.F.Facts();var assets=f.F.Assets;
+diff --git a/tests/Serve100.Tests/QuestTicketResourceTests.cs b/tests/Serve100.Tests/QuestTicketResourceTests.cs
+index 674f23a..1eff7cb 100644
+--- a/tests/Serve100.Tests/QuestTicketResourceTests.cs
++++ b/tests/Serve100.Tests/QuestTicketResourceTests.cs
+@@ -19,6 +19,7 @@
+         yield return("Quest ticket bounded gift dependency preparation exposes seven DPL rewards",Dependencies);
+         yield return("Quest ticket metadata supports unimplemented objectives without relaxing ordinary quests",Metadata);
+         yield return("Quest ticket 10319239 accepts repricing only for the 110 all-quest action",VerifiedPerfectTicket110);
++        yield return("Quest ticket 990009120 is the only pre85 archive mapping while 10319239 stays verified all110",Pre85ArchiveMapping);
+         yield return("Quest ticket action110 table preserves its own exclusions without broadening them",Policy);
+     }
+ 
+@@ -123,6 +124,48 @@
+         Check.True(LocalQuestTicketResources.Parse(490017395,script,Hash,true).UnsupportedReason is not null);
+         return Task.CompletedTask;
+     }
++    private static Task Pre85ArchiveMapping()
++    {
++        string all=Ticket.Replace("first awaken clear]` 1 1","all quest clear]`",StringComparison.Ordinal)
++            .Replace("\n50\n","\n85\n",StringComparison.Ordinal);
++        var archive=LocalQuestTicketResources.Parse(990009120,all,Hash,true);
++        Check.Equal(LocalQuestTicketKind.Pre85Archive,archive.Kind);
++        Check.True(archive.VerifiedPre85Archive&&!archive.VerifiedPerfectAll110);
++        Check.Equal(101u,archive.NativeAction);Check.Equal((byte)85,archive.MinimumLevel);
++        Check.True(archive.UnsupportedReason is null);
++        var low=LocalQuestTicketResources.Parse(990009120,all.Replace("\n85\n","\n84\n",StringComparison.Ordinal),Hash,true);
++        Check.True(low.UnsupportedReason is not null);Check.True(!low.VerifiedPre85Archive);
++        Check.True(low.Kind!=LocalQuestTicketKind.Pre85Archive);
++        var high=LocalQuestTicketResources.Parse(990009120,all.Replace("\n85\n","\n86\n",StringComparison.Ordinal),Hash,true);
++        Check.True(high.UnsupportedReason is not null);Check.True(!high.VerifiedPre85Archive);
++        var wrongAction=LocalQuestTicketResources.Parse(990009120,
++            all.Replace("all quest clear]`","quest clear]`",StringComparison.Ordinal),Hash,true);
++        Check.True(wrongAction.UnsupportedReason is not null);Check.True(!wrongAction.VerifiedPre85Archive);
++        var legacy=LocalQuestTicketResources.Parse(990009120,all,Hash);
++        Check.True(legacy.UnsupportedReason is not null);Check.True(!legacy.VerifiedPre85Archive);
++        // The ordinary 110 all-quest ticket is never the archive card.
++        string all110=all.Replace("\n85\n","\n110\n",StringComparison.Ordinal);
++        var perfect=LocalQuestTicketResources.Parse(10319239,all110,Hash,true);
++        Check.Equal(LocalQuestTicketKind.All,perfect.Kind);
++        Check.True(perfect.VerifiedPerfectAll110&&!perfect.VerifiedPre85Archive&&perfect.UnsupportedReason is null);
++        var notPerfect=LocalQuestTicketResources.Parse(10319239,all,Hash,true);
++        Check.True(notPerfect.UnsupportedReason is not null);Check.True(!notPerfect.VerifiedPerfectAll110);
++        Check.True(!notPerfect.VerifiedPre85Archive);Check.True(notPerfect.Kind!=LocalQuestTicketKind.Pre85Archive);
++        // A generic all-quest action stays All; only 990009120 gets Pre85Archive.
++        var generic=LocalQuestTicketResources.Parse(490021624,all,Hash,true);
++        Check.Equal(LocalQuestTicketKind.All,generic.Kind);Check.True(!generic.VerifiedPre85Archive);
++        // Bounded gift preparation exposes the parsed archive definition.
++        var resources=new CommerceResourceTexts(new Dictionary<string,string>{{"stackable/990009120.stk",all}},
++            new Dictionary<string,IReadOnlyDictionary<long,string>>
++            {
++                {"stackable",new Dictionary<long,string>{{990009120,"stackable/990009120.stk"}}},
++                {"equipment",new Dictionary<long,string>()}
++            },ResourceBudgetPolicy.Client110);
++        var catalog=new LocalPvfGiftBoxCatalog(resources);catalog.Prepare([990009120]);
++        Check.True(catalog.Tickets.TryGetValue(990009120,out var prepared));
++        Check.True(prepared is {Kind:LocalQuestTicketKind.Pre85Archive,VerifiedPre85Archive:true,UnsupportedReason:null});
++        return Task.CompletedTask;
++    }
+     private static Task EquipmentSlotProjection()
+     {
+         using var resources=new PvfResourceProvider(Path.Combine(Program.Root,"Data","Pvf","Script.pvf"),Path.Combine(Program.Root,"Data","Pvf","Client100Profile.json"));
+diff --git a/tests/Serve100.Tests/QuestTicketRuleTests.cs b/tests/Serve100.Tests/QuestTicketRuleTests.cs
+index 3650eba..2a8880c 100644
+--- a/tests/Serve100.Tests/QuestTicketRuleTests.cs
++++ b/tests/Serve100.Tests/QuestTicketRuleTests.cs
+@@ -39,6 +39,11 @@
+         yield return("Quest ticket item candidates qualify the owned source and skip cascades",OwnedCandidates);
+         yield return("DPL upper coupon restores only the retired upper-stage endpoint and functional scroll",DplUpper);
+         yield return("Verified all-quest ticket clears chained chapters whose prerequisites it also clears",AllTicketsSweepOwnPrerequisites);
++        yield return("Pre85 archive clears only old one-time quests and retains 85+ daily achievement event raid and 29750",Pre85ArchiveScope);
++        yield return("Pre85 archive keeps ordinary achievements but clears functional achievement chains and applies their effects",Pre85ArchiveFunctionalEffects);
++        yield return("Pre85 archive identity rejects ordinary all tickets and repeated use",Pre85ArchiveIdentity);
++        yield return("Pre85 archive clears a parent while skipping its 85+ and protected children",Pre85ArchiveParentWithRetainedChildren);
++        yield return("Pre85 archive executor debits one card and grants no ordinary quest rewards",Pre85ArchiveExecutor);
+         yield return("Quest ticket source qualification delegates expiry checks to LocalFixedExpirationPolicy",ExpirationPolicyDelegation);
+     }
+ 
+@@ -47,6 +52,9 @@
+         {Gameplay=new([],new(0,100,25,packed,156,156,0,100,100),LocalQuestState.Empty,true)};
+     private static LocalQuestTicketDefinition Ticket(LocalQuestTicketKind kind,params uint[] args)=>new(123,kind,Hash,1,255,
+         ushort.MaxValue,["village"],1000,args.ToImmutableArray(),false,kind==LocalQuestTicketKind.AnyQuest?130u:77u);
++    private static LocalQuestTicketDefinition Pre85Ticket()=>new(LocalQuestTicketRules.Pre85ArchiveTemplateId,
++        LocalQuestTicketKind.Pre85Archive,Hash,LocalQuestTicketRules.Pre85ArchiveMinimumLevel,255,ushort.MaxValue,["village"],
++        0,[],false,101){VerifiedPre85Archive=true};
+     private static LocalQuestTicketQuestDefinition Quest(ushort id,byte level=20,string grade="side")=>
+         new(id,Hash,level,255,-1,-1,-1,grade,0,[],[],[],[],[],[]){ObjectiveType="unimplemented combat",RewardType="item"};
+     private static LocalQuestTicketCompletion Complete(LocalCharacter c,LocalQuestTicketDefinition t,params LocalQuestTicketQuestDefinition[] q)=>
+@@ -387,6 +395,151 @@
+         return Task.CompletedTask;
+     }
+ 
++    private static Task Pre85ArchiveScope()
++    {
++        var actor=Character(85) with {Gameplay=Character(85).Gameplay with {Quests=LocalQuestState.Empty with
++            {Active=ImmutableDictionary<ushort,LocalActiveQuest>.Empty.Add(2106,new(Hash,[1],ImmutableHashSet<string>.Empty))}}};
++        var activeOld=Quest(2106,1,"side") with {MaximumLevel=30};
++        // Old one-time quests commonly declare a low maximum (1-30, 1-84); the
++        // archive card must still clear them at level85.
++        var oldMax30=Quest(2104,1,"epic") with {MaximumLevel=30};
++        var oldMax84=Quest(2105,1,"side") with {MaximumLevel=84};
++        var oldEpic=Quest(2101,10,"epic") with {GoldAward=999,RewardRows=[new(new(40001,2))],TitleRewards=[40001]};
++        var oldSide=Quest(2102,50,"side");
++        var oldCommon=Quest(2103,60,"common unique");
++        var level85=Quest(2201,85,"epic");
++        var level90=Quest(2202,90,"epic");
++        var daily=Quest(2301,20,"daily mission");
++        var ordinaryAchievement=Quest(2302,20,"achievement") with {TitleRewards=[40002],RewardRows=[new(new(40002,1))]};
++        var eventFlagged=Quest(2303,20,"epic") with {ProhibitedFlags=["event"]};
++        var eventFlagged2=Quest(2304,40,"side") with {ProhibitedFlags=["is event"]};
++        // Lowered raid-entry level proves the explicit protected identity, not
++        // only the minimum-level filter, keeps a raid entry unlock.
++        var raidEntry=Quest(12829,20,"side");
++        var newJourney=Quest(29750,1,"epic") with {MaximumLevel=84};
++        // Hidden/event-adjacent old resources remain untouched conservatively.
++        var hiddenOld=Quest(2305,20,"side") with {ProhibitedFlags=["exposed by npc"]};
++        var result=Complete(actor,Pre85Ticket(),oldEpic,oldSide,oldCommon,oldMax30,oldMax84,activeOld,level85,level90,daily,
++            ordinaryAchievement,eventFlagged,eventFlagged2,raidEntry,newJourney,hiddenOld);
++        Check.True(result.Completed.SequenceEqual(new ushort[]{2101,2102,2103,2104,2105,2106}));
++        var cleared=result.Character.Gameplay.Quests.Cleared;
++        foreach(ushort id in new ushort[]{2201,2202,2301,2302,2303,2304,12829,29750,2305})
++            Check.True(!cleared.ContainsKey(id),$"Pre85 archive must retain quest {id}");
++        Check.Equal(0L,result.Gold);Check.True(result.Titles.IsEmpty);Check.True(result.FunctionalItems.IsEmpty);
++        Check.True(result.Character.Gameplay.Quests.Active.IsEmpty);
++        Check.True(actor.Gameplay.Quests.Active.ContainsKey(2106));
++        return Task.CompletedTask;
++    }
++
++    private static Task Pre85ArchiveParentWithRetainedChildren()
++    {
++        var parent=Quest(2500,20,"side") with {Children=[2501,2502,2503]};
++        var oldChild=Quest(2501,20,"side") with {Parent=2500,MaximumLevel=30};
++        var highChild=Quest(2502,85,"epic") with {Parent=2500,MaximumLevel=255};
++        // 29750 is protected even though its level range is 1-84.
++        var protectedChild=Quest(29750,20,"epic") with {Parent=2500,MaximumLevel=84};
++        var result=Complete(Character(85),Pre85Ticket(),parent,oldChild,highChild,protectedChild);
++        Check.True(result.Completed.SequenceEqual(new ushort[]{2500,2501}));
++        var cleared=result.Character.Gameplay.Quests.Cleared;
++        Check.True(cleared.ContainsKey(2500)&&cleared.ContainsKey(2501));
++        Check.True(!cleared.ContainsKey(2502)&&!cleared.ContainsKey(2503));
++        return Task.CompletedTask;
++    }
++
++    private static Task Pre85ArchiveFunctionalEffects()
++    {
++        var actor=Character(85);
++        var withSkill=actor with {Gameplay=actor.Gameplay with {Skills=[new(50,2,102)]}};
++        var magicStone=Quest(649,60,"side") with {EquipmentSlotQuest=true,RewardType="slot expansion",RewardArguments=[0]};
++        var earring=Quest(650,65,"side") with {EquipmentSlotQuest=true,RewardType="slot expansion",RewardArguments=[1]};
++        // The synthetic skill50 discount is bound to quest71 in SkillCatalog;
++        // clearing that old side quest must refund the paid ranks.
++        var skillDiscount=Quest(71,20,"side") with {SkillEffects=[new(0,50,true,false)]};
++        var tpAward=Quest(2421,20,"side") with {TpAward=2};
++        // First/second awakening item steps and terminals are achievement-grade
++        // in the 110CN data. Item steps at the same level precede the terminal.
++        var firstStep=Quest(2410,50,"achievement") with {Job=0,Grow=1,GrowNumber=0,AdvancementChain=2};
++        var firstAward=Quest(2411,50,"achievement") with {Job=0,Grow=1,GrowNumber=0,AdvancementChain=2,
++            AwakeningAward=new(0,1,1),Required=[[2410]]};
++        var secondStep=Quest(2412,75,"achievement") with {Job=0,Grow=1,GrowNumber=0,AdvancementChain=3};
++        var secondAward=Quest(2413,75,"achievement") with {Job=0,Grow=1,GrowNumber=0,AdvancementChain=3,
++            AwakeningAward=new(0,1,2),Required=[[2412]]};
++        var ordinaryAchievement=Quest(2414,20,"achievement") with {TitleRewards=[40002]};
++        var result=Complete(withSkill,Pre85Ticket(),magicStone,earring,skillDiscount,tpAward,
++            firstStep,firstAward,secondStep,secondAward,ordinaryAchievement);
++        var cleared=result.Character.Gameplay.Quests.Cleared;
++        Check.True(result.Completed.SequenceEqual(new ushort[]{71,649,650,2410,2411,2412,2413,2421}));
++        Check.True(!cleared.ContainsKey(2414),"Ordinary achievement must remain");
++        Check.Equal((byte)0x21,result.Character.Gameplay.Progression.GrowType);
++        Check.Equal((ushort)27,result.Character.Gameplay.Progression.Tp);
++        Check.True(result.Character.Gameplay.Progression.Sp>100,"Skill discount effect must be applied");
++        Check.True(result.Character.Gameplay.Skills.Any(s=>s.Id==101));
++        Check.True(result.Character.Gameplay.Skills.Any(s=>s.Id==102));
++        Check.Equal((byte)0x03,LocalEquipmentSlotRules.UnlockMask(result.Character.Gameplay.Quests));
++        Check.Equal(0L,result.Gold);Check.True(result.Titles.IsEmpty);Check.True(result.FunctionalItems.IsEmpty);
++        return Task.CompletedTask;
++    }
++
++    private static Task Pre85ArchiveIdentity()
++    {
++        var old=Quest(2100,20,"epic");
++        var ticket=Pre85Ticket();
++        foreach(var bad in new[]{ticket with {TemplateId=10319239},ticket with {VerifiedPre85Archive=false},
++            ticket with {NativeAction=77},ticket with {MinimumLevel=84},ticket with {MaximumLevel=84},
++            ticket with {Kind=LocalQuestTicketKind.All}})
++            Check.Throws<InvalidDataException>(()=>Complete(Character(85),bad,old));
++        // The ordinary all-quest ticket keeps its All kind and can still clear
++        // 85+ targets; it must not be narrowed into the pre-85 archive scope.
++        var all=Ticket(LocalQuestTicketKind.All) with {TemplateId=10319239,MinimumLevel=85,
++            VerifiedPerfectAll110=true,VerifiedPre85Archive=false};
++        var both=Complete(Character(85),all,old,Quest(2201,85,"epic"));
++        Check.True(both.Completed.SequenceEqual(new ushort[]{2100,2201}));
++        // The card is single-use: once its old scope is cleared it rejects
++        // without inventing another eligible target or granting a reward.
++        var first=Complete(Character(85),ticket,old);
++        Check.True(first.Completed.SequenceEqual(new ushort[]{2100}));
++        Check.Throws<InvalidDataException>(()=>Complete(first.Character,ticket,old));
++        return Task.CompletedTask;
++    }
++
++    private static async Task Pre85ArchiveExecutor()
++    {
++        var ticket=Pre85Ticket();
++        var actor=Character(85) with {Revision=1};
++        var owner=Guid.NewGuid();
++        var account=new LocalAccountSnapshot(LocalAccountSnapshot.LocalAccount,owner,1,LocalEntryPhase.TownReady,[actor],actor);
++        var template=new LocalItemTemplate(ticket.TemplateId,LocalItemKind.Stackable,65,120,ushort.MaxValue,100,0,1,ushort.MaxValue,Hash)
++            {PvfGiftItem=true};
++        var source=new LocalItemAsset(Guid.NewGuid(),template,2,0,3,new(0,0),new byte[119].ToImmutableArray(),[]);
++        var assets=new LocalAssetsSnapshot(owner,1,actor.Id,actor.Revision,[]){Items=[source],BagExpansion=0};
++        LocalAssetsRules.Validate(assets,account);
++        var store=new Client110BakalRaidTests.InMemoryBakalMailStore();store.Seed(account,assets);
++        var quests=new VisibilityCatalog(Quest(2100,10,"epic"),Quest(2200,85,"epic"),Quest(2300,20,"achievement"));
++        var executor=new LocalQuestTicketExecutor(store,id=>id==ticket.TemplateId?ticket:null,quests,Skills,
++            new LocalGameplayRulesTests.ProgressionCatalog(),new TicketItems(template),new ExperienceItemProtocolTests.Towns(),new FoundationExecutor());
++        CommandContext Context(LocalAccountSnapshot a,LocalAssetsSnapshot s)=>new(owner,new(true,0,null,
++            ImmutableDictionary<Type,IModuleState>.Empty.Add(typeof(LocalAccountSnapshot),a).Add(typeof(LocalAssetsSnapshot),s)));
++        var request=new LocalQuestTicketCommand(3,0,0,ticket.NativeAction,0,0,1);
++        var effect=await executor.ExecuteAsync(request,Context(account,assets),default);
++        using var prepared=effect.Prepared;
++        var published=prepared is null?effect:prepared.Commit()??prepared.Success;
++        var outcome=(LocalQuestTicketOutcome)published.Outcome!;
++        Check.Equal(LocalQuestTicketStatus.Used,outcome.Result);
++        var next=outcome.Assets??throw new InvalidOperationException("Pre85 archive omitted committed assets");
++        Check.Equal(1u,LocalItemRules.All(next).Single(i=>i.Template.TemplateId==ticket.TemplateId).Count);
++        Check.Equal(0L,next.Gold);Check.Equal(1,next.Receipts.Count);
++        Check.True(LocalItemRules.All(next).All(i=>i.Template.TemplateId==ticket.TemplateId));
++        var cleared=outcome.Account.Selected!.Gameplay.Quests.Cleared;
++        Check.True(cleared.ContainsKey(2100)&&!cleared.ContainsKey(2200)&&!cleared.ContainsKey(2300));
++        var after=outcome.Account;
++        var second=await executor.ExecuteAsync(request with {Sequence=2},Context(after,next),default);
++        using var rejected=second.Prepared;
++        Check.Equal(LocalQuestTicketStatus.Rejected,((LocalQuestTicketOutcome)second.Outcome!).Result);
++        Check.True(rejected is null);
++        Check.Equal(1u,LocalItemRules.All(next).Single(i=>i.Template.TemplateId==ticket.TemplateId).Count);
++        Check.Equal(1,next.Receipts.Count);
++    }
++
+     private sealed class SkillCatalog : ILocalSkillCatalog    {
+         public bool SupportsBranch(byte job,byte grow)=>job==0&&grow==1;
+         public ImmutableArray<LocalLearnedSkill> Initial(byte job)=>[];
