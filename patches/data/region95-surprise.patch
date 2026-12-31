@@ -1,0 +1,399 @@
+diff --git a/region95-surprise/build.py b/region95-surprise/build.py
+new file mode 100644
+index 0000000..7b3aa48
+--- /dev/null
++++ b/region95-surprise/build.py
+@@ -0,0 +1,62 @@
++"""Generate a UTF-8 text overlay from a separately extracted Spring95 tree. Never edit inputs."""
++from pathlib import Path
++import argparse
++import json
++import re
++
++BASE = Path(__file__).resolve().parent
++BLOCK = re.compile(r'(\[reward int data\]\s*)([0-9\s]+?)(\s*\[/reward int data\])')
++
++
++def entries(text):
++    return {int(i): p for i, p in re.findall(r'(\d+)\s*`([^`]+)`', text)}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('source', type=Path)
++    parser.add_argument('output', type=Path)
++    parser.add_argument('--items-only', action='store_true', help='primary archive without regional quests')
++    args = parser.parse_args()
++    source, output = args.source.resolve(), args.output.resolve()
++    if output.exists() or source in output.parents:
++        raise ValueError('Use a fresh output outside source')
++    def read(path):
++        return path.read_bytes().decode('utf-8-sig')
++    files = {}
++    current = read(source/'list/stackable.lst')
++    extra = read(BASE/'stackable-lst-append.txt')
++    old, added = entries(current), entries(extra)
++    if len(old) < 100000 or set(added) != set(range(990008311,990008315)):
++        raise ValueError('Unexpected index format or size')
++    paths = {p.lower() for p in old.values()}
++    for item, path in added.items():
++        if item in old or path.lower() in paths or (source/path).exists():
++            raise ValueError(f'Item/path collision {item}')
++        files[path] = read(BASE/path)
++    files['list/stackable.lst'] = current + '\n' + extra
++    if not args.items_only:
++        plans = json.loads(read(BASE/'rewards.json'))
++        if [p['id'] for p in plans] != list(range(29001,29097)):
++            raise ValueError('Incomplete plan')
++        for row in plans:
++            i = row['id']
++            path = f'n_quest/region85/region85_{i}.qst'
++            raw = read(source/path)
++            matches = list(BLOCK.finditer(raw))
++            if len(matches) != 1 or list(map(int,matches[0][2].split())) != row['before']:
++                raise ValueError(f'Reward drift {i}')
++            if int(re.search(r'\[level\]\s*(\d+)',raw)[1]) != row['level'] or row['name'] not in raw:
++                raise ValueError(f'Quest drift {i}')
++            if row['before'] != row['after']:
++                start, end = matches[0].span(2)
++                files[path] = raw[:start] + ' '.join(map(str,row['after'])) + raw[end:]
++    for path, text in files.items():
++        target = output/path
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_bytes(text.encode('utf8'))
++    print(f'{len(files)} files, index {len(old)} -> {len(old)+len(added)}')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/region95-surprise/rewards.json b/region95-surprise/rewards.json
+new file mode 100644
+index 0000000..3adf472
+--- /dev/null
++++ b/region95-surprise/rewards.json
+@@ -0,0 +1,96 @@
++[{"id": 29001, "level": 8, "name": "[挑战]冰径探路", "before": [0, 1600, 990008101, 1, 1031, 1], "after": [0, 1600, 990008101, 1, 1031, 1]},
++{"id": 29002, "level": 11, "name": "[挑战]冲锋前的火光", "before": [0, 2200, 990008101, 1, 1031, 1], "after": [0, 2200, 990008101, 1, 1031, 1]},
++{"id": 29003, "level": 18, "name": "[挑战]廊灯之下", "before": [0, 4600, 1031, 1], "after": [0, 4600, 990008102, 1, 1031, 1]},
++{"id": 29004, "level": 24, "name": "[挑战]林间搜索", "before": [0, 4800, 990008102, 1, 1031, 1], "after": [0, 4800, 990008102, 1, 1031, 1]},
++{"id": 29005, "level": 36, "name": "[挑战]入口警戒", "before": [0, 7200, 990008301, 1, 1031, 1], "after": [0, 7200, 990008104, 1, 990008301, 1, 1031, 1]},
++{"id": 29006, "level": 39, "name": "[挑战]黄金虫出没", "before": [0, 7800, 990008104, 1, 1031, 1], "after": [0, 7800, 990008104, 1, 1031, 1]},
++{"id": 29007, "level": 45, "name": "[挑战]追踪犬群", "before": [0, 9000, 990008105, 1, 1031, 1], "after": [0, 9000, 990008105, 1, 1031, 1]},
++{"id": 29008, "level": 52, "name": "[挑战]雪地踪迹", "before": [0, 14400, 1031, 1], "after": [0, 14400, 990008105, 1, 1031, 1]},
++{"id": 29009, "level": 58, "name": "[挑战]切断救援", "before": [0, 11600, 990008106, 1, 1031, 1], "after": [0, 11600, 990008106, 1, 1031, 1]},
++{"id": 29010, "level": 63, "name": "[挑战]列车逐节搜查", "before": [0, 12600, 990008301, 1, 1031, 1], "after": [0, 12600, 990008111, 1, 990008301, 1, 1031, 1]},
++{"id": 29011, "level": 64, "name": "[挑战]排查伏击点", "before": [0, 12800, 990008111, 1, 1031, 1], "after": [0, 12800, 990008111, 1, 1031, 1]},
++{"id": 29012, "level": 72, "name": "[挑战]实验区排查", "before": [0, 14400, 990008112, 1, 1031, 1], "after": [0, 14400, 990008112, 1, 1031, 1]},
++{"id": 29013, "level": 73, "name": "[挑战]回声深处", "before": [0, 20600, 3033, 12, 1031, 1], "after": [0, 20600, 990008112, 1, 990008314, 1, 1031, 1]},
++{"id": 29014, "level": 75, "name": "[挑战]清除火力点", "before": [0, 15000, 990008112, 1, 1031, 1], "after": [0, 15000, 990008112, 1, 1031, 1]},
++{"id": 29015, "level": 78, "name": "[挑战]高塔巡查", "before": [0, 15600, 990008301, 1, 990008401, 1, 3034, 15, 1031, 1], "after": [0, 15600, 990008112, 1, 990008301, 1, 990008401, 1, 990008314, 1, 1031, 1]},
++{"id": 29016, "level": 80, "name": "[挑战]追踪足迹", "before": [0, 16000, 990008113, 1, 1031, 1], "after": [0, 16000, 990008113, 1, 1031, 1]},
++{"id": 29017, "level": 81, "name": "[挑战]林中警戒", "before": [0, 16200, 990008113, 1, 3033, 15, 1031, 1], "after": [0, 16200, 990008113, 1, 990008314, 1, 1031, 1]},
++{"id": 29018, "level": 83, "name": "[挑战]峡谷寻路", "before": [0, 24600, 1031, 1], "after": [0, 24600, 990008113, 1, 1031, 1]},
++{"id": 29019, "level": 84, "name": "[挑战]穿林护路", "before": [0, 16800, 990008113, 1, 1031, 1], "after": [0, 16800, 990008113, 1, 1031, 1]},
++{"id": 29020, "level": 85, "name": "[挑战]矿场巡查", "before": [0, 17000, 990008301, 1, 1031, 1], "after": [0, 17000, 990008113, 1, 990008301, 1, 1031, 1]},
++{"id": 29021, "level": 7, "name": "[挑战]毒泉边的退路", "before": [0, 1400, 990008101, 1, 3033, 5, 1031, 1], "after": [0, 1400, 990008101, 1, 990008311, 1, 1031, 1]},
++{"id": 29022, "level": 27, "name": "[挑战]着陆前的清扫", "before": [0, 5400, 990008103, 1, 1031, 1], "after": [0, 5400, 990008103, 1, 1031, 1]},
++{"id": 29023, "level": 49, "name": "[挑战]矿道撤离", "before": [0, 13800, 3033, 10, 1031, 1], "after": [0, 13800, 990008105, 1, 990008313, 1, 1031, 1]},
++{"id": 29024, "level": 56, "name": "[挑战]拔掉炮位", "before": [0, 11200, 990008106, 1, 1031, 1], "after": [0, 11200, 990008106, 1, 1031, 1]},
++{"id": 29025, "level": 60, "name": "[挑战]截断补给", "before": [0, 12000, 990008301, 1, 3034, 12, 1031, 1], "after": [0, 12000, 990008106, 1, 990008301, 1, 990008313, 1, 1031, 1]},
++{"id": 29026, "level": 78, "name": "[挑战]压制山道弓手", "before": [0, 15600, 990008112, 1, 1031, 1], "after": [0, 15600, 990008112, 1, 1031, 1]},
++{"id": 29027, "level": 5, "name": "[挑战]雷声里的脚步", "before": [0, 1000, 990008101, 1, 1031, 1], "after": [0, 1000, 990008101, 1, 1031, 1]},
++{"id": 29028, "level": 15, "name": "[挑战]高塔初探", "before": [0, 4000, 3034, 5, 1031, 1], "after": [0, 4000, 990008102, 1, 990008312, 1, 1031, 1]},
++{"id": 29029, "level": 21, "name": "[挑战]殿前巡逻", "before": [0, 4200, 990008102, 1, 3034, 8, 1031, 1], "after": [0, 4200, 990008102, 1, 990008312, 1, 1031, 1]},
++{"id": 29030, "level": 30, "name": "[挑战]浅滩搜寻", "before": [0, 6000, 990008301, 1, 990008401, 1, 3033, 8, 1031, 1], "after": [0, 6000, 990008103, 1, 990008301, 1, 990008401, 1, 990008312, 1, 1031, 1]},
++{"id": 29031, "level": 33, "name": "[挑战]墓地探路", "before": [0, 6600, 990008103, 1, 3034, 8, 1031, 1], "after": [0, 6600, 990008103, 1, 990008312, 1, 1031, 1]},
++{"id": 29032, "level": 46, "name": "[挑战]巷口警戒", "before": [0, 9200, 990008105, 1, 1031, 1], "after": [0, 9200, 990008105, 1, 1031, 1]},
++{"id": 29033, "level": 8, "name": "[挑战]林间的蓝影", "before": [0, 2600, 1031, 1], "after": [0, 2600, 990008101, 1, 1031, 1]},
++{"id": 29034, "level": 11, "name": "[挑战]火线排查", "before": [0, 2200, 990008101, 1, 1031, 1], "after": [0, 2200, 990008101, 1, 1031, 1]},
++{"id": 29035, "level": 18, "name": "[挑战]沉重的斧声", "before": [0, 3600, 990008301, 1, 1031, 1], "after": [0, 3600, 990008102, 1, 990008301, 1, 1031, 1]},
++{"id": 29036, "level": 24, "name": "[挑战]林间岔口", "before": [0, 4800, 990008102, 1, 1031, 1], "after": [0, 4800, 990008102, 1, 1031, 1]},
++{"id": 29037, "level": 36, "name": "[挑战]门前的残兵", "before": [0, 7200, 990008104, 1, 1031, 1], "after": [0, 7200, 990008104, 1, 1031, 1]},
++{"id": 29038, "level": 40, "name": "[挑战]隔离带巡查", "before": [0, 12000, 1031, 1], "after": [0, 12000, 990008104, 1, 1031, 1]},
++{"id": 29039, "level": 45, "name": "[挑战]盗贼的退路", "before": [0, 9000, 990008105, 1, 1031, 1], "after": [0, 9000, 990008105, 1, 1031, 1]},
++{"id": 29040, "level": 53, "name": "[挑战]踏雪先行", "before": [0, 10600, 990008301, 1, 1031, 1], "after": [0, 10600, 990008105, 1, 990008301, 1, 1031, 1]},
++{"id": 29041, "level": 58, "name": "[挑战]固守街口", "before": [0, 11600, 990008106, 1, 1031, 1], "after": [0, 11600, 990008106, 1, 1031, 1]},
++{"id": 29042, "level": 62, "name": "[挑战]登车迎击", "before": [0, 12400, 990008111, 1, 1031, 1], "after": [0, 12400, 990008111, 1, 1031, 1]},
++{"id": 29043, "level": 66, "name": "[挑战]高地迂回", "before": [0, 19200, 1031, 1], "after": [0, 19200, 990008111, 1, 1031, 1]},
++{"id": 29044, "level": 69, "name": "[挑战]林火前的异动", "before": [0, 13800, 990008111, 1, 1031, 1], "after": [0, 13800, 990008111, 1, 1031, 1]},
++{"id": 29045, "level": 73, "name": "[挑战]悲鸣伏兵", "before": [0, 14600, 990008301, 1, 990008401, 1, 3033, 12, 1031, 1], "after": [0, 14600, 990008112, 1, 990008301, 1, 990008401, 1, 990008314, 1, 1031, 1]},
++{"id": 29046, "level": 76, "name": "[挑战]炽热的管道", "before": [0, 15200, 990008112, 1, 1031, 1], "after": [0, 15200, 990008112, 1, 1031, 1]},
++{"id": 29047, "level": 79, "name": "[挑战]拆除维修队", "before": [0, 15800, 990008112, 1, 3034, 15, 1031, 1], "after": [0, 15800, 990008112, 1, 990008314, 1, 1031, 1]},
++{"id": 29048, "level": 80, "name": "[挑战]拆解机械卫队", "before": [0, 24000, 1031, 1], "after": [0, 24000, 990008113, 1, 1031, 1]},
++{"id": 29049, "level": 81, "name": "[挑战]林中的前哨", "before": [0, 16200, 990008113, 1, 3033, 15, 1031, 1], "after": [0, 16200, 990008113, 1, 990008314, 1, 1031, 1]},
++{"id": 29050, "level": 83, "name": "[挑战]峡谷里的投石声", "before": [0, 16600, 990008301, 1, 1031, 1], "after": [0, 16600, 990008113, 1, 990008301, 1, 1031, 1]},
++{"id": 29051, "level": 84, "name": "[挑战]市场搜寻", "before": [0, 16800, 990008113, 1, 1031, 1], "after": [0, 16800, 990008113, 1, 1031, 1]},
++{"id": 29052, "level": 85, "name": "[挑战]登台迎战", "before": [0, 17000, 990008113, 1, 1031, 1], "after": [0, 17000, 990008113, 1, 1031, 1]},
++{"id": 29053, "level": 7, "name": "[挑战]毒雾间的空地", "before": [0, 2400, 3033, 5, 1031, 1], "after": [0, 2400, 990008101, 1, 990008311, 1, 1031, 1]},
++{"id": 29054, "level": 27, "name": "[挑战]脊椎上的巡察", "before": [0, 5400, 990008103, 1, 1031, 1], "after": [0, 5400, 990008103, 1, 1031, 1]},
++{"id": 29055, "level": 49, "name": "[挑战]矿道突围", "before": [0, 9800, 990008301, 1, 3033, 10, 1031, 1], "after": [0, 9800, 990008105, 1, 990008301, 1, 990008313, 1, 1031, 1]},
++{"id": 29056, "level": 56, "name": "[挑战]南门防线", "before": [0, 11200, 990008106, 1, 1031, 1], "after": [0, 11200, 990008106, 1, 1031, 1]},
++{"id": 29057, "level": 60, "name": "[挑战]沿线搜索", "before": [0, 12000, 990008106, 1, 3034, 12, 1031, 1], "after": [0, 12000, 990008106, 1, 990008313, 1, 1031, 1]},
++{"id": 29058, "level": 78, "name": "[挑战]火山北坡", "before": [0, 23600, 1031, 1], "after": [0, 23600, 990008112, 1, 1031, 1]},
++{"id": 29059, "level": 5, "name": "[挑战]废墟里的脚印", "before": [0, 1000, 990008101, 1, 1031, 1], "after": [0, 1000, 990008101, 1, 1031, 1]},
++{"id": 29060, "level": 16, "name": "[挑战]塔内回声", "before": [0, 3200, 990008301, 1, 990008401, 1, 3034, 5, 1031, 1], "after": [0, 3200, 990008102, 1, 990008301, 1, 990008401, 1, 990008312, 1, 1031, 1]},
++{"id": 29061, "level": 20, "name": "[挑战]上层巡查", "before": [0, 4000, 990008102, 1, 3034, 8, 1031, 1], "after": [0, 4000, 990008102, 1, 990008312, 1, 1031, 1]},
++{"id": 29062, "level": 30, "name": "[挑战]搜寻队的退路", "before": [0, 6000, 990008103, 1, 3033, 8, 1031, 1], "after": [0, 6000, 990008103, 1, 990008312, 1, 1031, 1]},
++{"id": 29063, "level": 33, "name": "[挑战]穿过墓道", "before": [0, 8600, 3034, 8, 1031, 1], "after": [0, 8600, 990008103, 1, 990008312, 1, 1031, 1]},
++{"id": 29064, "level": 46, "name": "[挑战]抓住盗贼团的帮手", "before": [0, 9200, 990008105, 1, 1031, 1], "after": [0, 9200, 990008105, 1, 1031, 1]},
++{"id": 29065, "level": 21, "name": "[挑战]塔中的魔力", "before": [0, 4200, 990008301, 1, 3034, 8, 1031, 1, 1204, 1], "after": [0, 4200, 990008102, 1, 990008301, 1, 990008312, 1, 1031, 1, 1204, 1]},
++{"id": 29066, "level": 39, "name": "[挑战]矿道深处", "before": [0, 7800, 990008104, 1, 1031, 1, 1204, 1], "after": [0, 7800, 990008104, 1, 1031, 1, 1204, 1]},
++{"id": 29067, "level": 53, "name": "[挑战]御寒的皮毛", "before": [0, 10600, 990008105, 1, 1031, 1, 1204, 1], "after": [0, 10600, 990008105, 1, 1031, 1, 1204, 1]},
++{"id": 29068, "level": 62, "name": "[挑战]甲板上的失物", "before": [0, 18400, 1031, 1, 1204, 1], "after": [0, 18400, 990008111, 1, 1031, 1, 1204, 1]},
++{"id": 29069, "level": 64, "name": "[挑战]追查卡勒特", "before": [0, 12800, 990008111, 1, 1031, 1, 1204, 1], "after": [0, 12800, 990008111, 1, 1031, 1, 1204, 1]},
++{"id": 29070, "level": 72, "name": "[挑战]帝国的痕迹", "before": [0, 14400, 990008301, 1, 1031, 1, 1204, 1], "after": [0, 14400, 990008112, 1, 990008301, 1, 1031, 1, 1204, 1]},
++{"id": 29071, "level": 76, "name": "[挑战]岩浆中的结晶", "before": [0, 15200, 990008112, 1, 1031, 1, 1204, 1], "after": [0, 15200, 990008112, 1, 1031, 1, 1204, 1]},
++{"id": 29072, "level": 79, "name": "[挑战]拆解钢铁之臂", "before": [0, 15800, 990008112, 1, 3034, 15, 1031, 1, 1204, 1], "after": [0, 15800, 990008112, 1, 990008314, 1, 1031, 1, 1204, 1]},
++{"id": 29073, "level": 7, "name": "[挑战]夜光下的爪痕", "before": [0, 2400, 3033, 5, 1031, 1, 1204, 1], "after": [0, 2400, 990008101, 1, 990008311, 1, 1031, 1, 1204, 1]},
++{"id": 29074, "level": 11, "name": "[挑战]火场里的胶水", "before": [0, 2200, 990008101, 1, 1031, 1, 1204, 1], "after": [0, 2200, 990008101, 1, 1031, 1, 1204, 1]},
++{"id": 29075, "level": 18, "name": "[挑战]玄廊的铁甲", "before": [0, 3600, 990008301, 1, 990008401, 1, 1031, 1, 1204, 1], "after": [0, 3600, 990008102, 1, 990008301, 1, 990008401, 1, 1031, 1, 1204, 1]},
++{"id": 29076, "level": 24, "name": "[挑战]林地采样", "before": [0, 4800, 990008102, 1, 1031, 1, 1204, 1], "after": [0, 4800, 990008102, 1, 1031, 1, 1204, 1]},
++{"id": 29077, "level": 27, "name": "[挑战]深海标本", "before": [0, 5400, 990008103, 1, 1031, 1, 1204, 1], "after": [0, 5400, 990008103, 1, 1031, 1, 1204, 1]},
++{"id": 29078, "level": 33, "name": "[挑战]墓地安魂", "before": [0, 8600, 3034, 8, 1031, 1, 1204, 1], "after": [0, 8600, 990008103, 1, 990008312, 1, 1031, 1, 1204, 1]},
++{"id": 29079, "level": 36, "name": "[挑战]散落的碎骨", "before": [0, 7200, 990008104, 1, 1031, 1, 1204, 1], "after": [0, 7200, 990008104, 1, 1031, 1, 1204, 1]},
++{"id": 29080, "level": 40, "name": "[挑战]瘟疫调查", "before": [0, 8000, 990008301, 1, 1031, 1, 1204, 1], "after": [0, 8000, 990008104, 1, 990008301, 1, 1031, 1, 1204, 1]},
++{"id": 29081, "level": 45, "name": "[挑战]猎犬的线索", "before": [0, 9000, 990008105, 1, 1031, 1, 1204, 1], "after": [0, 9000, 990008105, 1, 1031, 1, 1204, 1]},
++{"id": 29082, "level": 46, "name": "[挑战]盗贼的瞄具", "before": [0, 9200, 990008105, 1, 1031, 1, 1204, 1], "after": [0, 9200, 990008105, 1, 1031, 1, 1204, 1]},
++{"id": 29083, "level": 52, "name": "[挑战]寒冰的结晶", "before": [0, 14400, 1031, 1, 1204, 1], "after": [0, 14400, 990008105, 1, 1031, 1, 1204, 1]},
++{"id": 29084, "level": 58, "name": "[挑战]前线军籍", "before": [0, 11600, 990008106, 1, 1031, 1, 1204, 1], "after": [0, 11600, 990008106, 1, 1031, 1, 1204, 1]},
++{"id": 29085, "level": 60, "name": "[挑战]补给站的电池", "before": [0, 12000, 990008301, 1, 3034, 12, 1031, 1, 1204, 1], "after": [0, 12000, 990008106, 1, 990008301, 1, 990008313, 1, 1031, 1, 1204, 1]},
++{"id": 29086, "level": 73, "name": "[挑战]旧战场的印章", "before": [0, 14600, 990008112, 1, 3033, 12, 1031, 1, 1204, 1], "after": [0, 14600, 990008112, 1, 990008314, 1, 1031, 1, 1204, 1]},
++{"id": 29087, "level": 75, "name": "[挑战]不灭的火种", "before": [0, 15000, 990008112, 1, 1031, 1, 1204, 1], "after": [0, 15000, 990008112, 1, 1031, 1, 1204, 1]},
++{"id": 29088, "level": 78, "name": "[挑战]塔尔坦的火焰", "before": [0, 23600, 1031, 1, 1204, 1], "after": [0, 23600, 990008112, 1, 1031, 1, 1204, 1]},
++{"id": 29089, "level": 78, "name": "[挑战]火山暗影", "before": [0, 15600, 990008112, 1, 1031, 1, 1204, 1], "after": [0, 15600, 990008112, 1, 1031, 1, 1204, 1]},
++{"id": 29090, "level": 78, "name": "[挑战]高塔里的魔法球", "before": [0, 15600, 990008301, 1, 990008401, 1, 3034, 15, 1031, 1, 1204, 1], "after": [0, 15600, 990008112, 1, 990008301, 1, 990008401, 1, 990008314, 1, 1031, 1, 1204, 1]},
++{"id": 29091, "level": 80, "name": "[挑战]机械蜘蛛的润滑油", "before": [0, 16000, 990008113, 1, 1031, 1, 1204, 1], "after": [0, 16000, 990008113, 1, 1031, 1, 1204, 1]},
++{"id": 29092, "level": 80, "name": "[挑战]光能回收", "before": [0, 16000, 990008113, 1, 1031, 1, 1204, 1], "after": [0, 16000, 990008113, 1, 1031, 1, 1204, 1]},
++{"id": 29093, "level": 81, "name": "[挑战]栖息地的幻光", "before": [0, 24200, 3033, 15, 1031, 1, 1204, 1], "after": [0, 24200, 990008113, 1, 990008314, 1, 1031, 1, 1204, 1]},
++{"id": 29094, "level": 83, "name": "[挑战]峡谷里的异动", "before": [0, 16600, 990008113, 1, 1031, 1, 1204, 1], "after": [0, 16600, 990008113, 1, 1031, 1, 1204, 1]},
++{"id": 29095, "level": 84, "name": "[挑战]奴隶的遗物", "before": [0, 16800, 990008301, 1, 1031, 1, 1204, 1], "after": [0, 16800, 990008113, 1, 990008301, 1, 1031, 1, 1204, 1]},
++{"id": 29096, "level": 85, "name": "[挑战]隔离区的晶石", "before": [0, 17000, 990008113, 1, 1031, 1, 1204, 1], "after": [0, 17000, 990008113, 1, 1031, 1, 1204, 1]}]
+diff --git a/region95-surprise/stackable/region85/region85_990008311.stk b/region95-surprise/stackable/region85/region85_990008311.stk
+new file mode 100644
+index 0000000..38f84b6
+--- /dev/null
++++ b/region95-surprise/stackable/region85/region85_990008311.stk
+@@ -0,0 +1,35 @@
++[name]
++`普通惊喜小礼盒`
++[explain]
++`开启后等概率获得黑色、白色、红色、蓝色、无色或金色小晶块中的一种，数量为1个。`
++[grade]
++1
++[rarity]
++0
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[value]
++0
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[booster]` 0
++[stack limit]
++9999
++[booster info]
++
++[stackable]
++1 3033 1 1 3034 1 1 3035 1 1 3036 1 1 3037 1 1 3262 1 1
++[/stackable]
++
++[/booster info]
+diff --git a/region95-surprise/stackable/region85/region85_990008312.stk b/region95-surprise/stackable/region85/region85_990008312.stk
+new file mode 100644
+index 0000000..0152b42
+--- /dev/null
++++ b/region95-surprise/stackable/region85/region85_990008312.stk
+@@ -0,0 +1,35 @@
++[name]
++`精良惊喜小礼盒`
++[explain]
++`开启后等概率获得黑色、白色、红色、蓝色、无色或金色小晶块中的一种，数量为1个。`
++[grade]
++1
++[rarity]
++1
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[value]
++0
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[booster]` 0
++[stack limit]
++9999
++[booster info]
++
++[stackable]
++1 3033 1 1 3034 1 1 3035 1 1 3036 1 1 3037 1 1 3262 1 1
++[/stackable]
++
++[/booster info]
+diff --git a/region95-surprise/stackable/region85/region85_990008313.stk b/region95-surprise/stackable/region85/region85_990008313.stk
+new file mode 100644
+index 0000000..9952545
+--- /dev/null
++++ b/region95-surprise/stackable/region85/region85_990008313.stk
+@@ -0,0 +1,35 @@
++[name]
++`稀有惊喜小礼盒`
++[explain]
++`开启后等概率获得黑色、白色、红色、蓝色、无色或金色小晶块中的一种，数量为1个。`
++[grade]
++1
++[rarity]
++2
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[value]
++0
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[booster]` 0
++[stack limit]
++9999
++[booster info]
++
++[stackable]
++1 3033 1 1 3034 1 1 3035 1 1 3036 1 1 3037 1 1 3262 1 1
++[/stackable]
++
++[/booster info]
+diff --git a/region95-surprise/stackable/region85/region85_990008314.stk b/region95-surprise/stackable/region85/region85_990008314.stk
+new file mode 100644
+index 0000000..f235a33
+--- /dev/null
++++ b/region95-surprise/stackable/region85/region85_990008314.stk
+@@ -0,0 +1,35 @@
++[name]
++`史诗惊喜小礼盒`
++[explain]
++`开启后等概率获得黑色、白色、红色、蓝色、无色或金色小晶块中的一种，数量为1个。`
++[grade]
++1
++[rarity]
++4
++[usable job]
++`[all]`
++[/usable job]
++
++[attach type]
++`[account]`
++[minimum level]
++1
++[value]
++0
++[icon]
++`Item/stackable/consumption.img` 1221
++[icon marks]
++`Item/IconMark.img` 59
++[/icon marks]
++
++[stackable type]
++`[booster]` 0
++[stack limit]
++9999
++[booster info]
++
++[stackable]
++1 3033 1 1 3034 1 1 3035 1 1 3036 1 1 3037 1 1 3262 1 1
++[/stackable]
++
++[/booster info]
+diff --git a/region95-surprise/stackable-lst-append.txt b/region95-surprise/stackable-lst-append.txt
+new file mode 100644
+index 0000000..9a25d8f
+--- /dev/null
++++ b/region95-surprise/stackable-lst-append.txt
+@@ -0,0 +1,4 @@
++990008311 `stackable/region85/region85_990008311.stk`
++990008312 `stackable/region85/region85_990008312.stk`
++990008313 `stackable/region85/region85_990008313.stk`
++990008314 `stackable/region85/region85_990008314.stk`
+diff --git a/region95-surprise/verify.py b/region95-surprise/verify.py
+new file mode 100644
+index 0000000..6b9e287
+--- /dev/null
++++ b/region95-surprise/verify.py
+@@ -0,0 +1,49 @@
++"""Run with python verify.py EXTRACTED_TREE OVERLAY."""
++from pathlib import Path
++import re
++import sys
++from collections import Counter
++from build import BLOCK, entries
++
++src, out = map(Path, sys.argv[1:])
++counts = Counter()
++def read(p):
++    return p.read_text(encoding='utf-8-sig')
++def pairs(t):
++    data = list(map(int, BLOCK.search(t)[2].split()))
++    assert len(data) % 2 == 0
++    return list(zip(data[::2], data[1::2]))
++
++st = entries(read(src/'list/stackable.lst'))
++updated = entries(read(out/'list/stackable.lst'))
++assert len(updated) == len(st)+4 and st.items() <= updated.items()
++colors = {3033,3034,3035,3036,3037,3262}
++assert colors <= st.keys()
++for k, rarity in enumerate([0,1,2,4]):
++    t = read(out/updated[990008311+k])
++    assert int(re.search(r'\[rarity\]\s*(\d+)',t)[1]) == rarity
++    assert int(re.search(r'\[stack limit\]\s*(\d+)',t)[1]) == 9999
++    pool = list(map(int,re.search(r'\[stackable\]([0-9\s]+)',t)[1].split()))
++    assert len(pool)==19 and pool[0]==1 and set(pool[1::3])==colors
++    assert pool[2::3]==pool[3::3]==[1]*6
++for i in range(29001,29097):
++    path = f'n_quest/region85/region85_{i}.qst'
++    a = read(src/path)
++    b = read(out/path) if (out/path).exists() else a
++    assert BLOCK.sub('',a)==BLOCK.sub('',b), i
++    level = int(re.search(r'\[level\]\s*(\d+)',a)[1])
++    pot = 990008100 + (min(6,(level+5)//10) if level<=60 else 5+level//10)
++    before, after = pairs(a), pairs(b)
++    box = 990008311 + sum(level>=x for x in (15,35,61))
++    expected = [(box,1) if j in colors else (j,n) for j,n in before]
++    missing = (pot,1) not in before
++    if missing:
++        expected.insert(1,(pot,1))
++    assert expected==after and pot in st and sum(990008101<=j<=990008113 for j,n in after)==1,i
++    counts['changed'] += a!=b
++    counts['added'] += missing
++    assert [n for j,n in after if 990008311<=j<=990008314] == ([1] if any(j in colors for j,n in before) else []),i
++    counts['boxes'] += sum(n for j,n in after if j==box)
++    counts['gold'] += sum(n for j,n in after if j==0)
++assert counts==dict(changed=49,added=38,boxes=28,gold=1065400),counts
++print(counts)
