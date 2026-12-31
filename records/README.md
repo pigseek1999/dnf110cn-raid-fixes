@@ -15,7 +15,7 @@
 
 ## 方案五：新的启程（数据 + 服务端补丁，未导入/未上服）
 
-- 2027-01-01 [方案五“新的启程”（修订 2）：两档启程礼包、85 圣物装备盒、80 粉神器武器自选与 84 级任务清理卷卡](2027-01-01/01-plan5-start.md) · [数据补丁](../patches/data/spring95-plan5-start.patch) · [服务端补丁](../patches/server/spring95-plan5-start.patch)（25 个新道具 + 任务 29750；超能雷米/猫饼/新角色默认扩容/清理卡/启程胶囊/自动拾取同档；旧通知 #9 作废；待移植 GoldFixed 与实机）
+- 2027-01-01 [方案五“新的启程”（修订 2）：两档启程礼包、85 圣物装备盒、80 粉神器武器自选与 84 级任务清理卷卡](2027-01-01/01-plan5-start.md) · [数据补丁](../patches/data/spring95-plan5-start.patch) · [服务端补丁](../patches/server/spring95-plan5-start.patch) · [通知 Issue #11](https://github.com/pigseek1999/dnf110cn-raid-fixes/issues/11)（25 个新道具 + 任务 29750；超能雷米/猫饼/新角色默认扩容/清理卡/启程胶囊/自动拾取同档；旧通知 #9 作废；待移植 GoldFixed 与实机）
 
 ## 85–90 循环研究（台服95参考PVF）
 
