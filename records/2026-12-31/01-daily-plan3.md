@@ -6,7 +6,7 @@
 >
 > 当前底板：V4-Pots，`Script.pvf` SHA256 `EFD133E038ED388A4D9E595D1A8A89E8C7D1E16156A68F4CD8E8EA87BB59DD96`。参考过 TW95/旧 08 包，但所有任务均为新造，不复用旧任务文件或任务 ID。
 >
-> 交付提交：`feat/daily-plan3` 分支 `db73b82`；已通过 [Issue #6 留言](https://github.com/pigseek1999/dnf110cn-raid-fixes/issues/6#issuecomment-8236571516) 通知维护组更新测试。
+> 交付提交：`feat/daily-plan3` 分支 `db73b82`；已通过独立新贴 [#7 需要服务端更新测试，用户方案三 12-31 口述重做并推到独立分支](https://github.com/pigseek1999/dnf110cn-raid-fixes/issues/7) 正式通知维护组更新测试（此前 Issue #6 评论仅留作历史，以 #7 为准）。
 > 本轮只做数据：未改服务端 C#、未导入 PVF、未上服、未实机；旧日常暂保留，待新日常实机验证通过后再删。
 
 ## 一、结果
