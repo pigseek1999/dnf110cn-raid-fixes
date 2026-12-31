@@ -1,0 +1,57 @@
+--- a/core/src/Serve100.Game/LocalSkills.cs
++++ b/core/src/Serve100.Game/LocalSkills.cs
+@@ -160,6 +160,28 @@
+             if(retained==0)rows.RemoveAt(at);
+             else if(retained<rows[at].Level)rows[at]=rows[at] with {Level=(byte)retained};
+         }
++        // Preserve the old transformation key only after the quest has actually retired 247.
++        if(Spring95.Enabled && job==3 && before.Progression.GrowType==0x23 && after.Progression.GrowType==0x33
++            && grants.ContainsKey(397))
++        {
++            ushort key=ushort.MaxValue;
++            bool existing=false;
++            foreach(var skill in before.Skills)
++            {
++                if(skill.Id==247)key=skill.Slot;
++                if(skill.Id==397)existing=true;
++            }
++            if(key<12 && !existing)
++            {
++                int next=-1;
++                for(int i=0;i<rows.Count;i++)
++                {
++                    if(rows[i].Id==247 || rows[i].Slot==key){next=-1;break;}
++                    if(rows[i].Id==397)next=i;
++                }
++                if(next>=0)rows[next]=rows[next] with {Slot=key};
++            }
++        }
+         if(sp>ushort.MaxValue)throw new LocalSkillRuleException("Quest refund exceeds SP wire capacity",18);
+         var learned=rows.OrderBy(s=>s.Id).ToImmutableArray();Validate(learned);
+         var duel=after.DuelSkills is null?null:LocalSkillBuilds.Capture(ApplyQuestEffects(job,level,
+--- a/core/src/Serve100.Game/LocalAutomaticAwakening.cs
++++ b/core/src/Serve100.Game/LocalAutomaticAwakening.cs
+@@ -56,6 +56,23 @@
+             else
+             {
+                 ushort slot=LocalSkillsRules.Allocate(used,definition.Active,job);used.Add(slot);rows.Add(new(definition.Id,rank,slot));
++            }
++        }
++        // Repair missing PVF advancement grants without changing existing bindings.
++        if(Spring95.Enabled && job==3 && profile.Progression.GrowType==0x33
++            && profile.Quests.Cleared.GetValueOrDefault((ushort)6423)>0
++            && catalog.Get(job,397) is {Active:true} form && form.Available(profile))
++        {
++            bool present=false;
++            foreach(var skill in profile.Skills)if(skill.Id is 247 or 397)present=true;
++            if(!present)foreach(var grant in catalog.AdvancementGrants(job,level,0x33))
++            {
++                if(grant.Id!=397 || grant.Level==0)continue;
++                rows??=profile.Skills.ToList();
++                used??=new();
++                foreach(var skill in rows)used.Add(skill.Slot);
++                ushort slot=LocalSkillsRules.Allocate(used,true,job);
++                rows.Add(new(397,grant.Level,slot));break;
+             }
+         }
+         if(rows is null)return profile;
