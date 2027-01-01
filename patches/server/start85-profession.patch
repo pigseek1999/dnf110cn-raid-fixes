@@ -1,0 +1,78 @@
+--- a/core/src/Serve100.Game/LocalLevel100Capsule.cs
++++ b/core/src/Serve100.Game/LocalLevel100Capsule.cs
+@@ -33,6 +33,42 @@
+     {
+         return UseCore(character,targetLevel,selectedGrow,progression,skills,token,false);
+     }
++    // Only a verified Start85 item may finish the first profession during use.
++    internal static LocalCharacter Start85(LocalCharacter c,uint selection,ILocalSkillCatalog skills,ILocalQuestCatalog? catalog)
++    {
++        if(!Spring95.Enabled || !SpringFirstJob.Pending(c))return c;
++        if(c.Level is <1 or >=85 || c.Gameplay.FirstJobTrial==SpringTrial.Completed ||
++           selection is <1 or >5 || !skills.SupportsBranch(c.Job,(byte)selection) || catalog is null)
++            throw new InvalidDataException("Invalid Start85 profession choice");
++        var trials=catalog.All.Where(q=>q.Job==c.Job && q.FirstBranch>0).ToArray();
++        var selected=trials.SingleOrDefault(q=>q.FirstBranch==selection)
++            ??throw new InvalidDataException("Missing Start85 profession");
++        var state=c.Gameplay.Quests;
++        var active=state.Active;
++        ushort chosenIntro=0;
++        foreach(var trial in trials)
++        {
++            var intro=SpringFirstJob.Intro(catalog,trial)
++                ??throw new InvalidDataException("Invalid Start85 profession link");
++            if(state.Cleared.GetValueOrDefault(trial.Id)!=0 ||
++               (trial.Id!=selected.Id && state.Cleared.GetValueOrDefault(intro.Id)!=0))
++                throw new InvalidDataException("Conflicting Start85 profession record");
++            if(trial.Id==selected.Id)chosenIntro=intro.Id;
++            foreach(var q in new[]{intro,trial})
++            {
++                if(!active.TryGetValue(q.Id,out var current))continue;
++                if(!q.AcceptItems.IsEmpty || current.ObjectiveHash!=q.Hash)
++                    throw new InvalidDataException("Unrecognized active profession quest");
++                active=active.Remove(q.Id);
++            }
++        }
++        var profile=c.Gameplay;
++        return c with {Gameplay=profile with {
++            FirstJobTrial=SpringTrial.Completed,
++            Progression=profile.Progression with {GrowType=(byte)selection},
++            Quests=state with {Active=active,Cleared=state.Cleared.SetItem(chosenIntro,1).SetItem(selected.Id,1)}
++        }};
++    }
+     internal static LocalCharacter UseCore(LocalCharacter character,byte targetLevel,uint selectedGrow,
+         ILocalProgressionCatalog progression,ILocalSkillCatalog skills,CancellationToken token,bool support)
+     {
+@@ -93,7 +129,7 @@
+ }
+ 
+ public sealed class LocalLevel100CapsuleExecutor(ILocalAssetsStore store,Func<uint,LocalLevel100CapsuleDefinition?> definition,
+-    ILocalSkillCatalog skills,ILocalProgressionCatalog progression,ILocalTownRoutes towns,ICommandExecutor inner,Func<long>? clock=null) : ICommandExecutor
++    ILocalSkillCatalog skills,ILocalProgressionCatalog progression,ILocalTownRoutes towns,ICommandExecutor inner,Func<long>? clock=null,ILocalQuestCatalog? startQuests=null) : ICommandExecutor
+ {
+     public LocalLevel100CapsuleExecutor(ILocalAssetsStore store,Func<LocalLevel100CapsuleDefinition?> definition,
+         ILocalSkillCatalog skills,ILocalProgressionCatalog progression,ILocalTownRoutes towns,ICommandExecutor inner,Func<long>? clock=null)
+@@ -135,7 +171,11 @@
+             if(cooldowns is null||cooldowns.Count>4096||cooldowns.Any(p=>p.Value<0||p.Key.Length>32||!ValidCooldownKey(p.Key)))
+                 throw new InvalidDataException("Saved consumable cooldown state is invalid");
+             if(cooldowns.GetValueOrDefault(cooldownKey)>now)throw new InvalidDataException("Level capsule cooldown has not elapsed");
+-            var nextCharacter=LocalLevel100CapsuleRules.UseCore(character,capsule.TargetLevel,use.Argument0,progression,skills,token,
++            var candidate=character;
++            if(source.Template.TemplateId==990009121 && capsule.Template.TemplateId==990009121 && capsule.TargetLevel==85)
++                candidate=LocalLevel100CapsuleRules.Start85(character,use.Argument0,skills,startQuests);
++            var selection=ReferenceEquals(candidate,character)?use.Argument0:0u;
++            var nextCharacter=LocalLevel100CapsuleRules.UseCore(candidate,capsule.TargetLevel,selection,progression,skills,token,
+                 Spring95.Enabled && source.Template.TemplateId==Spring95Support.Capsule);
+             cooldowns=cooldowns.Where(p=>p.Value>now).ToImmutableDictionary();
+             if(capsule.CooldownMilliseconds>0)
+--- a/core/src/Serve100.Host/Program.Executors.cs
++++ b/core/src/Serve100.Host/Program.Executors.cs
+@@ -91,7 +91,7 @@
+             (ILocalQuestTicketCatalog)quests,services.GetRequiredService<ILocalSkillCatalog>(),progression,
+             services.GetRequiredService<ILocalItemTemplates>(),services.GetRequiredService<ILocalTownRoutes>(),executor);
+         executor=new LocalLevel100CapsuleExecutor(assets,services.GetRequiredService<LocalCommerceCatalog>().FindLevelCapsule,
+-            services.GetRequiredService<ILocalSkillCatalog>(),progression,services.GetRequiredService<ILocalTownRoutes>(),executor);
++            services.GetRequiredService<ILocalSkillCatalog>(),progression,services.GetRequiredService<ILocalTownRoutes>(),executor,startQuests:quests);
+         executor=new LocalCommerceExecutor(assets,services.GetRequiredService<ILocalCommerceCatalog>(),services.GetRequiredService<ILocalItemTemplates>(),executor,
+             services.GetRequiredService<ILocalCashAvatarCatalog>(),oculus:services.GetRequiredService<ILocalOculusCatalog>(),skills:services.GetRequiredService<ILocalSkillCatalog>(),
+             midsummer:services.GetRequiredService<LocalMidsummer2021Catalog>(),growth110:growthCatalog,
