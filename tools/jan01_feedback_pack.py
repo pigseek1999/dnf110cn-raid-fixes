@@ -6,7 +6,8 @@ import sys, re, hashlib, base64, struct
 import patch_pvf as pv
 if not __debug__:
     raise RuntimeError('validation must remain enabled')
-root, overlay, profile, out = map(Path,sys.argv[1:])
+stack = sys.argv[-1] == '--cat-stack'
+root, overlay, profile, out = map(Path,sys.argv[1:-1] if stack else sys.argv[1:])
 source=root/'Script.pvf'
 side=root/'sk.dat'
 digest=hashlib.sha256(source.read_bytes()).hexdigest()
@@ -33,6 +34,9 @@ for path,(raw,t) in cache.items():
  if path.endswith('.str'):
   s=raw.decode('utf-16le')
   if 'stackable' in path:
+   if stack:
+    import cat_stack
+    s=cat_stack.description(s)
    for i in range(990008101,990008107):
     pattern=r'(?m)^(explain_'+str(i)+r'>[^\r\n]*?)蓝色40%、紫色45%、传承12%、粉色3%'
     s,n=re.subn(pattern,r'\1紫色70%、传承25%、粉色5%',s)
@@ -59,6 +63,10 @@ for path,(raw,t) in cache.items():
    edit(t.index((3,'[icon]'))+1,2,m[1],int(m[2]))
    if (3,'[icon marks]') in t:
     start=t.index((3,'[icon marks]'));edit(start,t.index((3,'[/icon marks]'))-start+1)
+ if stack and path.endswith('/990009123.stk'):
+  import cat_stack
+  cat_stack.update(t,edit)
+  edits.sort(key=lambda e:e['at'])
 assert len(manifest['replacements'])==37
 pv.patch_archive(source,side,profile,manifest,out/'Script.pvf',out/'receipt.json')
 print(root,hashlib.file_digest((out/'Script.pvf').open('rb'),'sha256').hexdigest())
