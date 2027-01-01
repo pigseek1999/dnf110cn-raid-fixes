@@ -1,0 +1,53 @@
+--- a/resource/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
++++ b/resource/src/Serve100.Infrastructure/Resources/LocalDungeonDropCatalog.cs
+@@ -129,6 +129,7 @@
+         internal LocalDungeonEquipmentGenerationParameters? EquipmentGeneration {get;init;}
+         internal LocalClient110EpicDropCatalog? Client110Epics {get;init;}
+         internal LocalHarlemHellDropCatalog? HarlemHellDrops {get;init;}
++        internal ImmutableArray<LocalDungeonDropCandidate> PowerStationEpics {get;init;}=[];
+         internal ImmutableArray<LocalDungeonDropCandidate> AllCandidates {get;init;}=[];
+         internal ImmutableDictionary<(LocalDungeonSecondaryDropSource.SourceKind Kind,byte Level,int Rarity,int Channel),
+             ImmutableArray<LocalDungeonDropCandidate>> SecondaryPools {get;init;}=
+@@ -370,6 +371,17 @@
+         {AreaMonsterCards=cards,Hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot.Hash+"\n"+cards.Hash)))};
+     private static Snapshot WithIndependentCards(Snapshot snapshot,LocalIndependentCardDropCatalog cards)=>snapshot with
+         {IndependentCards=cards,Hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot.Hash+"\n"+cards.Hash)))};
++    // Only change the equipment pool after the classic final wave rolled epic.
++    private static bool PowerStationEpic(bool classic,uint dungeon,bool monsterHell,int channel,int rarity)
++        =>Spring95.Enabled && classic && dungeon is 101 or 102 or 103 or 104
++            && monsterHell && channel==2 && rarity==4;
++
++    private static ImmutableArray<LocalDungeonDropCandidate> PowerStationPool(
++        ImmutableArray<LocalDungeonDropCandidate> candidates)
++        =>candidates.Where(row=>row.Equipment && row.Rarity==4 && row.CreationWeight>0
++            && !row.Creature && row.Artifact is null && row.Template is {MinimumLevel:75 or 80 or 85}
++            && row.MinimumLevel==row.Template.MinimumLevel).ToImmutableArray();
++
+     private static Snapshot WithSecondary(Snapshot snapshot,LocalDungeonSecondaryDropSource secondary)
+     {
+         // Each source's grade window selects from the complete PVF candidates,
+@@ -396,8 +408,10 @@
+                         pools.Add((source.Kind,window.Level,rarity,channel),pool);
+                     }
+         return snapshot with {Secondary=secondary,SecondaryPools=pools.ToImmutable(),
++            PowerStationEpics=Spring95.Enabled?PowerStationPool(snapshot.AllCandidates):[],
+             Hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot.Hash+"\n"+
+-                string.Join('\n',secondary.Sources.Select(source=>source.Hash))+"\n"+LocalClassicHellFinalReward.Policy)))};
++                string.Join('\n',secondary.Sources.Select(source=>source.Hash))+"\n"+LocalClassicHellFinalReward.Policy+
++                (Spring95.Enabled?"\npower-station-epic-75-80-85/v1":""))))};
+     }
+ 
+     private sealed record PreparedCandidatePool(ImmutableArray<LocalDungeonDropCandidate> Values);
+@@ -1202,7 +1216,11 @@
+         uint roll=checked((uint)draw.Next(1_000_000));int rarity=profile*8;
+         while(rarity<profile*8+8&&roll>=(luck?.Threshold(source.RarityThresholds,profile,rarity-profile*8,channel)??source.RarityThresholds[rarity]))rarity++;
+         if(rarity>=profile*8+8)return [];
+-        var pool=SecondaryPool(snapshot,source,monster.Level,rarity-profile*8,channel);
++        var pool=run.Definition is {} definition
++            && PowerStationEpic(definition.ClassicHellActive,definition.Id,source.Kind==LocalDungeonSecondaryDropSource.SourceKind.MonsterHell,
++                channel,rarity-profile*8)
++            ?snapshot.PowerStationEpics
++            :SecondaryPool(snapshot,source,monster.Level,rarity-profile*8,channel);
+         if(pool.IsEmpty)return [];
+         ulong total=0;foreach(var candidate in pool)total=checked(total+candidate.CreationWeight);
+         ulong value=draw.Next(total);LocalDungeonDropCandidate? selected=null;
