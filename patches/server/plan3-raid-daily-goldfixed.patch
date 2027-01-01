@@ -1,0 +1,84 @@
+--- a/core/src/Serve100.Game/LocalDailyQuestRules.cs
++++ b/core/src/Serve100.Game/LocalDailyQuestRules.cs
+@@ -29,4 +29,10 @@
+         var cleared=prior==0||day==prior?state.Cleared:state.Cleared.RemoveRange(
+             state.Cleared.Keys.Where(id=>Relevant(id)&&(expandedSince!=0||WasDaily(id))));
++        if(Spring95.Enabled && day!=prior)
++        {
++            for(ushort id=29717;id<=29731;id+=(ushort)(id==29717?10:4))
++                if(state.Active.TryGetValue(id,out var active) && active.Remaining is [0u])
++                    state=state with {Active=state.Active.SetItem(id,active with {Remaining=[1u],Receipts=active.Receipts.Clear()})};
++        }
+         return profile with {Quests=state with
+             {DailyDay=day,DailyCycleExpandedSince=expandedSince==0?day:expandedSince,Cleared=cleared}};
+--- a/core/src/Serve100.Game/LocalQuests.cs
++++ b/core/src/Serve100.Game/LocalQuests.cs
+@@ -369,5 +369,5 @@
+         var active=new LocalActiveQuest(q.Hash,remaining,receipts)
+             {RegionCountsAdjusted=HasRevisedRegionCounts(q)};
+-        if(q.Kind==LocalQuestKind.RaidPhaseClear&&q.Id==8746)active=active with {RaidAcceptedAt=(acceptedAt??DateTimeOffset.UtcNow).ToUniversalTime()};
++        if(q.Kind==LocalQuestKind.RaidPhaseClear&&(q.Id==8746 || Spring95.Enabled && q.Id is 29717 or 29727 or 29731))active=active with {RaidAcceptedAt=(acceptedAt??DateTimeOffset.UtcNow).ToUniversalTime()};
+         ValidateActive(q,active);return active;
+     }
+@@ -1594,5 +1594,5 @@
+             else if(q.Kind==LocalQuestKind.LegionContentClear&&evidence.Kind==LocalQuestDungeonEventKind.DungeonCleared&&MatchesLegionClear(q,evidence)&&next[0]>0)
+             {next[0]=Math.Min(next[0],LegionRequiredCount(q))-1;changed=true;}
+-            else if(q.Client110Verified&&q.Kind==LocalQuestKind.RaidPhaseClear&&q.Id!=8746&&evidence.Kind==LocalQuestDungeonEventKind.DungeonCleared&&next[0]>0)
++            else if(q.Client110Verified&&q.Kind==LocalQuestKind.RaidPhaseClear&&q.Id!=8746&&!(Spring95.Enabled && q.Id is 29717 or 29727 or 29731)&&evidence.Kind==LocalQuestDungeonEventKind.DungeonCleared&&next[0]>0)
+             {next[0]--;changed=true;}
+             if(changed)c=Set(c,q.Id,active with {Remaining=next.ToImmutableArray(),Receipts=active.Receipts.Add(evidence.Key)});
+@@ -2017,4 +2017,12 @@
+                 LocalQuestDefinition? terminal=null;Guid completionRun=inDungeon?run!.RunId:Guid.Empty;
+                 if(inDungeon&&q.Kind==LocalQuestKind.QuestClear)terminal=LocalQuestsRules.RequireCompletedDungeonTerminal(selected,before,q,quests,run!,account);
++                else if(Spring95.Enabled && q.Id is 29717 or 29727 or 29731)
++                {
++                    if(q.Kind!=LocalQuestKind.RaidPhaseClear || inDungeon ||
++                        !character.Gameplay.Quests.Active.TryGetValue(q.Id,out var dailyRaid) ||
++                        dailyRaid.RaidAcceptedAt is null || dailyRaid.Remaining is not [0u] || dailyRaid.Receipts.Count!=1)
++                        throw new InvalidDataException("Daily raid settlement is missing");
++                    LocalQuestsRules.ValidateActive(q,dailyRaid);
++                }
+                 else if(inDungeon)LocalQuestsRules.RequireCompletedDungeonObjective(selected,before,q,quests,run,account);
+                 else if(q.Kind==LocalQuestKind.RaidPhaseClear&&q.Id==8746)
+@@ -2060,5 +2068,5 @@
+                     bool clientAutonomousClaim=q.Client110Verified&&(q.Kind==LocalQuestKind.ClientAction
+                         &&!LocalQuestsRules.ReadsGrowthGuideProgress(q)&&!LocalGrowthGuideEquipmentRules.Supports(q)
+-                        ||q.Kind==LocalQuestKind.RaidPhaseClear&&q.Id!=8746
++                        ||q.Kind==LocalQuestKind.RaidPhaseClear&&q.Id!=8746&&!(Spring95.Enabled && q.Id is 29717 or 29727 or 29731)
+                         ||q.Kind==LocalQuestKind.UiClick&&q.Id!=12196);
+                     if(!clientAutonomousClaim)
+--- a/core/src/Serve100.Game/LocalRaidRewards.cs
++++ b/core/src/Serve100.Game/LocalRaidRewards.cs
+@@ -77,5 +77,31 @@
+ {
+     public LocalCharacter? MailRecipient {get;init;}
+-    public LocalCharacter PlannedCharacter => MailRecipient ?? Account.Selected!;
++    // Persist daily progress in the same transaction as the verified personal reward.
++    public LocalCharacter PlannedCharacter
++    {
++        get
++        {
++            var character=MailRecipient ?? Account.Selected!;
++            var state=character.Gameplay.Quests;
++            if(!Spring95.Enabled || StageIndex>1 || state.Active.IsEmpty ||
++                Entitlement.Uid!=character.Id || Entitlement.Account!=Account.Account)return character;
++            foreach(var phase in Entitlement.Completions)
++            {
++                if(phase.RaidId!=Entitlement.RaidId || phase.StageIndex!=StageIndex ||
++                    phase.Mode!=LocalRaidMode.Normal || phase.Members.Length<2)continue;
++                ushort id=(phase.RaidType,StageIndex) switch {(0,1)=>29717,(1,1)=>29727,(2,0)=>29731,_=>0};
++                if(id==0 || !state.Active.TryGetValue(id,out var active) || active.Remaining is not [1u] ||
++                    active.RaidAcceptedAt is not {} since || phase.CompletedAt<=since ||
++                    LocalProgressionRules.DayKey(phase.CompletedAt)!=state.DailyDay)continue;
++                foreach(var result in phase.Members)
++                {
++                    if(!result.Eligible || result.Member.Account!=Account.Account || result.Member.Uid!=character.Id)continue;
++                    var done=active with {Remaining=[0u],Receipts=active.Receipts.Add(ReceiptKey)};
++                    return character with {Gameplay=character.Gameplay with {Quests=state with {Active=state.Active.SetItem(id,done)}}};
++                }
++            }
++            return character;
++        }
++    }
+ }
+ public sealed record LocalRaidSharedPhaseCompletion(StageExecutionState Stage,LocalRaidSharedParticipation Participation,
